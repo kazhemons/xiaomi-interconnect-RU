@@ -140,12 +140,12 @@ mod tests {
         let kept = keep_previous_on_error(
             Err(anyhow::anyhow!("mock failure")),
             previous,
-            "笔记",
+            "Заметки",
             &mut errors,
         );
         assert_eq!(kept, vec!["mock-note"]);
-        assert_eq!(errors, vec!["笔记"]);
-        let empty = keep_previous_on_error(Ok(Vec::<&str>::new()), kept, "笔记", &mut errors);
+        assert_eq!(errors, vec!["Заметки"]);
+        let empty = keep_previous_on_error(Ok(Vec::<&str>::new()), kept, "Заметки", &mut errors);
         assert!(empty.is_empty());
     }
 

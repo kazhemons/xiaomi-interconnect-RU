@@ -70,19 +70,19 @@ impl MiCloudAccountClient {
         let quota = keep_previous_on_error(
             quota_res,
             std::mem::take(&mut previous.quota),
-            "云空间配额",
+            "Квота облака",
             &mut errors,
         );
         let find_devices = keep_previous_on_error(
             find_res,
             std::mem::take(&mut previous.find_devices),
-            "查找设备",
+            "Поиск устройств",
             &mut errors,
         );
         let todos = keep_previous_on_error(
             todo_res,
             std::mem::take(&mut previous.todos),
-            "待办",
+            "Задачи",
             &mut errors,
         );
         let (note_folders, notes) = keep_previous_on_error(
@@ -91,13 +91,13 @@ impl MiCloudAccountClient {
                 std::mem::take(&mut previous.note_folders),
                 std::mem::take(&mut previous.notes),
             ),
-            "笔记",
+            "Заметки",
             &mut errors,
         );
         let deleted_notes = keep_previous_on_error(
             del_note_res,
             std::mem::take(&mut previous.deleted_notes),
-            "已删除笔记",
+            "Удалённые заметки",
             &mut errors,
         );
         let (albums, mut medias) = keep_previous_on_error(
@@ -106,17 +106,17 @@ impl MiCloudAccountClient {
                 std::mem::take(&mut previous.albums),
                 std::mem::take(&mut previous.medias),
             ),
-            "相册",
+            "Альбомы",
             &mut errors,
         );
         let mut deleted_medias = keep_previous_on_error(
             del_gallery_res,
             std::mem::take(&mut previous.deleted_medias),
-            "已删除相册",
+            "Удалённые альбомы",
             &mut errors,
         );
         if errors.len() == 7 {
-            anyhow::bail!("全部云服务同步失败：{}", errors.join("；"));
+            anyhow::bail!("Вся синхронизация Xiaomi Cloud не удалась: {}", errors.join(", "));
         }
 
         if prefetch_thumbs > 0 {
