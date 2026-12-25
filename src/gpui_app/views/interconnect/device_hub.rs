@@ -119,7 +119,7 @@ impl InterconnectView {
                 .child(arrow(
                     "device-prev",
                     "icons/chevron_left.svg",
-                    "上一组设备",
+                    "Предыдущая группа устройств",
                     (current + pages - 1) % pages,
                 ))
                 .child(format!("{} / {pages}", current + 1))
@@ -127,7 +127,7 @@ impl InterconnectView {
                     arrow(
                         "device-next",
                         "icons/chevron_right.svg",
-                        "下一组设备",
+                        "Следующая группа устройств",
                         (current + 1) % pages,
                     )
                     .debug_selector(|| "device-next".into()),
@@ -191,7 +191,7 @@ impl InterconnectView {
                 let image_size = diameter * 0.64;
                 let screen = device
                     .screen_state_label()
-                    .map(|(_, on)| if on { "亮屏" } else { "熄屏" });
+                    .map(|(_, on)| if on { "Экран включён" } else { "Экран выключен" });
                 let has_actions = device.supports_mirror()
                     || device.supports_file_transfer()
                     || device.supports_ringfind()
@@ -215,15 +215,15 @@ impl InterconnectView {
                     .role(Role::Button)
                     .aria_expanded(expanded)
                     .aria_label(format!(
-                        "{}，{}，{}{}，{}，拖动调整位置",
+                        "{}、{}、{}{}、{} — перетащите, чтобы изменить положение",
                         device.name,
                         device.category_label(),
                         device.status_label(),
                         screen.map(|label| format!("，{label}")).unwrap_or_default(),
                         if has_actions {
-                            "点击展开或收起快捷操作"
+                            "Клик для разворота или сворачивания быстрых действий"
                         } else {
-                            "点击选择设备"
+                            "Нажмите, чтобы выбрать устройство"
                         }
                     ))
                     .debug_selector(|| format!("device-image-{idx}"))
@@ -237,11 +237,11 @@ impl InterconnectView {
                     })
                     .tooltip({
                         let hint = if expanded {
-                            "再次点击收起快捷操作，拖动可调整位置"
+                            "Повторный клик сворачивает быстрые действия; перетаскивание меняет положение"
                         } else if has_actions {
-                            "点击查看快捷操作，拖动可调整位置"
+                            "Клик показывает быстрые действия; перетаскивание меняет положение"
                         } else {
-                            "点击选择设备，拖动可调整位置"
+                            "Нажмите для выбора устройства; перетаскивание меняет положение"
                         };
                         move |_, cx| cx.new(|_| HubHint(hint.into(), palette)).into()
                     })
@@ -265,7 +265,7 @@ impl InterconnectView {
                     .id(("hub-details", idx))
                     .occlude()
                     .role(Role::Button)
-                    .aria_label(format!("查看{}的详情", device.name))
+                    .aria_label(format!("Подробнее о {}", device.name))
                     .debug_selector(|| format!("device-name-{idx}"))
                     .mt(px(if dense { 6.0 } else { 10.0 }))
                     .max_w_full()
@@ -280,7 +280,7 @@ impl InterconnectView {
                     .cursor_pointer()
                     .hover(move |s| s.text_color(palette.accent))
                     .tooltip(move |_, cx| {
-                        cx.new(|_| HubHint("打开设备详情".into(), palette)).into()
+                        cx.new(|_| HubHint("Открыть сведения об устройстве".into(), palette)).into()
                     })
                     .on_click(cx.listener(move |_, _, _, cx| {
                         cx.emit(PageEvent::OpenDeviceDetail(detail_id.clone()));
@@ -390,14 +390,14 @@ fn computer(name: &str, palette: ThemePalette, cx: &App) -> Div {
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_size(px(FONT_TITLE))
                 .line_height(px(21.0))
-                .child(if name.is_empty() { "本机" } else { name }.to_string()),
+                .child(if name.is_empty() { "Этот компьютер" } else { name }.to_string()),
         )
-        .when(!name.is_empty() && name != "本机", |node| {
+        .when(!name.is_empty() && name != "Этот компьютер", |node| {
             node.child(
                 div()
                     .text_color(palette.text_secondary)
                     .text_size(px(FONT_CAPTION))
-                    .child("本机"),
+                    .child("Этот компьютер"),
             )
         })
 }
@@ -407,7 +407,7 @@ fn status(idx: usize, device: &DeviceInfo, palette: ThemePalette) -> Div {
     let connected = device.connected();
     let show_wifi = connected && device.has_wlan();
     let show_ble = connected && device.has_ble();
-    let label = if connected { "已连接" } else { "未连接" };
+    let label = if connected { "Подключено" } else { "Не подключено" };
     div()
         .debug_selector(|| format!("device-status-{idx}"))
         .max_w_full()

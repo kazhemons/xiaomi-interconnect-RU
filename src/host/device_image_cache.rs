@@ -90,7 +90,7 @@ impl DeviceImageCache {
 
     fn lookup_candidates(&self, candidates: &[String]) -> Option<CachedDeviceModelEntry> {
         let now = now_unix_ms();
-        let memory = crate::host::lock_policy::reset_cache(&self.memory, "设备型号图");
+        let memory = crate::host::lock_policy::reset_cache(&self.memory, "Изображение модели устройства");
         candidates.iter().find_map(|candidate| memory.get(candidate)
             .filter(|entry| entry.expires_at_ms > now && !entry.local_image_path.is_empty()).cloned())
     }
@@ -152,13 +152,13 @@ fn is_ignored_model_token(token: &str) -> bool {
             | "tablet"
             | "test"
             | "test-model"
-            | "小米设备"
-            | "小米手机"
-            | "小米平板"
-            | "小米电脑"
-            | "个人电脑"
-            | "未知设备"
-            | "未登录"
+            | "Устройство Xiaomi"
+            | "Смартфон Xiaomi"
+            | "Планшет Xiaomi"
+            | "Компьютер Xiaomi"
+            | "Личный компьютер"
+            | "Неизвестное устройство"
+            | "Не выполнено"
     ) || trimmed.starts_with("Xiaomi Device")
         || trimmed.starts_with("O/")
 }
@@ -171,7 +171,7 @@ fn push_candidate(out: &mut Vec<String>, raw: &str) {
     if !out.iter().any(|existing| existing == trimmed) {
         out.push(trimmed.to_string());
     }
-    if let Some(rest) = trimmed.strip_prefix("小米") {
+    if let Some(rest) = trimmed.strip_prefix("Xiaomi") {
         let rest = rest.trim();
         if !rest.is_empty() {
             let en_spaced = format!("Xiaomi {rest}");
@@ -445,7 +445,7 @@ fn lookup_cached_device_model(
                 let png_path = cache_dir.join(format!("{}.png", entry.cache_key));
                 if let Some(usable_path) = ensure_png_alias(&raw_path, &png_path) {
                     entry.local_image_path = usable_path.to_string_lossy().into_owned();
-                    crate::host::lock_policy::reset_cache(&cache.memory, "设备型号图")
+                    crate::host::lock_policy::reset_cache(&cache.memory, "Изображение модели устройства")
                         .insert(candidate.clone(), entry.clone());
                     return Some(entry);
                 }
@@ -650,7 +650,7 @@ fn fetch_and_cache_from_cloud(
         };
 
         // 锁本身无状态，每次进入均重新读取原子替换后的缓存文件。
-        let _disk_guard = crate::host::lock_policy::reset_cache(&worker_cache.disk_lock, "设备型号图磁盘缓存");
+        let _disk_guard = crate::host::lock_policy::reset_cache(&worker_cache.disk_lock, "Дисковый кэш изображений моделей");
         let mut disk = load_disk_cache(&data_dir_owned);
         let mut keys_to_store = candidates_owned.clone();
         if !model_code.is_empty() && !keys_to_store.contains(&model_code) {
@@ -665,7 +665,7 @@ fn fetch_and_cache_from_cloud(
         save_disk_cache(&data_dir_owned, &disk);
 
         {
-            let mut mem = crate::host::lock_policy::reset_cache(&worker_cache.memory, "设备型号图");
+            let mut mem = crate::host::lock_policy::reset_cache(&worker_cache.memory, "Изображение модели устройства");
             for key in keys_to_store {
                 mem.insert(key, entry.clone());
             }
@@ -678,7 +678,7 @@ fn fetch_and_cache_from_cloud(
     if result.is_none() {
         let now_ms = now_unix_ms();
         {
-            let mut neg = crate::host::lock_policy::reset_cache(&cache.negative, "设备型号图失败冷却");
+            let mut neg = crate::host::lock_policy::reset_cache(&cache.negative, "Кулдаун после ошибки изображения модели");
             for candidate in candidates {
                 neg.insert(candidate.clone(), now_ms);
             }
@@ -694,14 +694,14 @@ impl DeviceImageCache {
         if candidates.is_empty() || self.lookup_candidates(&candidates).is_some() { return; }
         let now = now_unix_ms();
         let actionable = {
-            let mut negative = crate::host::lock_policy::reset_cache(&self.negative, "设备型号图失败冷却");
+            let mut negative = crate::host::lock_policy::reset_cache(&self.negative, "Кулдаун после ошибки изображения модели");
             negative.retain(|_, ts| now.saturating_sub(*ts) < NEGATIVE_CACHE_COOLDOWN_MS);
             candidates.into_iter().filter(|candidate| !negative.contains_key(candidate)).collect::<Vec<_>>()
         };
         if actionable.is_empty() { return; }
         {
             // 不清空仍有工作线程持有的任务登记，否则旧任务可能错误撤销新登记。
-            let Ok(mut pending) = crate::host::lock_policy::lock_required(&self.in_flight, "设备型号图调度") else {
+            let Ok(mut pending) = crate::host::lock_policy::lock_required(&self.in_flight, "Планировщик изображений моделей") else {
                 return;
             };
             if pending.len().saturating_add(actionable.len()) > 64 || actionable.iter().any(|candidate| pending.contains(candidate)) { return; }
@@ -719,7 +719,7 @@ impl DeviceImageCache {
                     let _ = fetch_and_cache_from_cloud(worker, &candidates);
                 }
             }).await;
-            let Ok(mut pending) = crate::host::lock_policy::lock_required(&cache.in_flight, "设备型号图调度") else {
+            let Ok(mut pending) = crate::host::lock_policy::lock_required(&cache.in_flight, "Планировщик изображений моделей") else {
                 return;
             };
             for candidate in actionable { pending.remove(&candidate); }

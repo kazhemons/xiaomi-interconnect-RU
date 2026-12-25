@@ -69,9 +69,9 @@ pub(crate) const fn should_shutdown_daemon_on_ui_quit(dev_attach: bool) -> bool 
 /// 返回主工作台窗口标题（供冷启动与登录态重建窗口共享）。
 fn workspace_window_title() -> &'static str {
     if is_dev_attach_mode() {
-        "小米互联 [DEV]"
+        "Xiaomi Interconnect [DEV]"
     } else {
-        "小米互联"
+        "Xiaomi Interconnect"
     }
 }
 
@@ -203,9 +203,9 @@ fn confirm_window_traffic_light_position() -> Option<gpui::Point<gpui::Pixels>> 
 fn configure_macos_app_menus(client: AppClient, cx: &mut App) {
     let dev_attach = is_dev_attach_mode();
     let quit_label = if dev_attach {
-        "关闭调试界面"
+        "Закрыть отладочный интерфейс"
     } else {
-        "退出小米互联"
+        "Выйти из Xiaomi Interconnect"
     };
     cx.on_action(|_: &MacHideApp, cx| cx.hide());
     cx.on_action(|_: &MacHideOthers, cx| cx.hide_other_apps());
@@ -222,13 +222,13 @@ fn configure_macos_app_menus(client: AppClient, cx: &mut App) {
         gpui::KeyBinding::new("cmd-q", MacQuitApp, None),
     ]);
     cx.set_menus(vec![gpui::Menu {
-        name: "小米互联".into(),
+        name: "Xiaomi Interconnect".into(),
         items: vec![
-            gpui::MenuItem::os_submenu("服务", gpui::SystemMenuType::Services),
+            gpui::MenuItem::os_submenu("Сервис", gpui::SystemMenuType::Services),
             gpui::MenuItem::separator(),
-            gpui::MenuItem::action("隐藏小米互联", MacHideApp),
-            gpui::MenuItem::action("隐藏其他", MacHideOthers),
-            gpui::MenuItem::action("全部显示", MacShowAll),
+            gpui::MenuItem::action("Скрыть Xiaomi Interconnect", MacHideApp),
+            gpui::MenuItem::action("Скрыть другие", MacHideOthers),
+            gpui::MenuItem::action("Показать все", MacShowAll),
             gpui::MenuItem::separator(),
             gpui::MenuItem::action(quit_label, MacQuitApp),
         ],
@@ -257,11 +257,11 @@ fn open_mishare_confirm_window_in_app(
     let decision_sent = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(auto_accept));
     let decision_sent_close = std::sync::Arc::clone(&decision_sent);
     let init_title = if network_switch {
-        "异网互传"
+        "Передача между разными сетями"
     } else if auto_accept {
-        "正在接收"
+        "Получение"
     } else {
-        "接收文件"
+        "Получить файл"
     };
     let bounds = Bounds::centered(None, size(px(360.0), px(156.0)), cx);
     if let Ok(handle) = cx.open_window(
@@ -381,7 +381,7 @@ fn run_mishare_confirm_ipc_window(
     ) {
         Ok(ipc) => ipc,
         Err(error) => {
-            tracing::warn!(%error, "互传确认弹窗无法连接本地 IPC 后台，直接退出");
+            tracing::warn!(%error, "Окно подтверждения MiShare не может подключиться к локальному IPC фону — выход");
             return;
         }
     };
@@ -389,7 +389,7 @@ fn run_mishare_confirm_ipc_window(
         tracing::warn!(
             server_build_id = %ipc.server_build_id(),
             local_build_id = %local_build_id(),
-            "互传确认弹窗与后台构建标识不一致，直接退出"
+            "Идентификатор сборки окна подтверждения MiShare не совпадает с фонам — выход"
         );
         return;
     }
@@ -469,7 +469,7 @@ pub(crate) fn run_mishare_confirm_from_args(args: &[String], data_dir: PathBuf) 
             prompt_id,
             file_name.unwrap_or_else(|| "received_file".to_string()),
             file_size.unwrap_or(0),
-            sender.unwrap_or_else(|| "小米设备".to_string()),
+            sender.unwrap_or_else(|| "Устройство Xiaomi".to_string()),
             auto_accept,
             network_switch,
         );
@@ -491,7 +491,7 @@ pub(crate) fn run_mishare_confirm_from_args(args: &[String], data_dir: PathBuf) 
             let sender = iter
                 .next()
                 .cloned()
-                .unwrap_or_else(|| "小米设备".to_string());
+                .unwrap_or_else(|| "Устройство Xiaomi".to_string());
             let out_path = iter
                 .next()
                 .map(PathBuf::from)
@@ -505,7 +505,7 @@ pub(crate) fn run_mishare_confirm_from_args(args: &[String], data_dir: PathBuf) 
         (
             "received_file".to_string(),
             0,
-            "小米设备".to_string(),
+            "Устройство Xiaomi".to_string(),
             std::env::temp_dir().join("mishare_confirm_out.txt"),
         )
     });
@@ -525,8 +525,8 @@ pub(crate) fn run_ui_process(data_dir: PathBuf, dev_attach: bool) {
     theme::initialize_theme_preferences(&data_dir);
 
     if dev_attach && !dev_attach_enabled {
-        tracing::warn!("Release 构建不支持 --dev-attach，已忽略并保持严格构建标识校验");
-        eprintln!("提示：Release 构建不支持 --dev-attach，已忽略并保持严格构建标识校验。");
+        tracing::warn!("Release-сборка не поддерживает --dev-attach: проигнорировано, сохраняется строгая проверка идентификатора сборки");
+        eprintln!("Подсказка: Release-сборка не поддерживает --dev-attach — проигнорировано, строгая проверка идентификатора сборки сохраняется.");
     }
 
     let ipc = match crate::ipc::IpcClient::connect_blocking(
@@ -535,10 +535,10 @@ pub(crate) fn run_ui_process(data_dir: PathBuf, dev_attach: bool) {
     ) {
         Ok(ipc) => ipc,
         Err(error) => {
-            tracing::warn!(%error, "无法连接本地 IPC 后台，退出界面子进程");
+            tracing::warn!(%error, "Не удалось подключиться к локальному IPC фону — UI-процесс завершается");
             if dev_attach_enabled {
                 eprintln!(
-                    "错误：无法连接本地 IPC 后台（数据目录：{}）：{error}",
+                    "Ошибка: нет подключения к локальному IPC фону (каталог данных: {}): {error}",
                     data_dir.display()
                 );
                 drop(logging);
@@ -552,10 +552,10 @@ pub(crate) fn run_ui_process(data_dir: PathBuf, dev_attach: bool) {
         tracing::warn!(
             server_build_id = %ipc.server_build_id(),
             local_build_id = %local_build_id(),
-            "后台守护进程与界面子进程构建标识不一致，退出界面子进程"
+            "Идентификатор сборки фонового демона и UI-процесса не совпадают — UI-процесс завершается"
         );
         eprintln!(
-            "错误：后台守护进程（{}）与当前界面（{}）构建标识不一致；调试样式请改用 scripts/dev_ui.sh 或传入 --dev-attach。",
+            "Ошибка: идентификатор сборки фонового демона ({}) и интерфейса ({}) не совпадают; для отладки используйте scripts/dev_ui.sh или --dev-attach.",
             ipc.server_build_id(),
             local_build_id()
         );
@@ -566,7 +566,7 @@ pub(crate) fn run_ui_process(data_dir: PathBuf, dev_attach: bool) {
         tracing::info!(
             server_build_id = %ipc.server_build_id(),
             local_build_id = %local_build_id(),
-            "开发挂载模式已直连当前常驻后台（退出调试界面不会停止后台）"
+            "Режим dev-подключения: прямая связь с текущим фонам (выход из отладочного интерфейса не останавливает фон)"
         );
     }
 
@@ -774,14 +774,14 @@ mod tests {
         const MACOS_TRAFFIC_LIGHT_HEIGHT_PX: f32 = 14.0;
         const WINDOW_BORDER_PX: f32 = 1.0;
 
-        let main = main_window_traffic_light_position(true).expect("macOS 主窗口应返回红绿灯坐标");
+        let main = main_window_traffic_light_position(true).expect("Главное окно macOS должно вернуть координаты кнопок светофора");
         assert_eq!(main.x, px(WINDOW_BORDER_PX + SIDEBAR_PADDING_X_PX * 2.0));
         assert_eq!(
             main.y + px(MACOS_TRAFFIC_LIGHT_HEIGHT_PX / 2.0),
             px(WINDOW_BORDER_PX + PAGE_HEADER_HEIGHT_PX / 2.0)
         );
 
-        let login = main_window_traffic_light_position(false).expect("macOS 登录窗应返回红绿灯坐标");
+        let login = main_window_traffic_light_position(false).expect("Окно входа macOS должно вернуть координаты кнопок светофора");
         assert_eq!(login.x, login.y);
         assert_eq!(
             login.y + px(MACOS_TRAFFIC_LIGHT_HEIGHT_PX / 2.0),

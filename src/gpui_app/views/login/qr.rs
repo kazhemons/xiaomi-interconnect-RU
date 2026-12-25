@@ -17,10 +17,10 @@ impl LoginView {
             QrUiState::Loading => (None, None),
             QrUiState::Ready { image } => (Some(image), None),
             QrUiState::Expired { image } => {
-                (image.as_ref(), Some(("二维码已过期", palette.warning)))
+                (image.as_ref(), Some(("QR-код устарел", palette.warning)))
             }
             QrUiState::Cancelled { image } => {
-                (image.as_ref(), Some(("扫码已取消", palette.text_secondary)))
+                (image.as_ref(), Some(("Сканирование отменено", palette.text_secondary)))
             }
             QrUiState::Failed { image, message } => {
                 (image.as_ref(), Some((message.as_str(), palette.danger)))
@@ -82,7 +82,7 @@ impl LoginView {
                         .child(
                             ui_button(
                                 "qr-overlay-refresh-btn",
-                                "刷新",
+                                "Обновить",
                                 ButtonVariant::Primary,
                                 ButtonSize::Lg,
                                 palette,
@@ -99,7 +99,7 @@ impl LoginView {
                     div()
                         .text_size(px(FONT_CAPTION))
                         .text_color(palette.login_subtle)
-                        .child("加载中…"),
+                        .child("Загрузка…"),
                 )
             });
 
@@ -119,7 +119,7 @@ impl LoginView {
                 .text_color(color)
                 .child(message.to_string())
         } else if image.is_some() {
-            hint.child("小米手机扫码").child(
+            hint.child("Сканирование смартфоном Xiaomi").child(
                 ui_icon_button(
                     "qr-refresh-btn",
                     "icons/refresh.svg",

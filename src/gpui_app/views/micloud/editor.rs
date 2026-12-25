@@ -62,9 +62,9 @@ pub(super) fn heading<T: WorkspacePage + EventEmitter<PageEvent> + 'static>(
                 "editor-sync",
                 "notes/sync.svg",
                 if syncing {
-                    "正在同步"
+                    "Синхронизация"
                 } else {
-                    "同步云服务"
+                    "Синхронизировать Xiaomi Cloud"
                 },
                 if syncing {
                     palette.accent

@@ -48,41 +48,41 @@ pub(super) fn format_official_note_list_date(ts_ms: i64) -> String {
     if dt.year() == now.year() && dt.ordinal() == now.ordinal() {
         hhmm
     } else if dt.year() == now.year() && dt.ordinal() + 1 == now.ordinal() {
-        format!("昨天 {hhmm}")
+        format!("Вчера {hhmm}")
     } else if dt.year() == now.year() {
-        format!("{}月{}日", dt.month(), dt.day())
+        format!("{}-{}", dt.month(), dt.day())
     } else {
-        format!("{}年{}月{}日", dt.year(), dt.month(), dt.day())
+        format!("{}-{}-{}", dt.year(), dt.month(), dt.day())
     }
 }
 
 pub(super) fn format_timestamp_ms(ts_ms: i64) -> String {
     if ts_ms <= 0 {
-        return "刚刚".to_string();
+        return "только что".to_string();
     }
     if let Some(dt) = Local.timestamp_millis_opt(ts_ms).single() {
         dt.format("%Y-%m-%d %H:%M").to_string()
     } else {
-        "刚刚".to_string()
+        "только что".to_string()
     }
 }
 
 pub(super) fn format_official_date_group(ts_ms: i64) -> String {
     if ts_ms <= 0 {
-        return "最近上传".to_string();
+        return "Недавние загрузки".to_string();
     }
     let Some(dt) = Local.timestamp_millis_opt(ts_ms).single() else {
-        return "最近上传".to_string();
+        return "Недавние загрузки".to_string();
     };
     let now = Local::now();
     if dt.year() == now.year() && dt.ordinal() == now.ordinal() {
-        "今天".to_string()
+        "Сегодня".to_string()
     } else if dt.year() == now.year() && dt.ordinal() + 1 == now.ordinal() {
-        "昨天".to_string()
+        "Вчера".to_string()
     } else if dt.year() == now.year() {
-        format!("{}月{}日", dt.month(), dt.day())
+        format!("{}-{}", dt.month(), dt.day())
     } else {
-        format!("{}年{}月{}日", dt.year(), dt.month(), dt.day())
+        format!("{}-{}-{}", dt.year(), dt.month(), dt.day())
     }
 }
 
@@ -130,7 +130,7 @@ pub(super) fn render_cloud_error_banner<T: 'static>(
                     .truncate()
                     .text_size(px(FONT_CAPTION))
                     .text_color(palette.danger)
-                    .child(format!("同步异常：{err_msg}")),
+                    .child(format!("Ошибка синхронизации: {err_msg}")),
             )
             .child(
                 div()
@@ -142,9 +142,9 @@ pub(super) fn render_cloud_error_banner<T: 'static>(
                         ui_button(
                             (id_prefix, 1usize),
                             if services.cloud_syncing(cx) {
-                                "同步中…"
+                                "Синхронизация…"
                             } else {
-                                "重试"
+                                "Повторить"
                             },
                             ButtonVariant::Subtle,
                             ButtonSize::Sm,
@@ -158,7 +158,7 @@ pub(super) fn render_cloud_error_banner<T: 'static>(
                     .child(
                         ui_button(
                             (id_prefix, 2usize),
-                            "关闭",
+                            "Закрыть",
                             ButtonVariant::Ghost,
                             ButtonSize::Sm,
                             palette,

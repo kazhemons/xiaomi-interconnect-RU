@@ -91,7 +91,7 @@ pub(super) fn is_available() -> bool {
         .get_or_init(|| {
             if !has_valid_app_bundle() {
                 tracing::debug!(
-                    "当前进程未运行在 .app Bundle 中，跳过 UNUserNotificationCenter 并回退至 notify-rust"
+                    "Текущий процесс не в .app Bundle: UNUserNotificationCenter пропущен, используется notify-rust"
                 );
                 return None;
             }
@@ -112,10 +112,10 @@ pub(super) fn is_available() -> bool {
                         let err_ref = unsafe { &*err };
                         tracing::warn!(
                             error = %err_ref.localizedDescription(),
-                            "请求 macOS 通知权限失败"
+                            "Не удалось запросить разрешение на уведомления (macOS)"
                         );
                     } else if !granted.as_bool() {
-                        tracing::info!("用户尚未授予 macOS 桌面通知权限");
+                        tracing::info!("Пользователь ещё не дал разрешение на уведомления (macOS)");
                     }
                 });
                 center.requestAuthorizationWithOptions_completionHandler(
@@ -132,7 +132,7 @@ pub(super) fn is_available() -> bool {
 fn register_notification_categories(center: &UNUserNotificationCenter) {
     let open_file_action = UNNotificationAction::actionWithIdentifier_title_options(
         &NSString::from_str(ACTION_OPEN_FILE),
-        &NSString::from_str("查看文件"),
+        &NSString::from_str("Просмотр файла"),
         UNNotificationActionOptions::Foreground,
     );
     let recv_actions = NSArray::from_slice(&[&*open_file_action]);
@@ -147,7 +147,7 @@ fn register_notification_categories(center: &UNUserNotificationCenter) {
 
     let open_window_action = UNNotificationAction::actionWithIdentifier_title_options(
         &NSString::from_str(ACTION_OPEN_WINDOW),
-        &NSString::from_str("打开互传窗口"),
+        &NSString::from_str("Открыть окно MiShare"),
         UNNotificationActionOptions::Foreground,
     );
     let send_actions = NSArray::from_slice(&[&*open_window_action]);
@@ -220,7 +220,7 @@ fn handle_notification_response(response: &UNNotificationResponse) {
                 path.parent().map(Path::to_path_buf).unwrap_or(path)
             };
             if let Err(err) = super::super::file_manager::open_path(&target) {
-                tracing::debug!(?err, "打开 macOS 互传通知目标路径失败");
+                tracing::debug!(?err, "Не удалось открыть целевой путь уведомления MiShare (macOS)");
             }
         }
         NotificationClickAction::ActivateApp => {
@@ -315,7 +315,7 @@ fn deliver_native(
                 Err(err) => {
                     tracing::debug!(
                         error = %err.localizedDescription(),
-                        "附加 macOS 通知图标失败，继续发送纯文本通知"
+                        "Не удалось прикрепить значок уведомления (macOS) — отправляется текстовое уведомление"
                     );
                     let _ = std::fs::remove_file(icon_copy);
                 }
@@ -334,7 +334,7 @@ fn deliver_native(
                 let err_ref = unsafe { &*err };
                 tracing::warn!(
                     error = %err_ref.localizedDescription(),
-                    "macOS UNUserNotificationCenter 投递通知失败"
+                    "Не удалось доставить уведомление через UNUserNotificationCenter (macOS)"
                 );
             }
         });

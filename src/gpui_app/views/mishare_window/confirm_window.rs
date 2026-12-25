@@ -404,16 +404,16 @@ impl Render for MiShareConfirmWindow {
         );
         let icon_path = file_type_icon_path(&[PathBuf::from(&self.file_name)]);
         let sender_line = if self.network_switch {
-            "上网可能中断，结束后将尝试恢复原网络".into()
+            "Интернет может прерваться; после завершения будет попытка восстановить исходную сеть".into()
         } else {
             format!("{} · {}", self.sender_name, self.size_label)
         };
-        let headline = if self.network_switch { "允许临时切换 Wi-Fi？" } else { &self.file_name };
+        let headline = if self.network_switch { "Разрешить временное переключение на Wi-Fi?" } else { &self.file_name };
         let title_str = match &self.phase {
-            ConfirmPhase::Confirming if self.network_switch => "网络切换",
-            ConfirmPhase::Confirming => "接收文件",
-            ConfirmPhase::Receiving { .. } => "正在接收",
-            ConfirmPhase::Completed { .. } => "接收完成",
+            ConfirmPhase::Confirming if self.network_switch => "Смена сети",
+            ConfirmPhase::Confirming => "Получить файл",
+            ConfirmPhase::Receiving { .. } => "Получение",
+            ConfirmPhase::Completed { .. } => "Получено",
         };
         window.set_window_title(&format!("{title_str} · {headline}"));
 
@@ -455,7 +455,7 @@ impl Render for MiShareConfirmWindow {
 
         let bottom_actions = match &self.phase {
             ConfirmPhase::Confirming => {
-                let reject_label = format!("拒绝 ({}s)", self.remaining_secs);
+                let reject_label = format!("Отклонено ({}с)", self.remaining_secs);
                 Some(
                     div()
                         .w_full()
@@ -480,7 +480,7 @@ impl Render for MiShareConfirmWindow {
                         .child(
                             ui_button(
                                 "mishare-confirm-accept",
-                                if self.network_switch { "仅允许这一次" } else { "接受" },
+                                if self.network_switch { "Разрешить только сейчас" } else { "Принять" },
                                 ButtonVariant::Primary,
                                 ButtonSize::Md,
                                 palette,
@@ -512,7 +512,7 @@ impl Render for MiShareConfirmWindow {
                         .child(
                             ui_button(
                                 "mishare-open-folder",
-                                "打开文件夹",
+                                "Открыть папку",
                                 ButtonVariant::Subtle,
                                 ButtonSize::Md,
                                 palette,
@@ -531,7 +531,7 @@ impl Render for MiShareConfirmWindow {
                         .child(
                             ui_button(
                                 "mishare-open-file",
-                                "打开文件",
+                                "Открыть файл",
                                 ButtonVariant::Primary,
                                 ButtonSize::Md,
                                 palette,

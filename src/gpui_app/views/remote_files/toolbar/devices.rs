@@ -20,7 +20,7 @@ fn storage_usage(state: &RemoteDeviceFileState) -> Option<(SharedString, f32)> {
         .filter(|info| info.total_size > 0)?;
     let used = info.total_size.saturating_sub(info.available_size);
     let label = format!(
-        "已用 {} / {}",
+        "Использовано {} / {}",
         format_bytes(used),
         format_bytes(info.total_size)
     );
@@ -117,7 +117,7 @@ impl RemoteFilesView {
                     .py_1p5()
                     .text_size(px(FONT_CAPTION))
                     .text_color(palette.text_muted)
-                    .child("暂无支持远程文件的设备"),
+                    .child("Нет устройств с поддержкой удалённых файлов"),
             );
         }
         let options = devices.into_iter().enumerate().map(|(idx, (id, name))| {

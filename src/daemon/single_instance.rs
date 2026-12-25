@@ -44,7 +44,7 @@ pub(crate) fn try_connect_or_upgrade(data_dir: &Path, activate_ui: bool) -> Prob
         old_build = ipc.server_build_id(),
         new_build = local_build,
         old_pid = ipc.server_pid(),
-        "检测到旧版本后台守护进程，请求优雅退出后接管"
+        "Обнаружен фоновый демон старой версии: запрошено вежливое завершение и перехват"
     );
     let _ = ipc.request_blocking(RpcRequest::SystemShutdown);
     drop(ipc);
@@ -83,7 +83,7 @@ fn probe_legacy_instance(data_dir: &Path, activate_ui: bool) -> bool {
         }
         tracing::warn!(
             socket = %sock_path.display(),
-            "检测到旧版本小米互联实例仍在运行，请先退出旧版本后再启动新版后台守护进程"
+            "Обнаружен работающий экземпляр Xiaomi Interconnect старой версии — сначала завершите его, затем запустите новый фоновый демон"
         );
         true
     }
@@ -117,7 +117,7 @@ fn probe_legacy_instance(data_dir: &Path, activate_ui: bool) -> bool {
             }
         }
         tracing::warn!(
-            "检测到旧版本小米互联实例仍在运行，请先退出旧版本后再启动新版后台守护进程"
+            "Обнаружен работающий экземпляр Xiaomi Interconnect старой версии — сначала завершите его, затем запустите новый фоновый демон"
         );
         true
     }
@@ -213,7 +213,7 @@ pub(crate) fn try_acquire_daemon_lock(data_dir: &Path) -> io::Result<Option<Daem
         let mutex_name = windows_daemon_mutex_name(&canonical);
 
         let handle = unsafe { CreateMutexW(None, true, &HSTRING::from(mutex_name)) }
-            .map_err(|err| io::Error::other(format!("创建 Windows 后台单实例互斥锁失败: {err}")))?;
+            .map_err(|err| io::Error::other(format!("Не удалось создать мьютекс единственного экземпляра фонового процесса Windows: {err}")))?;
         if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
             unsafe {
                 let _ = CloseHandle(handle);
@@ -260,7 +260,7 @@ pub(crate) fn bind_compat_ui_socket(
     if UnixStream::connect(&sock_path).is_ok() {
         tracing::warn!(
             socket = %sock_path.display(),
-            "兼容套接字 ui.sock 仍有存活监听者，跳过覆盖绑定以免破坏现有实例"
+            "У совместимого сокета ui.sock есть живой слушатель: пропуск перезахвата, чтобы не сломать текущий экземпляр"
         );
         return None;
     }
@@ -282,7 +282,7 @@ mod tests {
     fn make_temp_dir(prefix: &str) -> PathBuf {
         let hex = &uuid::Uuid::new_v4().simple().to_string()[..8];
         let dir = PathBuf::from(format!("/tmp/{prefix}-{hex}"));
-        std::fs::create_dir_all(&dir).expect("创建单实例测试临时目录");
+        std::fs::create_dir_all(&dir).expect("Создать временный каталог теста единственного экземпляра");
         dir
     }
 
@@ -290,12 +290,12 @@ mod tests {
     fn try_connect_or_upgrade_detects_live_legacy_ui_sock_and_forwards_activate() {
         let dir = make_temp_dir("xi-si-leg");
         let sock_path = dir.join("ui.sock");
-        let listener = UnixListener::bind(&sock_path).expect("绑定模拟旧版 ui.sock");
+        let listener = UnixListener::bind(&sock_path).expect("Привязка имитационного старого ui.sock");
 
         let (tx, rx) = mpsc::channel();
         let server = std::thread::spawn(move || {
             for _ in 0..2 {
-                let (mut stream, _) = listener.accept().expect("接收旧版 ui.sock 连接");
+                let (mut stream, _) = listener.accept().expect("Принять подключение старого ui.sock");
                 let mut buf = Vec::new();
                 let _ = stream.read_to_end(&mut buf);
                 let _ = tx.send(buf);
@@ -308,7 +308,7 @@ mod tests {
         );
         let first = rx
             .recv_timeout(Duration::from_secs(2))
-            .expect("应收到转发的 activate 指令");
+            .expect("Должна прийти пересланная команда activate");
         assert_eq!(first, b"activate\n");
 
         assert_eq!(
@@ -317,10 +317,10 @@ mod tests {
         );
         let second = rx
             .recv_timeout(Duration::from_secs(2))
-            .expect("静默探测也应命中旧版监听");
+            .expect("Тихий опрос также должен обнаруживать слушателя старой версии");
         assert!(second.is_empty());
 
-        server.join().expect("等待模拟旧版监听线程退出");
+        server.join().expect("Ожидание выхода имитационного потока слушателя старой версии");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -328,13 +328,13 @@ mod tests {
     fn bind_compat_ui_socket_refuses_to_unlink_live_ui_sock() {
         let dir = make_temp_dir("xi-si-live");
         let sock_path = dir.join("ui.sock");
-        let _live_listener = UnixListener::bind(&sock_path).expect("绑定存活 ui.sock");
+        let _live_listener = UnixListener::bind(&sock_path).expect("Привязка живого ui.sock");
 
         assert!(bind_compat_ui_socket(&dir).is_none());
         assert!(sock_path.exists());
         assert!(
             UnixStream::connect(&sock_path).is_ok(),
-            "存活 ui.sock 不得被解除链接"
+            "Живой ui.sock не должен удаляться"
         );
 
         drop(_live_listener);
@@ -346,17 +346,17 @@ mod tests {
         let dir = make_temp_dir("xi-si-stale");
         let sock_path = dir.join("ui.sock");
         {
-            let _stale_listener = UnixListener::bind(&sock_path).expect("创建陈旧 ui.sock");
+            let _stale_listener = UnixListener::bind(&sock_path).expect("Создать устаревший ui.sock");
         }
         assert!(sock_path.exists());
         assert!(UnixStream::connect(&sock_path).is_err());
 
         let bound = bind_compat_ui_socket(&dir);
-        assert!(bound.is_some(), "陈旧 ui.sock 应被清理并重新绑定");
+        assert!(bound.is_some(), "Устаревший ui.sock должен очищаться и привязываться заново");
         assert!(UnixStream::connect(&sock_path).is_ok());
 
         drop(bound);
-        assert!(!sock_path.exists(), "守卫释放后应清理 ui.sock");
+        assert!(!sock_path.exists(), "После освобождения guard должен очистить ui.sock");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -367,12 +367,12 @@ mod tests {
         assert!(!dir.exists());
 
         let first = try_acquire_daemon_lock(&dir)
-            .expect("首次获取后台锁不应报错")
-            .expect("首次应成功持锁");
-        assert!(dir.is_dir(), "获取锁前应先创建数据目录");
+            .expect("Первичный захват фонового мьютекса не должен давать ошибку")
+            .expect("Первый захват мьютекса должен завершиться успешно");
+        assert!(dir.is_dir(), "Каталог данных должен создаваться до захвата мьютекса");
 
-        let second = try_acquire_daemon_lock(&dir).expect("二次探测后台锁不应报错");
-        assert!(second.is_none(), "已有持锁实例时二次获取必须返回 None");
+        let second = try_acquire_daemon_lock(&dir).expect("Повторная блокировка фонового опроса не должна давать ошибку");
+        assert!(second.is_none(), "При уже занятом экземпляре повторный захват должен вернуть None");
 
         drop(first);
         let _ = std::fs::remove_dir_all(&dir);

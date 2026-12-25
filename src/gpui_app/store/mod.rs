@@ -143,7 +143,7 @@ impl ViewServices {
                 self.refresh_now(Domain::Device, cx);
                 self.show_toast(error.to_string(), cx);
             }
-            _ => self.show_toast(format!("{action}失败：{error}"), cx),
+            _ => self.show_toast(format!("Ошибка {action}: {error}"), cx),
         }
     }
     pub(crate) fn set_busy_message<T: 'static>(

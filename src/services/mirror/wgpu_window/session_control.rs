@@ -530,7 +530,7 @@ pub fn resolve_mirror_device_title(context: &MirrorSessionContext, source_ip: &s
             return name;
         }
     }
-    "镜像投屏".to_string()
+    "Трансляция".to_string()
 }
 
 pub(super) fn close_session(backend: &MirrorWindowBackend, trimmed: &str, stop: &Arc<AtomicBool>) {

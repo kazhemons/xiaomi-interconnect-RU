@@ -87,8 +87,8 @@ impl AppTrayManager {
         enable_system_dark_menus();
 
         let menu = Menu::new();
-        let open_item = MenuItem::new("打开小米互联", true, None);
-        let quit_item = MenuItem::new("退出", true, None);
+        let open_item = MenuItem::new("Открыть Xiaomi Interconnect", true, None);
+        let quit_item = MenuItem::new("Выход", true, None);
 
         menu.append_items(&[
             &open_item,
@@ -120,7 +120,7 @@ impl AppTrayManager {
             .with_menu(Box::new(menu))
             // macOS 左键单击直接展开托盘菜单；其他平台左键激活主窗口、右键弹出菜单。
             .with_menu_on_left_click(MENU_ON_LEFT_CLICK)
-            .with_tooltip("小米互联");
+            .with_tooltip("Xiaomi Interconnect");
         #[cfg(target_os = "macos")]
         let builder = builder.with_icon_templated(normal_icon.clone());
         #[cfg(not(target_os = "macos"))]
@@ -411,7 +411,7 @@ mod tests {
 
         // 中途重触发应从亮态重新计时并同样归回 false。
         state.trigger(t0);
-        let first_due = state.next_change().expect("首跳截止时间");
+        let first_due = state.next_change().expect("Крайний срок первого прыжка");
         assert_eq!(state.tick(first_due), Some(false));
         state.trigger(first_due);
         let mut retriggered = vec![true];

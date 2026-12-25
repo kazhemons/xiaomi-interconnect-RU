@@ -25,7 +25,7 @@ struct ProfileState {
 
 impl ProfileCache {
     fn state(&self) -> std::sync::MutexGuard<'_, ProfileState> {
-        crate::host::lock_policy::repair_cache(&self.state, "账号资料", |state| {
+        crate::host::lock_policy::repair_cache(&self.state, "Данные аккаунта", |state| {
             // 新代次和空账号一起发布，旧异步请求即使迟到也不能填入刚清空的缓存。
             let generation = state.generation.wrapping_add(1);
             *state = ProfileState { generation, ..Default::default() };
@@ -52,7 +52,7 @@ impl ProfileCache {
     }
 
     fn begin_request(&self, uid: &str, now: Instant) -> Option<u64> {
-        if uid.is_empty() || uid == "未登录" { return None; }
+        if uid.is_empty() || uid == "Нет входа" { return None; }
         let mut state = self.state();
         if state.user_id != uid {
             state.generation = state.generation.wrapping_add(1);
@@ -95,7 +95,7 @@ impl ProfileCache {
                 state.retry_after = retry.then_some(now + PROFILE_RETRY_DELAY);
             }
             Err(error) => {
-                tracing::debug!(%error, "账号资料刷新失败，稍后重试");
+                tracing::debug!(%error, "Не удалось обновить данные аккаунта — повторите позже");
                 state.requested = false;
                 state.retry_after = Some(now + PROFILE_RETRY_DELAY);
             }
@@ -116,8 +116,8 @@ mod tests {
             let mut state = cache.state.lock().unwrap();
             state.user_id = "fixture-account".into();
             state.generation = 5;
-            state.value = Some(("旧资料".into(), Some(PathBuf::from("fixture-avatar"))));
-            panic!("模拟资料更新中断");
+            state.value = Some(("Старые данные".into(), Some(PathBuf::from("fixture-avatar"))));
+            panic!("Имитация прерывания обновления данных");
         })).is_err());
 
         assert_eq!(cache.get("fixture-account"), ("fixture-account".into(), None));
@@ -127,10 +127,10 @@ mod tests {
             state.requested = true;
             state.generation
         };
-        assert!(!cache.complete("fixture-account", 5, Ok((("过期资料".into(), None), false)), Instant::now()));
+        assert!(!cache.complete("fixture-account", 5, Ok((("Устаревшие данные".into(), None), false)), Instant::now()));
         assert_eq!(cache.get("fixture-account"), ("fixture-account".into(), None));
-        assert!(cache.complete("fixture-account", generation, Ok((("新资料".into(), None), false)), Instant::now()));
-        assert_eq!(cache.get("fixture-account"), ("新资料".into(), None));
+        assert!(cache.complete("fixture-account", generation, Ok((("Новые данные".into(), None), false)), Instant::now()));
+        assert_eq!(cache.get("fixture-account"), ("Новые данные".into(), None));
         assert!(!cache.state.is_poisoned());
     }
 
@@ -140,11 +140,11 @@ mod tests {
         let now = Instant::now();
         let generation = cache.begin_request("fixture-account", now).unwrap();
         assert!(cache.begin_request("fixture-account", now).is_none());
-        assert!(cache.complete("fixture-account", generation, Err(anyhow::anyhow!("模拟请求失败")), now));
+        assert!(cache.complete("fixture-account", generation, Err(anyhow::anyhow!("Имитация сбоя запроса")), now));
         assert!(cache.begin_request("fixture-account", now + PROFILE_RETRY_DELAY - Duration::from_secs(1)).is_none());
         let retry_generation = cache.begin_request("fixture-account", now + PROFILE_RETRY_DELAY).unwrap();
-        assert!(cache.complete("fixture-account", retry_generation, Ok((("已刷新".into(), None), false)), now + PROFILE_RETRY_DELAY));
-        assert_eq!(cache.get("fixture-account"), ("已刷新".into(), None));
+        assert!(cache.complete("fixture-account", retry_generation, Ok((("Обновлено".into(), None), false)), now + PROFILE_RETRY_DELAY));
+        assert_eq!(cache.get("fixture-account"), ("Обновлено".into(), None));
         assert!(cache.begin_request("fixture-account", now + PROFILE_RETRY_DELAY * 2).is_none());
     }
 
@@ -153,14 +153,14 @@ mod tests {
         let root = std::env::temp_dir().join(format!("profile-fixture-{}", uuid::Uuid::new_v4()));
         let cache_dir = root.join("xiaomi");
         fs::create_dir_all(&cache_dir).unwrap();
-        fs::write(cache_dir.join("profile_fixture-account.json"), r#"{"nickname":"测试昵称"}"#).unwrap();
+        fs::write(cache_dir.join("profile_fixture-account.json"), r#"{"nickname":"Тестовый псевдоним"}"#).unwrap();
         let avatar = cache_dir.join("avatar_fixture-account.jpg");
         fs::write(&avatar, b"fixture-avatar").unwrap();
         let cache = Arc::new(ProfileCache::default());
         let (tx, rx) = std::sync::mpsc::channel();
         cache.request(root.clone(), "fixture-account".into(), move || { let _ = tx.send(()); });
         rx.recv_timeout(Duration::from_secs(3)).unwrap();
-        assert_eq!(cache.get("fixture-account"), ("测试昵称".into(), Some(avatar)));
+        assert_eq!(cache.get("fixture-account"), ("Тестовый псевдоним".into(), Some(avatar)));
         fs::remove_dir_all(root).unwrap();
     }
 }
@@ -197,7 +197,7 @@ async fn load_profile(data_dir: &Path, user_id: &str) -> anyhow::Result<ProfileF
     let val: Value = serde_json::from_str(trimmed)?;
     let item = val.get("data").and_then(|d| d.get("list")).and_then(Value::as_array)
         .and_then(|arr| arr.first()).cloned()
-        .ok_or_else(|| anyhow::anyhow!("账号资料响应缺少用户信息"))?;
+        .ok_or_else(|| anyhow::anyhow!("В ответе данных аккаунта нет информации о пользователе"))?;
     let nickname = item.get("miliaoNick").or_else(|| item.get("aliasNick"))
         .and_then(Value::as_str).filter(|s| !s.is_empty()).unwrap_or(user_id).to_owned();
     let icon_url = item.get("miliaoIcon").and_then(Value::as_str).filter(|s| !s.is_empty());

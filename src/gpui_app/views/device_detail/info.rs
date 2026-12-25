@@ -31,7 +31,7 @@ impl InterconnectView {
             .text_size(px(17.0))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(palette.text_primary)
-            .child("设备信息")
+            .child("Сведения об устройстве")
             .child(
                 ui_icon_button(
                     "dev-detail-info-close",
@@ -41,7 +41,7 @@ impl InterconnectView {
                 )
                 .debug_selector(|| "dev-detail-info-close".into())
                 .role(Role::Button)
-                .aria_label("关闭设备信息")
+                .aria_label("Закрыть сведения об устройстве")
                 .rounded_full()
                 .on_click(move |_, _, cx| close(cx)),
             );
@@ -56,7 +56,7 @@ impl InterconnectView {
                     ui_popover_surface("dev-detail-info", palette)
                         .debug_selector(|| "dev-detail-info".into())
                         .role(Role::Dialog)
-                        .aria_label("设备信息")
+                        .aria_label("Сведения об устройстве")
                         .w(px(376.0))
                         .rounded(px(RADIUS_DIALOG))
                         .pb_3()
@@ -103,33 +103,33 @@ fn info_fields(device: &DeviceInfo, palette: ThemePalette) -> Stateful<Div> {
         .flex_col()
         .text_size(px(FONT_MD))
         .line_height(px(20.0))
-        .child(field("设备名称", device.name.clone()))
+        .child(field("Имя устройства", device.name.clone()))
         .when_some(device.battery.filter(|_| device.connected() || device.battery_from_cloud), |info, level| {
-            let source = if device.battery_from_cloud { "云端上报" } else { "本地同步" };
+            let source = if device.battery_from_cloud { "Отчёт в облако" } else { "Локальная синхронизация" };
             let time = device.battery_updated_ms
                 .map(|ts| crate::gpui_app::views::micloud::format_timestamp_ms(ts as i64))
-                .unwrap_or_else(|| "时间未知".into());
+                .unwrap_or_else(|| "Время неизвестно".into());
             let charging = match device.battery_charging {
-                Some(true) => " · 充电中",
-                Some(false) => " · 未充电",
+                Some(true) => " · заряжается",
+                Some(false) => " · не заряжается",
                 None => "",
             };
-            info.child(field("电量", format!("{level}%{charging}")))
-                .child(field("更新时间", format!("{source} · {time}")))
+            info.child(field("Заряд", format!("{level}%{charging}")))
+                .child(field("Время обновления", format!("{source} · {time}")))
         })
         .when_some(device.model_display_label(), |info, model| {
-            info.child(field("设备型号", model))
+            info.child(field("Модель устройства", model))
         })
         .when_some(device.screen_state_label(), |info, (screen, _)| {
             info.child(
-                field("屏幕状态", screen.into()).debug_selector(|| "dev-detail-screen".into()),
+                field("Состояние экрана", screen.into()).debug_selector(|| "dev-detail-screen".into()),
             )
         })
         .child(field(
             if device.connected() {
-                "连接方式"
+                "Способ подключения"
             } else {
-                "连接状态"
+                "Состояние подключения"
             },
             device.channel_label().into(),
         ))
@@ -140,7 +140,7 @@ fn info_fields(device: &DeviceInfo, palette: ThemePalette) -> Stateful<Div> {
         })
         .when(network && !device.ip_addresses.is_empty(), |info| {
             info.child(
-                field("IP 地址", device.ip_addresses.join("、"))
+                field("IP-адрес", device.ip_addresses.join("、"))
                     .debug_selector(|| "dev-detail-ip".into()),
             )
         })

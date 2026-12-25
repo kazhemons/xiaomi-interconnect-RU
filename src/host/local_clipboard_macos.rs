@@ -28,7 +28,7 @@ pub(super) fn spawn_platform_clipboard_watcher(signal: Arc<ClipboardWatchSignal>
             run_macos_pasteboard_watcher(&signal_for_thread);
         });
     if let Err(err) = spawn_result {
-        tracing::warn!(?err, "无法启动 macOS 剪贴板监听线程，退回定时轮询");
+        tracing::warn!(?err, "Не удалось запустить поток прослушивания буфера (macOS) — возврат к опросу по таймеру");
         signal.watcher_active.store(false, Ordering::Release);
     }
 }

@@ -59,9 +59,9 @@ fn default_remote_file_device_id(devices: &[DeviceInfo]) -> Option<String> {
 
 impl RemoteFilesView {
     pub(crate) fn new(services: ViewServices, cx: &mut Context<Self>) -> Self {
-        let name_input = cx.new(|cx| TextInput::new(cx, "输入名称…", false).with_tab_index(11));
+        let name_input = cx.new(|cx| TextInput::new(cx, "Введите имя…", false).with_tab_index(11));
         let remote_file_search_input =
-            cx.new(|cx| TextInput::new(cx, "搜索文件…", false).with_tab_index(10));
+            cx.new(|cx| TextInput::new(cx, "Поиск файлов…", false).with_tab_index(10));
         cx.subscribe(&name_input, |this, _, event: &TextInputEvent, cx| {
             if let TextInputEvent::Submitted(_) = event {
                 this.submit_name(cx);
@@ -212,7 +212,7 @@ impl WorkspacePage for RemoteFilesView {
     fn refresh(&mut self, cx: &mut Context<Self>) {
         self.close_popovers(cx);
         self.reload_current_query(cx);
-        self.show_toast("正在刷新远程文件目录…", cx);
+        self.show_toast("Обновление каталога удалённых файлов…", cx);
     }
 }
 
@@ -245,8 +245,8 @@ mod entity_tests {
             view.remote_file_entries = Arc::new(
                 (0..1000)
                     .map(|i| crate::application_api::RemoteFileEntry {
-                        name: format!("示例-{i}"),
-                        path: format!("/sdcard/示例-{i}"),
+                        name: format!("Пример-{i}"),
+                        path: format!("/sdcard/пример-{i}"),
                         parent_path: "/sdcard".into(),
                         is_dir: true,
                         size: 0,
@@ -291,9 +291,9 @@ mod entity_tests {
 fn build_remote_breadcrumbs(cur_path: &str) -> Vec<(String, String)> {
     let trimmed = cur_path.trim().trim_end_matches('/');
     if trimmed.is_empty() || trimmed == "/" || trimmed == "/sdcard" {
-        return vec![("内部存储".to_string(), "/sdcard".to_string())];
+        return vec![("Внутренняя память".to_string(), "/sdcard".to_string())];
     }
-    let mut crumbs = vec![("内部存储".to_string(), "/sdcard".to_string())];
+    let mut crumbs = vec![("Внутренняя память".to_string(), "/sdcard".to_string())];
     let rel = trimmed
         .strip_prefix("/sdcard/")
         .or_else(|| trimmed.strip_prefix('/'))
@@ -391,7 +391,7 @@ impl RemoteFilesView {
                     .map(|s| s.device_name.clone())
                     .filter(|n| !n.is_empty())
             })
-            .unwrap_or_else(|| "选择手机设备".to_string());
+            .unwrap_or_else(|| "Выберите смартфон".to_string());
 
         let smb_ready = active_state
             .as_ref()
@@ -433,7 +433,7 @@ impl RemoteFilesView {
                 row.child(
                     ui_button(
                         "rf-connect-auth-btn",
-                        if is_connecting { "连接中" } else { "连接" },
+                        if is_connecting { "Подключение" } else { "Подключить" },
                         ButtonVariant::AccentTint,
                         ButtonSize::Md,
                         palette,
@@ -448,7 +448,7 @@ impl RemoteFilesView {
             .child(
                 ui_button(
                     "rf-mount-open-btn",
-                    "挂载",
+                    "Подключить",
                     ButtonVariant::Subtle,
                     ButtonSize::Md,
                     palette,
@@ -483,12 +483,12 @@ impl RemoteFilesView {
                 false,
                 palette,
                 [
-                    (None, "全部"),
-                    (Some(RemoteFileCategory::Image), "图片"),
-                    (Some(RemoteFileCategory::Video), "视频"),
-                    (Some(RemoteFileCategory::Document), "文档"),
-                    (Some(RemoteFileCategory::Audio), "音频"),
-                    (Some(RemoteFileCategory::Archive), "压缩包"),
+                    (None, "Все"),
+                    (Some(RemoteFileCategory::Image), "Изображение"),
+                    (Some(RemoteFileCategory::Video), "Видео"),
+                    (Some(RemoteFileCategory::Document), "Документ"),
+                    (Some(RemoteFileCategory::Audio), "Аудио"),
+                    (Some(RemoteFileCategory::Archive), "Архив"),
                 ]
                 .into_iter()
                 .enumerate()
@@ -599,15 +599,15 @@ impl RemoteFilesView {
                             .child(if self.remote_file_loading {
                                 PageLayout::empty_state(
                                     SidebarNavItem::RemoteFiles,
-                                    "正在读取手机目录…",
+                                    "Чтение каталога телефона…",
                                     "",
                                     palette,
                                 )
                             } else if !has_eligible_devices {
                                 PageLayout::empty_state(
                                     SidebarNavItem::RemoteFiles,
-                                    "暂无支持远程文件的设备",
-                                    "远程文件仅支持同账号的小米手机与小米平板",
+                                    "Нет устройств с поддержкой удалённых файлов",
+                                    "Удалённые файлы: только смартфоны и планшеты Xiaomi того же аккаунта",
                                     palette,
                                 )
                             } else {
@@ -619,15 +619,15 @@ impl RemoteFilesView {
                                     .as_ref()
                                     .is_some_and(|s| s.auth_status == "connecting")
                                 {
-                                    "正在连接手机文件服务并同步目录索引…".to_string()
+                                    "Подключение к файловому сервису телефона и синхронизация индекса каталогов…".to_string()
                                 } else if smb_ready || has_indexed_files {
-                                    "可将本机文件直接拖拽到此处上传".to_string()
+                                    "Перетащите файлы сюда для загрузки".to_string()
                                 } else {
-                                    "请点击「连接」读取手机文件".to_string()
+                                    "Нажмите «Подключить», чтобы читать файлы телефона".to_string()
                                 };
                                 PageLayout::empty_state(
                                     SidebarNavItem::RemoteFiles,
-                                    "暂无文件",
+                                    "Файлов пока нет",
                                     subtitle,
                                     palette,
                                 )

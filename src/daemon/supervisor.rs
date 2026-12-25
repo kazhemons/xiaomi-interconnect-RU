@@ -65,7 +65,7 @@ impl ChildSupervisor {
             .is_err()
         {
             self.reaper_running.store(false, Ordering::Release);
-            tracing::warn!("无法创建守护进程子进程回收线程");
+            tracing::warn!("Не удалось создать поток сборки дочерних процессов демона");
         }
     }
 
@@ -105,7 +105,7 @@ impl ChildSupervisor {
                 tracing::warn!(
                     pid = stale_child.id(),
                     elapsed_ms = started_at.elapsed().as_millis(),
-                    "上次拉起的 --ui 子进程超时未连接 IPC，终止并回收旧进程后重新拉起"
+                    "Прошлый процесс --ui не подключился к IPC по таймауту: завершаю старый процесс и запускаю новый"
                 );
                 let _ = stale_child.kill();
                 let _ = stale_child.wait();
@@ -141,7 +141,7 @@ impl ChildSupervisor {
         let exe = match std::env::current_exe() {
             Ok(exe) => exe,
             Err(err) => {
-                tracing::warn!(%err, "无法解析当前可执行文件路径，跳过拉起 --ui 子进程");
+                tracing::warn!(%err, "Не удалось определить путь текущего исполняемого файла — запуск дочернего процесса --ui пропущен");
                 return;
             }
         };
@@ -160,7 +160,7 @@ impl ChildSupervisor {
                 tracing::info!(
                     pid = child.id(),
                     data_dir = %self.data_dir.display(),
-                    "已拉起独立 --ui 主界面子进程"
+                    "Запущен отдельный дочерний процесс --ui"
                 );
                 *slot = Some((child, Instant::now()));
                 let should_spawn_reaper = !self.reaper_running.swap(true, Ordering::AcqRel);
@@ -170,7 +170,7 @@ impl ChildSupervisor {
                 }
             }
             Err(err) => {
-                tracing::warn!(%err, "拉起 --ui 子进程失败");
+                tracing::warn!(%err, "Не удалось запустить дочерний процесс --ui");
             }
         }
     }
@@ -327,10 +327,10 @@ mod tests {
     fn test_supervisor() -> (PathBuf, Arc<IpcServer>, Arc<ChildSupervisor>) {
         let hex = &uuid::Uuid::new_v4().simple().to_string()[..8];
         let dir = PathBuf::from(format!("/tmp/xi-sup-{hex}"));
-        std::fs::create_dir_all(&dir).expect("创建监管器测试临时目录");
-        let runtime = Runtime::open_for_test(&dir).expect("打开测试运行时");
+        std::fs::create_dir_all(&dir).expect("Создать временный каталог теста супервизора");
+        let runtime = Runtime::open_for_test(&dir).expect("Открыть тестовый рантайм");
         let server = IpcServer::start(runtime, Arc::new(|| {}), Arc::new(|| {}))
-            .expect("启动测试 IpcServer");
+            .expect("Запуск тестового IpcServer");
         let supervisor = ChildSupervisor::new(Arc::clone(&server), dir.clone(), None);
         (dir, server, supervisor)
     }
@@ -344,7 +344,7 @@ mod tests {
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .spawn()
-                .expect("拉起短生命周期测试子进程")
+                .expect("Запустить короткоживущий тестовый дочерний процесс")
         }
         #[cfg(windows)]
         {
@@ -354,7 +354,7 @@ mod tests {
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .spawn()
-                .expect("拉起短生命周期测试子进程")
+                .expect("Запустить короткоживущий тестовый дочерний процесс")
         }
     }
 
@@ -367,7 +367,7 @@ mod tests {
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .spawn()
-                .expect("拉起长生命周期测试子进程")
+                .expect("Запустить долгоживущий тестовый дочерний процесс")
         }
         #[cfg(windows)]
         {
@@ -377,7 +377,7 @@ mod tests {
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .spawn()
-                .expect("拉起长生命周期测试子进程")
+                .expect("Запустить долгоживущий тестовый дочерний процесс")
         }
     }
 
@@ -392,7 +392,7 @@ mod tests {
             }),
         );
         rx.recv_timeout(Duration::from_secs(2))
-            .expect("子进程正常退出后应及时触发 on_exit 回调");
+            .expect("После нормального завершения дочернего процесса on_exit должен срабатывать своевременно");
         server.stop();
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -409,7 +409,7 @@ mod tests {
         );
         supervisor.shutdown_all_children();
         rx.recv_timeout(Duration::from_secs(1))
-            .expect("shutdown_all_children 应触发仍在运行子进程的 on_exit 回调");
+            .expect("shutdown_all_children должен вызвать on_exit у оставшихся дочерних процессов");
         server.stop();
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -448,11 +448,11 @@ mod tests {
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner())
                 .is_none(),
-            "短生命周期 ui_child 退出后应由回收线程自动清理，无需再次调用 activate_or_spawn_ui"
+            "Короткоживущий ui_child после выхода должен автоматически очищаться потоком сборки; activate_or_spawn_ui вызывать не нужно"
         );
         assert!(
             !supervisor.reaper_running.load(Ordering::Acquire),
-            "所有子进程均为空后回收线程应自动退出"
+            "Поток сборки должен завершиться автоматически, когда все дочерние процессы пусты"
         );
         server.stop();
         let _ = std::fs::remove_dir_all(&dir);
@@ -479,11 +479,11 @@ mod tests {
         #[cfg(unix)]
         {
             let rc = unsafe { libc::kill(pid as libc::pid_t, 0) };
-            assert_eq!(rc, -1, "超时被替换的旧 --ui 子进程应已终止且不留僵尸");
+            assert_eq!(rc, -1, "Старый процесс --ui, заменённый по таймауту, должен завершиться без зомби-процессов");
             assert_eq!(
                 std::io::Error::last_os_error().raw_os_error(),
                 Some(libc::ESRCH),
-                "旧 --ui 子进程 PID 应已被彻底回收"
+                "PID старого процесса --ui должен быть полностью освобождён"
             );
         }
         #[cfg(not(unix))]

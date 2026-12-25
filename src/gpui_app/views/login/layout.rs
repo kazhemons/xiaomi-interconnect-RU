@@ -81,7 +81,7 @@ impl LoginView {
                         .child(
                             ui_button(
                                 "compact-login-quit-daemon",
-                                "退出服务",
+                                "Завершить работу",
                                 ButtonVariant::Ghost,
                                 ButtonSize::Sm,
                                 palette,
@@ -125,19 +125,19 @@ impl LoginView {
             (LoginMode::Qr, _) => (
                 "login-mode-password",
                 None,
-                "密码登录",
+                "Вход по паролю",
                 Some(LoginMode::Password),
             ),
             (LoginMode::Password, LoginStage::Credentials) => (
                 "login-mode-qr",
                 None,
-                "扫码登录",
+                "Вход по QR-коду",
                 Some(LoginMode::Qr),
             ),
             (LoginMode::Password, LoginStage::EnterCode(_)) => (
                 "login-back",
                 Some("icons/arrow_left.svg"),
-                "返回",
+                "Назад",
                 None,
             ),
         };

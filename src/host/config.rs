@@ -198,7 +198,7 @@ impl AppConfig {
             || name.len() > MAX_DEVICE_NAME_BYTES
             || name.chars().any(char::is_control)
         {
-            anyhow::bail!("本机名称不能为空、不能含控制字符且最多为 64 字节");
+            anyhow::bail!("Имя компьютера не может быть пустым, не должно содержать управляющие символы и должно быть не длиннее 64 байт");
         }
         Ok(name.to_owned())
     }
@@ -263,7 +263,7 @@ pub fn default_system_download_dir() -> PathBuf {
         }
     }
     if let Some(home) = std::env::var_os("HOME").map(PathBuf::from) {
-        let zh = home.join("下载");
+        let zh = home.join("Скачать");
         if zh.is_dir() {
             return zh;
         }
@@ -334,12 +334,12 @@ mod tests {
     #[test]
     fn validates_local_device_name_boundaries() {
         assert_eq!(
-            AppConfig::validate_device_name("  我的电脑  ").unwrap(),
-            "我的电脑"
+            AppConfig::validate_device_name("  Мой компьютер  ").unwrap(),
+            "Мой компьютер"
         );
         assert!(AppConfig::validate_device_name("  ").is_err());
-        assert!(AppConfig::validate_device_name("设备\n名称").is_err());
-        assert!(AppConfig::validate_device_name(&"名".repeat(22)).is_err());
+        assert!(AppConfig::validate_device_name("Устройство\nимя").is_err());
+        assert!(AppConfig::validate_device_name(&"Имя".repeat(22)).is_err());
         assert_eq!(
             AppConfig::validate_device_name(&"x".repeat(64))
                 .unwrap()
@@ -356,13 +356,13 @@ mod tests {
             uuid::Uuid::new_v4()
         ));
         let mut config = AppConfig::load_or_default(data_dir.clone());
-        config.device_name = "旧名称".to_owned();
+        config.device_name = "Старое название".to_owned();
         config.save().unwrap();
-        assert_eq!(config.current_settings().device_name, "旧名称");
+        assert_eq!(config.current_settings().device_name, "Старое название");
 
-        config.device_name = "新名称".to_owned();
+        config.device_name = "Новое название".to_owned();
         config.save().unwrap();
-        assert_eq!(config.current_settings().device_name, "新名称");
+        assert_eq!(config.current_settings().device_name, "Новое название");
         std::fs::remove_dir_all(data_dir).unwrap();
     }
 
@@ -375,7 +375,7 @@ mod tests {
         std::fs::create_dir_all(&data_dir).unwrap();
         let legacy_json = serde_json::json!({
             "device_id": "test-dev-id",
-            "device_name": "测试主机",
+            "device_name": "Тестовый хост",
             "sync_port": 14929,
             "poll_interval_ms": 500,
             "max_history": 50,
@@ -422,7 +422,7 @@ mod tests {
         std::fs::create_dir_all(&data_dir).unwrap();
         let legacy_json = serde_json::json!({
             "device_id": "test-dev-id",
-            "device_name": "测试主机",
+            "device_name": "Тестовый хост",
             "sync_port": 14929,
             "poll_interval_ms": 500,
             "max_history": 50,

@@ -13,21 +13,21 @@ use gpui::{div, prelude::*, px, Context, Div, FontWeight};
 
 const PAGE: usize = 25;
 const BUSINESSES: &[&str] = &[
-    "全部",
-    "设备",
-    "蓝牙",
+    "Все",
+    "Устройство",
+    "Bluetooth",
     "P2P",
     "SDK",
-    "账号",
-    "剪贴板",
-    "互传",
-    "投屏",
-    "文件",
-    "通知",
-    "响铃",
-    "热点",
-    "云服务",
-    "系统",
+    "Аккаунт",
+    "Буфер обмена",
+    "MiShare",
+    "Трансляция",
+    "Файл",
+    "Уведомления",
+    "Звонок",
+    "Точка доступа",
+    "Xiaomi Cloud",
+    "Система",
 ];
 const ROLES: [Option<LogRole>; 5] = [
     None,
@@ -56,13 +56,15 @@ impl ControlCenterModal {
         let open = self.logs.open;
         div()
             .flex()
+            .flex_wrap()
+            .min_w_0()
             .gap_1()
             .items_center()
             .when(!open, |bar| bar.child(self.copy_all_button(p, cx)))
             .child(
                 action(
                     "diag-logs",
-                    if open { "无线状态" } else { "运行日志" },
+                    if open { "Состояние беспроводной сети" } else { "Журнал работы" },
                     ButtonVariant::Subtle,
                     p,
                 )
@@ -75,9 +77,9 @@ impl ControlCenterModal {
                 action(
                     "diag-export",
                     if self.logs.exporting {
-                        "导出中…"
+                        "Экспорт…"
                     } else {
-                        "导出诊断包"
+                        "Экспортировать диагностический пакет"
                     },
                     ButtonVariant::AccentTint,
                     p,
@@ -119,14 +121,14 @@ impl ControlCenterModal {
                 .iter()
                 .map(|&role| {
                     (
-                        role.map_or("全部", LogRole::label).into(),
+                        role.map_or("Все", LogRole::label).into(),
                         logs.role == role,
                     )
                 })
                 .collect(),
             Picker::Business => BUSINESSES
                 .iter()
-                .map(|&label| (label.into(), logs.business.unwrap_or("全部") == label))
+                .map(|&label| (label.into(), logs.business.unwrap_or("Все") == label))
                 .collect(),
             Picker::Severity | Picker::Logging => LogLevel::ALL
                 .iter()
@@ -134,7 +136,7 @@ impl ControlCenterModal {
                     let (text, selected) = if picker == Picker::Severity {
                         (
                             if level == LogLevel::Auto {
-                                "全部"
+                                "Все"
                             } else {
                                 level.label()
                             },
@@ -148,7 +150,7 @@ impl ControlCenterModal {
                 .collect(),
             Picker::Retention => COPIES
                 .iter()
-                .map(|&n| (format!("{n} 份"), n == logs.report.settings.backups))
+                .map(|&n| (format!("{n} шт."), n == logs.report.settings.backups))
                 .collect(),
         };
         let mut panel = div()
@@ -162,8 +164,8 @@ impl ControlCenterModal {
             .text_size(px(FONT_CAPTION))
             .text_color(p.text_secondary);
         let note = match picker {
-            Picker::Logging => Some("写入等级对所有进程生效。自动沿用 RUST_LOG，默认 INFO。"),
-            Picker::Retention => Some("每个文件满 32 MiB 轮转。减少份数会删除较早的备份。"),
+            Picker::Logging => Some("Уровень логирования применяется ко всем процессам. «Авто» использует RUST_LOG, по умолчанию INFO."),
+            Picker::Retention => Some("Ротация при 32 МиБ на файл. Уменьшение числа копий удаляет старые резервы."),
             _ => None,
         };
         if let Some(note) = note {
@@ -227,7 +229,7 @@ impl ControlCenterModal {
         let settings = logs.report.settings;
         let confirming = self.confirm.is_confirming("clear-logs");
         let severity = if logs.severity == LogLevel::Auto {
-            "全部"
+            "Все"
         } else {
             logs.severity.label()
         };
@@ -252,7 +254,7 @@ impl ControlCenterModal {
                     .child(
                         action(
                             "logs-pause",
-                            if logs.paused { "继续" } else { "暂停" },
+                            if logs.paused { "Продолжить" } else { "Пауза" },
                             ButtonVariant::Subtle,
                             p,
                         )
@@ -267,21 +269,21 @@ impl ControlCenterModal {
                     .child(self.picker_button(
                         Picker::Business,
                         "logs-business",
-                        format!("业务 · {}", logs.business.unwrap_or("全部")),
+                        format!("Сервис · {}", logs.business.unwrap_or("Все")),
                         p,
                         cx,
                     ))
                     .child(self.picker_button(
                         Picker::Role,
                         "logs-role",
-                        format!("进程 · {}", logs.role.map_or("全部", LogRole::label)),
+                        format!("Процесс · {}", logs.role.map_or("Все", LogRole::label)),
                         p,
                         cx,
                     ))
                     .child(self.picker_button(
                         Picker::Severity,
                         "logs-level",
-                        format!("级别 · {severity}"),
+                        format!("Уровень · {severity}"),
                         p,
                         cx,
                     )),
@@ -292,14 +294,14 @@ impl ControlCenterModal {
                     .child(self.picker_button(
                         Picker::Logging,
                         "logs-writing",
-                        format!("写入 · {}", settings.level.label()),
+                        format!("Запись · {}", settings.level.label()),
                         p,
                         cx,
                     ))
                     .child(self.picker_button(
                         Picker::Retention,
                         "logs-copies",
-                        format!("备份 · {} 份", settings.backups),
+                        format!("Резерв · {} шт.", settings.backups),
                         p,
                         cx,
                     ))
@@ -308,9 +310,9 @@ impl ControlCenterModal {
                         action(
                             "logs-clear",
                             if confirming {
-                                "确认清空"
+                                "Подтвердить очистку"
                             } else {
-                                "清理日志"
+                                "Очистить логи"
                             },
                             ButtonVariant::DangerTint,
                             p,
@@ -327,14 +329,14 @@ impl ControlCenterModal {
             panel = panel.child(
                 div()
                     .text_color(p.danger)
-                    .child("日志配置无效，请重新选择写入等级或备份份数。"),
+                    .child("Некорректная конфигурация лога — выберите уровень записи и число резервных копий заново."),
             );
         }
         if confirming {
             panel = panel.child(
                 div()
                     .text_color(p.danger)
-                    .child("清空所有进程的当前日志、崩溃记录和轮转备份？"),
+                    .child("Очистить текущие логи, crash-записи и ротационные резервы всех процессов?"),
             );
         }
         let info = format!("{:.1} MiB", logs.report.bytes as f64 / 1048576.);
@@ -352,11 +354,11 @@ impl ControlCenterModal {
         if logs.report.skipped > 0 || logs.report.truncated {
             let mut hint = String::new();
             if logs.report.truncated {
-                hint.push_str("仅显示近期记录，导出包含所有可校验的日志。");
+                hint.push_str("Показаны только недавние записи; экспорт включает все проверяемые логи.");
             }
             if logs.report.skipped > 0 {
                 hint.push_str(&format!(
-                    "已跳过 {} 条旧版或无效记录。",
+                    "Пропущено {} старых или недействительных записей.",
                     logs.report.skipped
                 ));
             }
@@ -364,9 +366,9 @@ impl ControlCenterModal {
         }
         if count == 0 && !logs.loading && !logs.failed {
             panel = panel.child(div().py_5().text_center().child(if logs.lines.is_empty() {
-                "暂无日志"
+                "Логов пока нет"
             } else {
-                "没有符合条件的日志"
+                "Нет логов по фильтру"
             }));
         } else {
             panel = panel.child(
@@ -386,7 +388,7 @@ impl ControlCenterModal {
                     .justify_center()
                     .when(page > 0, |bar| {
                         bar.child(
-                            action("logs-prev", "上一页", ButtonVariant::Subtle, p).on_click(
+                            action("logs-prev", "Предыдущая страница", ButtonVariant::Subtle, p).on_click(
                                 cx.listener(move |this, _, _, cx| {
                                     this.logs.page = page - 1;
                                     reset_scroll("control-center-scroll");
@@ -398,7 +400,7 @@ impl ControlCenterModal {
                     .child(format!("{} / {pages}", page + 1))
                     .when(page + 1 < pages, |bar| {
                         bar.child(
-                            action("logs-next", "下一页", ButtonVariant::Subtle, p).on_click(
+                            action("logs-next", "Следующая страница", ButtonVariant::Subtle, p).on_click(
                                 cx.listener(move |this, _, _, cx| {
                                     this.pause_logs(true, cx);
                                     this.logs.page = page + 1;
@@ -462,7 +464,7 @@ impl ControlCenterModal {
                             div()
                                 .id(("logs-trace", index))
                                 .text_color(p.accent)
-                                .child("追踪")
+                                .child("Трассировка")
                                 .debug_selector(move || format!("logs-trace-{index}").into())
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     cx.stop_propagation();
@@ -480,12 +482,12 @@ impl ControlCenterModal {
                         div()
                             .id(("logs-copy", index))
                             .text_color(p.accent)
-                            .child("复制")
+                            .child("Копировать")
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 cx.stop_propagation();
                                 this.services.copy_text_with_toast(
                                     full.clone(),
-                                    "已复制日志详情",
+                                    "Детали лога скопированы",
                                     cx,
                                 );
                             })),

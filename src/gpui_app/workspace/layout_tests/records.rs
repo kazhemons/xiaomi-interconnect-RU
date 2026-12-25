@@ -20,20 +20,20 @@ fn with_records(
     };
     let mut files = Vec::new();
     for id in 1..=2 {
-        let long_text = "示例内容".repeat(48);
+        let long_text = "Пример содержимого".repeat(48);
         snapshot.history.push(ClipboardItemView::from_json(&json!({
             "id": id, "content": long_text,
-            "is_across_devices": true, "source_device_name": "示例手机",
+            "is_across_devices": true, "source_device_name": "Пример смартфона",
         })));
         snapshot
             .notifications
             .push(NotificationHistoryView::from_json(&json!({
-                "id": id, "title": long_text, "content": "正文", "device_name": "示例手机",
+                "id": id, "title": long_text, "content": "Текст", "device_name": "Пример смартфона",
             })));
         snapshot.notification_sources.push(NotificationSource {
             id,
             peer_id: "example-phone".into(),
-            device_name: "示例手机".into(),
+            device_name: "Пример смартфона".into(),
         });
         snapshot
             .transfers
@@ -43,7 +43,7 @@ fn with_records(
             })));
         files.push(RemoteFileEntry {
             name: long_text,
-            path: format!("/sdcard/示例-{id}"),
+            path: format!("/sdcard/пример-{id}"),
             parent_path: "/sdcard".into(),
             is_dir: id == 1,
             size: 2048,

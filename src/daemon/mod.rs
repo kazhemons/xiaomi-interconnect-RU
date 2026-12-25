@@ -59,7 +59,7 @@ fn run_daemon(data_dir: PathBuf, custom_data_dir: Option<PathBuf>, spawn_ui_on_s
             return;
         }
         Err(err) => {
-            eprintln!("获取后台守护进程单实例锁失败: {err}");
+            eprintln!("Не удалось получить мьютекс единственного экземпляра фонового демона: {err}");
             return;
         }
     };
@@ -68,7 +68,7 @@ fn run_daemon(data_dir: PathBuf, custom_data_dir: Option<PathBuf>, spawn_ui_on_s
 
     #[cfg(target_os = "linux")]
     if let Err(err) = crate::host::desktop_scope::register() {
-        tracing::debug!(%err, "注册 Linux 桌面 systemd scope 未生效，继续运行");
+        tracing::debug!(%err, "Регистрация systemd scope (Linux) не сработала — продолжение работы");
     }
 
     let prompt_slot = confirm_spawn::PromptSpawnSlot::new();
@@ -77,7 +77,7 @@ fn run_daemon(data_dir: PathBuf, custom_data_dir: Option<PathBuf>, spawn_ui_on_s
     let runtime = match crate::bootstrap::start_runtime(&data_dir, receive_prompt_handler) {
         Ok(runtime) => runtime,
         Err(err) => {
-            tracing::error!(%err, data_dir = %data_dir.display(), "启动后台运行时失败");
+            tracing::error!(%err, data_dir = %data_dir.display(), "Не удалось запустить фоновый рантайм");
             return;
         }
     };
@@ -101,7 +101,7 @@ fn run_daemon(data_dir: PathBuf, custom_data_dir: Option<PathBuf>, spawn_ui_on_s
     ) {
         Ok(server) => server,
         Err(err) => {
-            tracing::error!(%err, data_dir = %data_dir.display(), "启动本地 IPC 服务失败");
+            tracing::error!(%err, data_dir = %data_dir.display(), "Не удалось запустить локальный IPC-сервис");
             runtime.shutdown_daemon_runtime();
             return;
         }
@@ -143,7 +143,7 @@ fn run_daemon(data_dir: PathBuf, custom_data_dir: Option<PathBuf>, spawn_ui_on_s
         open_mishare_cb,
     );
 
-    tracing::info!("后台守护进程开始收尾退出");
+    tracing::info!("Фоновый демон начинает завершение работы");
     supervisor.shutdown_all_children();
     ipc_server.stop();
     runtime.shutdown_daemon_runtime();

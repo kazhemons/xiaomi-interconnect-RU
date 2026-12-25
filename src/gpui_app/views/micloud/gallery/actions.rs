@@ -21,7 +21,7 @@ impl CloudGalleryView {
     pub(crate) fn create_cloud_album(&mut self, cx: &mut Context<Self>) {
         let name = self.album_new_input.read(cx).text().trim().to_owned();
         if name.is_empty() {
-            self.show_toast("请输入新相册名称", cx);
+            self.show_toast("Введите новое имя альбома", cx);
             return;
         }
         let client = self.cloud_session(cx);
@@ -41,10 +41,10 @@ impl CloudGalleryView {
                             snapshot.albums.push(album);
                         });
                         this.persist_cloud(cx);
-                        this.show_toast("已创建云相册", cx);
+                        this.show_toast("Облачный альбом создан", cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("创建云相册失败：{err}"), cx);
+                        this.show_toast(format!("Не удалось создать облачный альбом: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -77,10 +77,10 @@ impl CloudGalleryView {
                             this.selected_album_id = None;
                         }
                         this.persist_cloud(cx);
-                        this.show_toast("已删除云相册", cx);
+                        this.show_toast("Облачный альбом удалён", cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("删除云相册失败：{err}"), cx);
+                        this.show_toast(format!("Не удалось удалить облачный альбом: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -119,10 +119,10 @@ impl CloudGalleryView {
                             snapshot.transfers.insert(0, task);
                         });
                         this.persist_cloud(cx);
-                        this.show_toast(format!("下载完成：{}", dest.display()), cx);
+                        this.show_toast(format!("Скачивание завершено: {}", dest.display()), cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("下载失败：{err}"), cx);
+                        this.show_toast(format!("Ошибка скачивания: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -170,10 +170,10 @@ impl CloudGalleryView {
                             this.lightbox_media_id = fallback_next;
                         }
                         this.persist_cloud(cx);
-                        this.show_toast("删除成功，已移入「最近删除」", cx);
+                        this.show_toast("Удалено, перемещено в «Недавно удалённые»", cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("删除失败：{err}"), cx);
+                        this.show_toast(format!("Ошибка удаления: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -211,10 +211,10 @@ impl CloudGalleryView {
                             }
                         });
                         this.persist_cloud(cx);
-                        this.show_toast("恢复完成", cx);
+                        this.show_toast("Восстановление завершено", cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("恢复失败：{err}"), cx);
+                        this.show_toast(format!("Ошибка восстановления: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -247,10 +247,10 @@ impl CloudGalleryView {
                             this.lightbox_media_id = None;
                         }
                         this.persist_cloud(cx);
-                        this.show_toast("已永久删除", cx);
+                        this.show_toast("Удалено навсегда", cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("永久删除失败：{err}"), cx);
+                        this.show_toast(format!("Не удалось удалить навсегда: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -264,7 +264,7 @@ impl CloudGalleryView {
             files: true,
             directories: false,
             multiple: true,
-            prompt: Some("上传到小米云相册".into()),
+            prompt: Some("Загрузить в облачные фото Xiaomi".into()),
         });
         let group_id = self
             .selected_album_id
@@ -286,7 +286,7 @@ impl CloudGalleryView {
             let _ = this.update(cx, |this, cx| {
                 this.set_busy_message(
                     Some(format!(
-                        "开始上传 {} 个文件，可到「传输列表」查看进度…",
+                        "Загрузка {} файлов началась — прогресс в «Списке передач»…",
                         paths.len()
                     )),
                     cx,
@@ -310,10 +310,10 @@ impl CloudGalleryView {
                         this.update_cloud(cx, false, |snapshot| snapshot.albums = albums);
                         this.update_cloud(cx, false, |snapshot| snapshot.medias = medias);
                         this.persist_cloud(cx);
-                        this.show_toast(format!("上传完成 ({count} 个文件)"), cx);
+                        this.show_toast(format!("Загружено ({count} файлов)"), cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("上传失败：{err}"), cx);
+                        this.show_toast(format!("Ошибка загрузки: {err}"), cx);
                     }
                 }
                 cx.notify();

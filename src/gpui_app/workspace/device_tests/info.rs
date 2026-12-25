@@ -41,7 +41,7 @@ fn long_fields_scroll_without_moving_the_dialog_or_detail(cx: &mut TestAppContex
     cx.simulate_resize(crate::gpui_app::workspace_window_sizes(true).1);
     workspace.update(cx, |root, cx| {
         root.update_snapshot(Domain::Device, cx, |snapshot| {
-            snapshot.devices[0].name = "用于换行的示例名称".repeat(120);
+            snapshot.devices[0].name = "Пример имени для переноса строки".repeat(120);
         });
     });
     cx.run_until_parked();

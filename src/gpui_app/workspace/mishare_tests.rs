@@ -28,7 +28,7 @@ fn workspace(
         .map(|idx| {
             DeviceInfo::from_json(&serde_json::json!({
                 "device_id": format!("example-{idx}"),
-                "device_name": "用于检查截断的示例手机".repeat(6),
+                "device_name": "Тестовый смартфон для проверки усечения".repeat(6),
                 "device_type": "xiaomi_phone",
                 "sync_capable": true,
                 "connection_state": "connected",
@@ -39,8 +39,8 @@ fn workspace(
         .map(|idx| {
             let mut item = MiShareTransferView::from_json(&serde_json::json!({
                 "transfer_id": format!("example-transfer-{idx}"),
-                "file_name": format!("{}.pdf", "长文件名".repeat(40)),
-                "peer_device_name": "长设备名".repeat(40),
+                "file_name": format!("{}.pdf", "Длинное имя файла".repeat(40)),
+                "peer_device_name": "Длинное имя устройства".repeat(40),
                 "is_inbound": idx % 2 == 0,
                 "is_complete": idx > 0 && idx != 2,
                 "failed": idx == 2,
@@ -892,7 +892,7 @@ fn mishare_external_send_stages_files_expands_devices_and_sends_without_prompt(
         "xi-mishare-stage-{}.txt",
         uuid::Uuid::new_v4().simple()
     ));
-    std::fs::write(&temp_file, "demo").expect("创建待发送测试文件");
+    std::fs::write(&temp_file, "demo").expect("Создать тестовый файл для отправки");
 
     let backend = TestBackend::new();
     let (root, cx) = cx.add_window_view(|_, cx| {
@@ -940,7 +940,7 @@ fn mishare_external_send_cancel_escape_and_account_switch_clear_pending_files(
         "xi-mishare-cancel-{}.txt",
         uuid::Uuid::new_v4().simple()
     ));
-    std::fs::write(&temp_file, "demo").expect("创建取消测试文件");
+    std::fs::write(&temp_file, "demo").expect("Создать тестовый файл отмены");
 
     let backend = TestBackend::new();
     let (root, cx) = cx.add_window_view(|_, cx| workspace(&backend, 2, cx));
@@ -1012,7 +1012,7 @@ fn mishare_external_send_rejects_directory_only_and_logged_out_state(cx: &mut Te
         "xi-mishare-dir-{}",
         uuid::Uuid::new_v4().simple()
     ));
-    std::fs::create_dir_all(&temp_dir).expect("创建测试目录");
+    std::fs::create_dir_all(&temp_dir).expect("Создать тестовый каталог");
 
     let backend = TestBackend::new();
     let (root, cx) = cx.add_window_view(|_, cx| workspace(&backend, 2, cx));
@@ -1027,13 +1027,13 @@ fn mishare_external_send_rejects_directory_only_and_logged_out_state(cx: &mut Te
         assert_eq!(root.mishare.read(cx).pending_send_count_for_test(), 0);
         assert_eq!(
             root.feedback.read(cx).message().as_deref(),
-            Some("小米互传暂不支持直接发送文件夹，请选择文件")
+            Some("MiShare пока не поддерживает отправку папок — выберите файлы")
         );
     });
 
     // 未登录时调用不得切出登录页，并应给出登录提示。
     let temp_file = temp_dir.join("demo.txt");
-    std::fs::write(&temp_file, "demo").expect("创建未登录测试文件");
+    std::fs::write(&temp_file, "demo").expect("Создать тестовый файл без входа");
     root.update(cx, |root, cx| {
         root.update_snapshot(Domain::Account, cx, |snapshot| {
             snapshot.logged_in = false;
@@ -1049,7 +1049,7 @@ fn mishare_external_send_rejects_directory_only_and_logged_out_state(cx: &mut Te
         assert_eq!(root.mishare.read(cx).pending_send_count_for_test(), 0);
         assert_eq!(
             root.feedback.read(cx).message().as_deref(),
-            Some("请先登录小米账号后再使用小米互传发送")
+            Some("Сначала войдите в аккаунт Xiaomi, чтобы отправлять через MiShare")
         );
     });
 

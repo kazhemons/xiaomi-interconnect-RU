@@ -214,7 +214,7 @@ impl Element for TextElement {
                     let visual = request.shape(input, window);
                     *cache = Some((request, visual));
                 }
-                let visual = &cache.as_ref().expect("测量结果已经填充").1;
+                let visual = &cache.as_ref().expect("Результаты измерения уже заполнены").1;
                 let height = visual.last().map_or(line_h, |vl| vl.origin.y + vl.height);
                 let width = wrap_w.unwrap_or_else(|| {
                     visual

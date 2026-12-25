@@ -86,7 +86,7 @@ impl CloudGalleryView {
                             .child(
                                 ui_button(
                                     "lightbox-back-button",
-                                    "返回",
+                                    "Назад",
                                     ButtonVariant::Subtle,
                                     ButtonSize::Sm,
                                     palette,
@@ -129,7 +129,7 @@ impl CloudGalleryView {
                             .child(
                                 ui_button(
                                     "lightbox-action-info",
-                                    "信息",
+                                    "Информация",
                                     ButtonVariant::Subtle,
                                     ButtonSize::Sm,
                                     palette,
@@ -147,9 +147,9 @@ impl CloudGalleryView {
                                     ui_button(
                                         "lightbox-action-download",
                                         if is_downloading {
-                                            "下载中…"
+                                            "Скачивание…"
                                         } else {
-                                            "下载"
+                                            "Скачать"
                                         },
                                         ButtonVariant::Subtle,
                                         ButtonSize::Sm,
@@ -167,7 +167,7 @@ impl CloudGalleryView {
                                 .child(
                                     ui_button(
                                         "lightbox-action-delete",
-                                        "删除",
+                                        "Удалить",
                                         ButtonVariant::DangerTint,
                                         ButtonSize::Sm,
                                         palette,
@@ -191,7 +191,7 @@ impl CloudGalleryView {
                                 row.child(
                                     ui_button(
                                         "lightbox-action-recover",
-                                        "还原",
+                                        "Восстановить",
                                         ButtonVariant::AccentTint,
                                         ButtonSize::Sm,
                                         palette,
@@ -214,9 +214,9 @@ impl CloudGalleryView {
                                     ui_button(
                                         "lightbox-action-purge",
                                         if purge_confirming {
-                                            "确认永久删除"
+                                            "Подтвердить окончательное удаление"
                                         } else {
-                                            "永久删除"
+                                            "Удалить навсегда"
                                         },
                                         ButtonVariant::DangerTint,
                                         ButtonSize::Sm,
@@ -262,9 +262,9 @@ impl CloudGalleryView {
                             .text_size(px(FONT_BODY_LG))
                             .text_color(palette.text_muted)
                             .child(if is_video {
-                                "云端视频文件（下载到本地后即可调用系统播放器播放）"
+                                "Видео в облаке (скачайте, чтобы открыть системным плеером)"
                             } else {
-                                "点击右上角「下载」即可获取完整高清原图到本地预览"
+                                "Нажмите «Скачать» справа сверху, чтобы получить полный оригинал для предпросмотра"
                             })
                             .into_any_element()
                     })
@@ -294,14 +294,14 @@ impl CloudGalleryView {
                                         .text_size(px(FONT_BODY_SM))
                                         .text_color(palette.text_secondary)
                                         .child(format!(
-                                            "视频时长 {}",
+                                            "Длительность видео {}",
                                             format_duration_sec(media.duration)
                                         )),
                                 )
                                 .child(if let Some(video_path) = open_video {
                                     ui_button(
                                         "lightbox-video-open-btn",
-                                        "使用系统播放器打开",
+                                        "Открыть системным плеером",
                                         ButtonVariant::Primary,
                                         ButtonSize::Sm,
                                         palette,
@@ -310,7 +310,7 @@ impl CloudGalleryView {
                                         if let Err(err) =
                                             SystemApi::open_local_path(&video_path)
                                         {
-                                            this.show_toast(format!("打开视频失败：{err}"), cx);
+                                            this.show_toast(format!("Не удалось открыть видео: {err}"), cx);
                                         }
                                     }))
                                     .into_any_element()
@@ -318,9 +318,9 @@ impl CloudGalleryView {
                                     ui_button(
                                         "lightbox-video-dl-btn",
                                         if is_downloading {
-                                            "正在下载视频…"
+                                            "Скачивание видео…"
                                         } else {
-                                            "下载视频到本地"
+                                            "Скачать видео на компьютер"
                                         },
                                         ButtonVariant::Primary,
                                         ButtonSize::Sm,
@@ -414,27 +414,27 @@ impl CloudGalleryView {
                                     .text_size(px(18.0))
                                     .font_weight(gpui::FontWeight::BOLD)
                                     .text_color(palette.text_primary)
-                                    .child("信息"),
+                                    .child("Информация"),
                             )
-                            .child(ui_kv_row("名称", &media.file_name, palette, false))
+                            .child(ui_kv_row("Название", &media.file_name, palette, false))
                             .child(ui_kv_row(
-                                "拍摄时间",
+                                "Время съёмки",
                                 &format_timestamp_ms(media.date_taken),
                                 palette,
                                 false,
                             ))
                             .child(ui_kv_row(
-                                "文件大小",
+                                "Размер файла",
                                 &format_bytes(media.size),
                                 palette,
                                 false,
                             ))
-                            .child(ui_kv_row("所属相册", &media.album_name, palette, true))
+                            .child(ui_kv_row("Альбом", &media.album_name, palette, true))
                             .child(
                                 div().pt_2().w_full().child(
                                     ui_button(
                                         "lightbox-info-ok-btn",
-                                        "知道了",
+                                        "Понятно",
                                         ButtonVariant::Primary,
                                         ButtonSize::Lg,
                                         palette,

@@ -15,7 +15,7 @@ use gpui::{point, px, MouseButton, TestAppContext};
 fn sample_device() -> DeviceInfo {
     DeviceInfo::from_json(&serde_json::json!({
         "device_id": "example-phone",
-        "device_name": "示例手机",
+        "device_name": "Пример смартфона",
         "device_type": "phone",
         "connection_state": "connected",
         "sync_capable": true,
@@ -30,7 +30,7 @@ fn hub_centers_computer_and_keeps_selected_controls_visible(cx: &mut TestAppCont
     let mut tablet = sample_device();
     tablet.id = "example-tablet".into();
     tablet.device_type = "tablet".into();
-    tablet.name = "用于测试截断的超长示例平板名称".repeat(5);
+    tablet.name = "Слишком длинное имя тестового планшета для усечения".repeat(5);
     tablet.screen_state = Some(screen_state::OFF);
     let snapshot = AppSnapshot {
         logged_in: true,
@@ -159,14 +159,14 @@ fn actions_fit_both_rows_with_flow_notice_at_minimum_size(cx: &mut TestAppContex
         let devices = (0..4)
             .map(|idx| DeviceInfo {
                 id: format!("example-{idx}"),
-                name: "超长示例设备名称".repeat(8),
+                name: "Очень длинное имя примерного устройства".repeat(8),
                 ..sample_device()
             })
             .collect::<Vec<_>>();
         let snapshot = AppSnapshot {
             logged_in: true,
             cross_device_flow_enabled: false,
-            device_name: "示例电脑".repeat(12),
+            device_name: "Пример компьютера".repeat(12),
             devices: devices.into(),
             ..Default::default()
         };
@@ -439,7 +439,7 @@ fn device_types_gate_hub_toolbar_and_detail_actions(cx: &mut TestAppContext) {
     let phone = sample_device();
     let pad = DeviceInfo::from_json(&serde_json::json!({
         "device_id": "example-pad",
-        "device_name": "示例平板",
+        "device_name": "Пример планшета",
         "device_type": "xiaomi_pad",
         "connection_state": "connected",
         "sync_capable": true,
@@ -447,14 +447,14 @@ fn device_types_gate_hub_toolbar_and_detail_actions(cx: &mut TestAppContext) {
     }));
     let pc = DeviceInfo::from_json(&serde_json::json!({
         "device_id": "example-pc",
-        "device_name": "示例电脑",
+        "device_name": "Пример компьютера",
         "device_type": "xiaomi_pc",
         "connection_state": "not_connected",
         "sync_capable": false,
     }));
     let tv = DeviceInfo::from_json(&serde_json::json!({
         "device_id": "example-tv",
-        "device_name": "示例电视",
+        "device_name": "Пример телевизора",
         "device_type": "xiaomi_tv",
         "connection_state": "not_connected",
         "sync_capable": false,
@@ -608,7 +608,7 @@ fn device_detail_hotspot_card_recovers_from_failure_and_shows_wifi_retry(cx: &mu
                 device_id: "example-phone".into(),
                 phase: "Failed".into(),
                 route_status: Some(15021),
-                error_message: Some("手机拒绝热点逻辑通道（status=15021）".into()),
+                error_message: Some("Телефон отклонил логический канал точки доступа (status=15021)".into()),
                 ..Default::default()
             }];
         });
@@ -626,7 +626,7 @@ fn device_detail_hotspot_card_recovers_from_failure_and_shows_wifi_retry(cx: &mu
                 ssid: "ExamplePhoneAP".into(),
                 password: "fixture-password".into(),
                 wifi_state: "Failed".into(),
-                wifi_error: Some("未扫描到热点 Wi-Fi".into()),
+                wifi_error: Some("Wi-Fi точки доступа не найден".into()),
                 ..Default::default()
             }];
         });
@@ -665,7 +665,7 @@ fn interconnect_hub_artwork_renders_synchronously_without_async_resource_loader(
             let resource = gpui::Resource::Embedded(path.into());
             assert!(
                 !app.has_asset::<gpui::ImgResourceLoader>(&resource),
-                "首屏静态插图 {path} 不应再经异步 ImgResourceLoader 加载"
+                "Статичная иллюстрация {path} на первом экране не должна загружаться через асинхронный ImgResourceLoader"
             );
         }
     });

@@ -4,9 +4,9 @@ use std::sync::Mutex;
 
 #[test]
 fn every_lowercase_substring_survives_candidate_filtering() {
-    for content in ["", "/", "ÖİςΣABC", "ΑΒΣ/ΟΣ", "字a😊测_试% *", "a\0b", "a/b/c"] {
+    for content in ["", "/", "ÖİςΣABC", "ΑΒΣ/ΟΣ", "знакa😊тест_симв% *", "a\0b", "a/b/c"] {
         let index = SearchIndex::new(content);
-        let filename = Path::new(content).file_name().and_then(|name| name.to_str()).unwrap_or("文件");
+        let filename = Path::new(content).file_name().and_then(|name| name.to_str()).unwrap_or("Файл");
         for text in [content.to_lowercase(), filename.to_lowercase()] {
             for (start, _) in text.char_indices() {
                 for (end, c) in text[start..].char_indices() {
@@ -16,7 +16,7 @@ fn every_lowercase_substring_survives_candidate_filtering() {
             }
         }
     }
-    assert!(SearchIndex(Vec::new()).may_match(&SearchProbe::new("任意词")));
+    assert!(SearchIndex(Vec::new()).may_match(&SearchProbe::new("Любое слово")));
 }
 
 #[test]
@@ -29,8 +29,8 @@ fn migration_is_lazy_and_deletion_removes_search_data() {
         is_across_devices: false, source_device_id: None, source_device_name: None,
         source_device_type: None, created_at_ms: 1, is_favorite: favorite,
     }).unwrap();
-    let id = insert("旧数据", true);
-    let expired = insert("过期数据", false);
+    let id = insert("Старые данные", true);
+    let expired = insert("Устаревшие данные", false);
     db.connection().unwrap().execute_batch("DROP TABLE clipboard_search_v1").unwrap();
     db.init().unwrap();
     assert_eq!(db.connection().unwrap()
@@ -39,7 +39,7 @@ fn migration_is_lazy_and_deletion_removes_search_data() {
         "SELECT count(*) FROM clipboard_search_v1", [], |row| row.get::<_, i64>(0)
     ).unwrap();
     assert_eq!(indexed(), 0);
-    let hits = db.search_candidates(&[id, expired], &SearchProbe::new("旧数")).unwrap();
+    let hits = db.search_candidates(&[id, expired], &SearchProbe::new("Старое число")).unwrap();
     assert!(hits.ids.contains(&id));
     assert_eq!(indexed(), 0);
     let records = db.get_history(2).unwrap();
@@ -49,11 +49,11 @@ fn migration_is_lazy_and_deletion_removes_search_data() {
     assert_eq!(indexed(), 2);
     db.clean_expired(1).unwrap();
     assert_eq!(indexed(), 1);
-    let remove = insert("新数据", false);
+    let remove = insert("Новые данные", false);
     assert_eq!(indexed(), 2);
     db.delete_record(remove).unwrap();
     assert_eq!(indexed(), 1);
-    insert("待清空", false);
+    insert("Ожидает очистки", false);
     db.clear_history().unwrap();
     assert_eq!(indexed(), 1);
     db.clear_all_history().unwrap();

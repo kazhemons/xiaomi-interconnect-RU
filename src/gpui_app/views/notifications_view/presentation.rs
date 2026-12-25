@@ -36,7 +36,7 @@ impl<'a> NotificationRow<'a> {
         let last_in_day = !items.get(idx + 1).is_some_and(same_day);
         let time_label = match local {
             Some(dt) => dt.format("%H:%M").to_string(),
-            None if item.time_label.trim().is_empty() => "刚刚".into(),
+            None if item.time_label.trim().is_empty() => "только что".into(),
             None => item.time_label.trim().into(),
         };
         let raw = item.title.trim();
@@ -72,11 +72,11 @@ impl<'a> NotificationRow<'a> {
 
 fn day_label(day: Option<NaiveDate>, today: NaiveDate) -> String {
     match day {
-        None => "其他通知".into(),
-        Some(day) if day == today => "今天".into(),
-        Some(day) if Some(day) == today.pred_opt() => "昨天".into(),
-        Some(day) if day.year() == today.year() => day.format("%-m月%-d日").to_string(),
-        Some(day) => day.format("%Y年%-m月%-d日").to_string(),
+        None => "Другие уведомления".into(),
+        Some(day) if day == today => "Сегодня".into(),
+        Some(day) if Some(day) == today.pred_opt() => "Вчера".into(),
+        Some(day) if day.year() == today.year() => day.format("%-d.%-m").to_string(),
+        Some(day) => day.format("%-d.%-m.%Y").to_string(),
     }
 }
 
@@ -96,8 +96,8 @@ fn split_message_count(raw: &str) -> Option<(&str, String)> {
         return None;
     }
     let count = match more.trim() {
-        "新消息" => digits.to_string(),
-        "以上新消息" => format!("{digits}+"),
+        "Новое сообщение" => digits.to_string(),
+        "новых сообщений" => format!("{digits}+"),
         _ => return None,
     };
     Some((title, count))
@@ -110,9 +110,9 @@ mod tests {
 
     fn example() -> NotificationHistoryView {
         let mut item = NotificationHistoryView::from_json(&serde_json::json!({
-            "title": "示例群聊(3条新消息)", "content": "示例消息", "device_name": "示例设备",
+            "title": "Пример группового чата (3 новых сообщения)", "content": "Пример сообщения", "device_name": "Пример устройства",
         }));
-        item.app_label = "示例聊天".into();
+        item.app_label = "Пример чата".into();
         item.time_label = "20:22".into();
         item
     }
@@ -125,16 +125,16 @@ mod tests {
     fn preserves_distinct_app_and_device_but_omits_redundant_labels() {
         let mut item = example();
         let meta = row(&item);
-        assert_eq!(meta.title, "示例群聊");
+        assert_eq!(meta.title, "Пример группового чата");
         assert_eq!(meta.message_count.as_deref(), Some("3"));
-        assert_eq!(meta.app_tag, Some("示例聊天"));
-        assert_eq!(meta.device_label, Some("示例设备"));
+        assert_eq!(meta.app_tag, Some("Пример чата"));
+        assert_eq!(meta.device_label, Some("Пример устройства"));
         assert_eq!(meta.time_label, "20:22");
         assert_eq!(meta.badge_char, '示');
-        assert_eq!(meta.copy_text(), "示例消息");
+        assert_eq!(meta.copy_text(), "Пример сообщения");
         item.app_icon_path = Some("example-icon.png".into());
         assert_eq!(row(&item).app_tag, None);
-        assert_eq!(row(&item).copy_text(), "示例消息");
+        assert_eq!(row(&item).copy_text(), "Пример сообщения");
         item.app_icon_path = None;
         item.app_label = " ExampleApp ".into();
         item.title = "exampleapp".into();
@@ -144,31 +144,31 @@ mod tests {
     #[test]
     fn missing_content_copies_original_title_including_count() {
         let mut item = example();
-        item.title = "项目组（第 2 组） （100 条以上新消息）".into();
+        item.title = "Проектная группа (группа 2) (более 100 новых сообщений)".into();
         item.content.clear();
         item.time_label.clear();
         item.device_name = "  ".into();
         item.app_label.clear();
         let meta = row(&item);
-        assert_eq!(meta.title, "项目组（第 2 组）");
+        assert_eq!(meta.title, "Проектная группа (группа 2)");
         assert_eq!(meta.message_count.as_deref(), Some("100+"));
         assert_eq!(meta.copy_text(), item.title);
         assert_eq!(meta.badge_char, '项');
         assert_eq!(meta.app_tag, None);
         assert_eq!(meta.device_label, None);
-        assert_eq!(meta.time_label, "刚刚");
-        assert_eq!(meta.day_heading.as_deref(), Some("其他通知"));
+        assert_eq!(meta.time_label, "только что");
+        assert_eq!(meta.day_heading.as_deref(), Some("Другие уведомления"));
     }
 
     #[test]
     fn leaves_ambiguous_or_incomplete_titles_intact() {
         for title in [
-            "(2条新消息)",
-            "群聊 (2条新消息) 通知",
-            "群聊 (2条新消息）",
-            "提醒（两条新消息）",
-            "提醒（2025）",
-            "提醒（条新消息）",
+            "(2 новых сообщения)",
+            "Уведомление: групповой чат (2 новых сообщения)",
+            "Групповой чат (2 новых сообщения)",
+            "Напоминание (2 новых сообщения)",
+            "Напоминание (2025)",
+            "Напоминание (новых сообщений)",
         ] {
             assert_eq!(split_message_count(title), None);
         }
@@ -194,14 +194,14 @@ mod tests {
         });
         assert!(NotificationRow::new(&items[..1], 0, today, false).last_in_day);
         let at = |idx| NotificationRow::new(&items, idx, today, false);
-        assert_eq!(at(0).day_heading.as_deref(), Some("今天"));
+        assert_eq!(at(0).day_heading.as_deref(), Some("Сегодня"));
         assert_eq!(at(0).time_label, "09:05");
         assert_eq!(at(0).device_label, None);
         assert!(!at(0).last_in_day);
         assert!(at(1).day_heading.is_none());
         assert!(at(1).last_in_day);
-        assert_eq!(at(2).day_heading.as_deref(), Some("昨天"));
-        assert_eq!(at(3).day_heading.as_deref(), Some("2024年12月29日"));
+        assert_eq!(at(2).day_heading.as_deref(), Some("Вчера"));
+        assert_eq!(at(3).day_heading.as_deref(), Some("29.12.2024"));
         assert!(at(3).last_in_day);
     }
 }

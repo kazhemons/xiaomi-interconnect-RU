@@ -80,7 +80,7 @@ impl ControlCenterModal {
                     let _ = this.update(cx, |view, cx| {
                         if view.join_code.revision == revision {
                             view.join_code.hide();
-                            view.show_toast("组网信息已变化，请重新生成二维码", cx);
+                            view.show_toast("Информация о сети изменилась — сгенерируйте QR-код заново", cx);
                             cx.notify();
                         }
                     });
@@ -92,16 +92,16 @@ impl ControlCenterModal {
 
     pub(super) fn join_code_row(&self, palette: ThemePalette, cx: &Context<Self>) -> Div {
         let visible = self.join_code.image.is_some();
-        let label = if self.join_code.loading { "取消" } else if visible { "隐藏" } else { "显示二维码" };
+        let label = if self.join_code.loading { "Отмена" } else if visible { "Скрыть" } else { "Показать QR-код" };
         div().w_full().py_2().flex().flex_col().gap_2()
             .border_b_1().border_color(palette.surface_hover)
             .child(div().flex().items_center().justify_between().gap_2()
                 .child(div().flex().flex_col().gap_1().min_w_0().flex_1()
                     .child(div().text_color(palette.text_primary).text_size(px(FONT_BODY_LG))
-                        .child("扫码添加设备"))
+                        .child("Добавить устройство по QR-коду"))
                     .child(div().text_color(palette.text_secondary).text_size(px(FONT_CAPTION))
-                        .child("请用同一账号、同一局域网的 HyperOS 3 或更新机型扫码")))
-                .when(visible, |row| row.child(ui_button("join-refresh", "刷新",
+                        .child("Сканируйте устройством на HyperOS 3 или новее с тем же аккаунтом и в той же сети")))
+                .when(visible, |row| row.child(ui_button("join-refresh", "Обновить",
                     ButtonVariant::Subtle, ButtonSize::Sm, palette)
                     .on_click(cx.listener(|view, _, _, cx| view.present_join_code(cx)))))
                 .child(ui_button("join-toggle", label, ButtonVariant::Subtle, ButtonSize::Sm, palette)
@@ -121,7 +121,7 @@ impl ControlCenterModal {
                         .child(div().absolute().inset(px(-1.))
                             .child(img(image).size_full().object_fit(ObjectFit::Contain))))
                     .child(div().text_color(palette.text_secondary).text_size(px(FONT_CAPTION))
-                        .child("使用系统相机扫码，按手机提示确认。含本机网络地址，60 秒后隐藏。"))
+                        .child("Отсканируйте системной камерой и подтвердите на телефоне. Содержит сетевой адрес этого компьютера, скроется через 60 секунд."))
             ))
     }
 }

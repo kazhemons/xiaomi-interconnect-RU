@@ -16,7 +16,7 @@ pub(super) fn detail_workspace(
     cx: &mut Context<InterconnectWorkspace>,
 ) -> InterconnectWorkspace {
     let mut phone = sample_device();
-    phone.name = "示例手机".repeat(42);
+    phone.name = "Пример смартфона".repeat(42);
     phone.ssid = "ExampleNetwork".into();
     phone.ip_addresses = vec!["example-address".into()];
     phone.battery = Some(100);
@@ -28,7 +28,7 @@ pub(super) fn detail_workspace(
             .map(|index| RecentAppView {
                 device_id: "example-phone".into(),
                 package_name: format!("example.app{index}"),
-                app_name: "示例应用".repeat(10),
+                app_name: "Пример приложения".repeat(10),
                 ..Default::default()
             })
             .collect(),
@@ -42,10 +42,10 @@ pub(super) fn detail_workspace(
             .map(|id| {
                 ClipboardItemView::from_json(&serde_json::json!({
                     "id": id,
-                    "content": "用于检查剪贴板预览的示例文本".repeat(24),
+                    "content": "Пример текста для проверки предпросмотра буфера".repeat(24),
                     "is_across_devices": true,
                     "source_device_id": "example-phone",
-                    "source_device_name": "示例手机",
+                    "source_device_name": "Пример смартфона",
                 }))
             })
             .collect::<Vec<_>>()
@@ -318,7 +318,7 @@ fn cached_apps_and_pending_queries_do_not_block_other_devices(cx: &mut TestAppCo
         page.update_snapshot(Domain::Mirror, cx, |snapshot| {
             snapshot.recent_apps = vec![RecentAppView {
                 device_id: "example-phone".into(),
-                app_name: "示例应用".into(),
+                app_name: "Пример приложения".into(),
                 package_name: "example.app".into(),
                 ..Default::default()
             }];
@@ -467,7 +467,7 @@ fn recent_apps_wrap_in_three_columns_and_collapse_when_the_list_shrinks(cx: &mut
                 .map(|index| RecentAppView {
                     device_id: "example-phone".into(),
                     package_name: format!("example.app{index}"),
-                    app_name: format!("示例应用{index}"),
+                    app_name: format!("Пример приложения {index}"),
                     ..Default::default()
                 })
                 .collect();
@@ -513,7 +513,7 @@ fn device_info_preserves_expanded_apps_and_clipboard_layout(cx: &mut TestAppCont
     cx.simulate_resize(crate::gpui_app::workspace_window_sizes(true).1);
     workspace.update(cx, |root, cx| {
         root.update_snapshot(Domain::Device, cx, |snapshot| {
-            snapshot.devices[0].name = "示例手机".into();
+            snapshot.devices[0].name = "Пример смартфона".into();
         });
     });
     cx.run_until_parked();
@@ -568,8 +568,8 @@ fn clipboard_actions_are_separate_from_row_copy(cx: &mut TestAppContext) {
         page.update_snapshot(Domain::Clipboard, cx, |snapshot| {
             snapshot.history = vec![ClipboardItemView::from_json(&serde_json::json!({
                 "id": 1,
-                "content": "示例内容",
-                "source_device_name": "示例手机",
+                "content": "Пример содержимого",
+                "source_device_name": "Пример смартфона",
                 "source_device_id": "example-phone",
                 "is_across_devices": true,
             }))]
@@ -589,7 +589,7 @@ fn clipboard_actions_are_separate_from_row_copy(cx: &mut TestAppContext) {
         cx.run_until_parked();
     }
     assert!(
-        matches!(events.try_recv(), Ok(PageEvent::CopyClipboard(item)) if item.content == "示例内容")
+        matches!(events.try_recv(), Ok(PageEvent::CopyClipboard(item)) if item.content == "Пример содержимого")
     );
     assert!(matches!(
         events.try_recv(),

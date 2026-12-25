@@ -64,7 +64,7 @@ impl MiShareTransferView {
         transport_channel: String,
     ) -> Self {
         let file_name = if raw_file_name.is_empty() {
-            "未命名文件".to_owned()
+            "Без имени".to_owned()
         } else {
             raw_file_name.to_owned()
         };
@@ -149,7 +149,7 @@ impl MiShareTransferView {
         let file_name = val
             .get("file_name")
             .and_then(Value::as_str)
-            .unwrap_or("未命名文件");
+            .unwrap_or("Без имени");
         let total_chunks = val.get("total_chunks").and_then(Value::as_i64).unwrap_or(0);
         let is_inbound = val
             .get("is_inbound")
@@ -203,17 +203,17 @@ impl MiShareTransferView {
 
     pub fn phase_label(&self) -> &'static str {
         match self.phase {
-            TransferPhase::Connecting => "正在连接",
-            TransferPhase::AwaitingAcceptance => "等待接收确认",
-            TransferPhase::Transferring => "正在传输",
-            TransferPhase::AwaitingConfirmation => "等待完成确认",
-            TransferPhase::Completed => "已完成",
+            TransferPhase::Connecting => "Подключение",
+            TransferPhase::AwaitingAcceptance => "Ожидание подтверждения приёма",
+            TransferPhase::Transferring => "Передача",
+            TransferPhase::AwaitingConfirmation => "Ожидание подтверждения завершения",
+            TransferPhase::Completed => "Завершено",
             TransferPhase::Failed if self.error == Some(AppError::TransferRejected) => {
-                "对端已拒绝接收"
+                "Отклонено получателем"
             }
-            TransferPhase::Failed => "传输失败",
-            TransferPhase::Cancelled => "已取消",
-            TransferPhase::OutcomeUnknown => "远端结果未知",
+            TransferPhase::Failed => "Ошибка передачи",
+            TransferPhase::Cancelled => "Отменено",
+            TransferPhase::OutcomeUnknown => "Результат неизвестен",
         }
     }
 

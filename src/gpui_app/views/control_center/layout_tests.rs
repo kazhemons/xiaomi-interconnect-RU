@@ -7,10 +7,10 @@ use gpui::{point, size, ScrollDelta, ScrollEvent, TestAppContext, VisualTestCont
 fn settings(client: AppClient, cx: &mut Context<ControlCenterModal>) -> ControlCenterModal {
     let snapshot = AppSnapshot {
         logged_in: true,
-        account_nickname: "示例用户".repeat(30),
-        device_name: "示例电脑".into(),
+        account_nickname: "Пример пользователя".repeat(30),
+        device_name: "Пример компьютера".into(),
         device_id: "example-device".repeat(16),
-        mishare_save_dir: "示例文件夹/".repeat(20),
+        mishare_save_dir: "Пример папки/".repeat(20),
         history_persistence_enabled: true,
         ..Default::default()
     };
@@ -20,7 +20,7 @@ fn settings(client: AppClient, cx: &mut Context<ControlCenterModal>) -> ControlC
 fn click(id: &'static str, cx: &mut VisualTestContext) {
     let button = cx
         .debug_bounds(id)
-        .unwrap_or_else(|| panic!("找不到控件 {id}"));
+        .unwrap_or_else(|| panic!("Элемент {id} не найден"));
     cx.simulate_click(button.center(), Default::default());
     cx.run_until_parked();
 }
@@ -222,11 +222,11 @@ fn device_name_can_be_edited_by_click_or_tab_and_cancelled(cx: &mut TestAppConte
         assert!(cx.debug_bounds("settings-name").is_none());
         click(target, cx);
         let field = cx.debug_bounds("settings-name").unwrap();
-        cx.simulate_input("新");
+        cx.simulate_input("Новое");
         cx.run_until_parked();
         assert_eq!(
             input.read_with(cx, |input, _| input.text()),
-            format!("{original}新")
+            format!("{original} (новый)")
         );
         assert_eq!(cx.debug_bounds("settings-name"), Some(field));
         assert_eq!(cx.debug_bounds("settings-copy-id"), Some(copy));
@@ -236,7 +236,7 @@ fn device_name_can_be_edited_by_click_or_tab_and_cancelled(cx: &mut TestAppConte
     cx.simulate_keystrokes("tab");
     cx.run_until_parked();
     assert!(cx.debug_bounds("settings-name").is_some());
-    cx.simulate_input("新");
+    cx.simulate_input("Новое");
     cx.update(|window, cx| {
         view.update(cx, |view, cx| {
             assert!(view.handle_escape(window, cx));
@@ -257,7 +257,7 @@ fn device_id_row_copies_the_full_value_only_when_available(cx: &mut TestAppConte
     let id = view.read_with(cx, |view, cx| view.snapshot(cx).device_id.clone());
     let label = "settings-device-id-label";
     for target in [label, "settings-id-value", "settings-copy-id"] {
-        cx.update(|_, cx| cx.write_to_clipboard(gpui::ClipboardItem::new_string("原内容".into())));
+        cx.update(|_, cx| cx.write_to_clipboard(gpui::ClipboardItem::new_string("Исходное содержимое".into())));
         click(target, cx);
         let copied = cx.update(|_, cx| cx.read_from_clipboard().and_then(|item| item.text()));
         assert_eq!(copied.as_deref(), Some(id.as_str()));
@@ -281,10 +281,10 @@ async fn device_name_submit_returns_to_the_saved_value(cx: &mut TestAppContext) 
     let (view, cx) = cx.add_window_view(|_, cx| settings(backend.client.clone(), cx));
     cx.simulate_resize(crate::gpui_app::workspace_window_sizes(true).1);
     cx.run_until_parked();
-    for (suffix, expected) in [("甲", "示例电脑甲"), ("乙", "示例电脑甲乙")] {
+    for (suffix, expected) in [("А", "Пример компьютера А"), ("Б", "Пример компьютера А-Б")] {
         click("settings-name-edit", cx);
         cx.simulate_input(suffix);
-        if suffix == "甲" {
+        if suffix == "А" {
             cx.simulate_keystrokes("enter");
         } else {
             click("settings-name-save", cx);
@@ -309,7 +309,7 @@ fn device_name_draft_survives_tab_changes_and_keeps_the_save_action(cx: &mut Tes
     cx.simulate_resize(crate::gpui_app::workspace_window_sizes(true).1);
     cx.run_until_parked();
     assert!(cx.debug_bounds("settings-name-save").is_none());
-    let draft = "示例名称".repeat(20);
+    let draft = "Пример имени".repeat(20);
     let input = view.read_with(cx, |view, _| view.device_name_input.clone());
     input.update(cx, |input, cx| input.set_text(draft.clone(), cx));
     cx.run_until_parked();

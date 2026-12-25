@@ -48,7 +48,7 @@ pub(super) struct LogPanel {
 impl LogPanel {
     pub(super) fn new(cx: &mut Context<ControlCenterModal>) -> Self {
         let search = cx.new(|cx| {
-            TextInput::new(cx, "搜索事件、模块或追踪号", false)
+            TextInput::new(cx, "Поиск событий, модулей или номеров трассировки", false)
                 .with_horizontal_scroll()
                 .with_tab_index(1)
         });
@@ -205,14 +205,14 @@ impl ControlCenterModal {
             let _ = this.update(cx, |view, cx| {
                 view.logs.writing = false;
                 let message = match (action, result) {
-                    (Action::Save(_), Ok(())) => "日志设置已保存",
+                    (Action::Save(_), Ok(())) => "Настройки лога сохранены",
                     (Action::Clear, Ok(())) => {
                         view.logs.lines.clear();
                         view.logs.expanded = None;
                         view.logs.page = 0;
-                        "已清理本地日志"
+                        "Локальные логи очищены"
                     }
-                    (_, Err(_)) => "操作失败，请检查数据目录权限和可用空间",
+                    (_, Err(_)) => "Операция не удалась — проверьте права каталога данных и свободное место",
                 };
                 view.show_toast(message, cx);
                 view.watch_logs(cx);
@@ -233,7 +233,7 @@ impl ControlCenterModal {
             files: false,
             directories: true,
             multiple: false,
-            prompt: Some("选择脱敏诊断包的保存目录".into()),
+            prompt: Some("Выберите каталог для обезличенного диагностического пакета".into()),
         });
         let client = self.client.clone();
         let snapshot = self.snapshot(cx);
@@ -245,11 +245,11 @@ impl ControlCenterModal {
                         .export_logs(&snapshot, paths[0].clone())
                         .await
                     {
-                        Ok(path) => Some(format!("诊断包已保存至 {}", path.display())),
-                        Err(_) => Some("导出失败，请检查目录权限和可用空间".into()),
+                        Ok(path) => Some(format!("Диагностический пакет сохранён в {}", path.display())),
+                        Err(_) => Some("Экспорт не удался — проверьте права каталога и свободное место".into()),
                     }
                 }
-                Ok(Err(_)) => Some("无法选择保存目录".into()),
+                Ok(Err(_)) => Some("Не удалось выбрать каталог для сохранения".into()),
                 _ => None,
             };
             let _ = this.update(cx, |view, cx| {

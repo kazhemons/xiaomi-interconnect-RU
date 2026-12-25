@@ -85,8 +85,8 @@ impl InterconnectView {
                 }
                 if let Some(name) = manual_name {
                     match result {
-                        Ok(()) => this.show_toast(format!("已同步「{name}」最近应用列表"), cx),
-                        Err(err) => this.report_error("同步最近应用", err, cx),
+                        Ok(()) => this.show_toast(format!("Список последних приложений «{name}» синхронизирован"), cx),
+                        Err(err) => this.report_error("Синхронизировать последние приложения", err, cx),
                     }
                 }
                 cx.notify();

@@ -147,9 +147,9 @@ impl InterconnectView {
             )
             .role(Role::Button)
             .aria_label(if self.device_refresh_in_flight {
-                "正在刷新设备状态"
+                "Обновление статуса устройств"
             } else {
-                "刷新设备状态"
+                "Обновить статус устройств"
             })
             .when(self.device_refresh_in_flight, |button| button.opacity(0.68))
             .on_click(cx.listener(|this, _, _, cx| this.request_device_refresh(cx))),
@@ -175,7 +175,7 @@ impl InterconnectView {
                                         palette.text_muted
                                     },
                                 ))
-                                .child(format!("已连接 {connected} 台设备")),
+                                .child(format!("Подключено {connected} устройств")),
                         )
                     })
                     .child(
@@ -185,7 +185,7 @@ impl InterconnectView {
                                 bar.child(
                                     ui_button(
                                         "reset-device-layout",
-                                        "恢复布局",
+                                        "Восстановить раскладку",
                                         ButtonVariant::Ghost,
                                         ButtonSize::Sm,
                                         palette,
@@ -222,8 +222,8 @@ impl InterconnectView {
                     .when(empty && snapshot.cross_device_flow_enabled, |el| {
                         el.child(
                             ui_empty_state_card(
-                                "未发现设备",
-                                "请确认登录同一小米账号并开启蓝牙与 Wi-Fi",
+                                "Устройства не обнаружены",
+                                "Убедитесь, что выполнен вход в тот же аккаунт Xiaomi, а Bluetooth и Wi-Fi включены",
                                 true,
                                 palette,
                             )
@@ -259,9 +259,9 @@ impl InterconnectView {
         cx: &mut Context<Self>,
     ) -> gpui::Div {
         let (label, variant) = if empty {
-            ("前往开启", ButtonVariant::AccentTint)
+            ("Открыть и включить", ButtonVariant::AccentTint)
         } else {
-            ("设置", ButtonVariant::Subtle)
+            ("Настройки", ButtonVariant::Subtle)
         };
         let settings = ui_button(
             "find-dev-open-flow-settings-btn",
@@ -278,8 +278,8 @@ impl InterconnectView {
         }));
         if empty {
             return ui_empty_state_card(
-                "跨设备流转已关闭",
-                "开启后自动发现同账号设备并保持后台连接",
+                "Пересылка между устройствами выключена",
+                "После включения устройства того же аккаунта обнаруживаются автоматически, фоновое соединение поддерживается",
                 false,
                 palette,
             )
@@ -300,7 +300,7 @@ impl InterconnectView {
                     .min_w_0()
                     .text_size(px(FONT_CAPTION))
                     .text_color(palette.warning)
-                    .child("跨设备流转已关闭，本地设备发现与互联服务已暂停"),
+                    .child("Пересылка между устройствами выключена — локальное обнаружение устройств и интерконнект приостановлены"),
             )
             .child(settings)
     }

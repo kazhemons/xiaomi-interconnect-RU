@@ -38,9 +38,9 @@ impl MiShareView {
         if valid_files.is_empty() {
             self.pending_send_files.clear();
             let message = if dir_count > 0 {
-                "小米互传暂不支持直接发送文件夹，请选择文件"
+                "MiShare пока не поддерживает отправку папок — выберите файлы"
             } else {
-                "未找到可发送的本地文件"
+                "Нет локальных файлов для отправки"
             };
             self.show_toast(message, cx);
             cx.notify();
@@ -53,7 +53,7 @@ impl MiShareView {
         self.set_expanded(true, cx);
         if dir_count > 0 {
             self.show_toast(
-                format!("已忽略 {dir_count} 个文件夹，请点击目标设备发送其余 {file_count} 个文件"),
+                format!("Папки ({dir_count}) пропущены — выберите устройство-получатель и отправьте остальные {file_count} файлов"),
                 cx,
             );
         }
@@ -73,7 +73,7 @@ impl MiShareView {
         cx: &mut Context<Self>,
     ) {
         if self.busy_message(cx).is_some() {
-            self.show_toast("正在发起互传，请稍候", cx);
+            self.show_toast("Отправка MiShare, подождите", cx);
             return;
         }
         let rx = cx.prompt_for_paths(PathPromptOptions {
@@ -109,14 +109,14 @@ impl MiShareView {
             return;
         }
         if self.busy_message(cx).is_some() {
-            self.show_toast("正在发起互传，请稍候", cx);
+            self.show_toast("Отправка MiShare, подождите", cx);
             return;
         }
         let target = target
             .or_else(|| self.selected_mishare_device_id.clone())
             .or_else(|| super::default_mishare_device_id(&self.snapshot(cx).devices));
         self.mishare_sending_target = target.clone();
-        self.set_busy_message(Some(format!("正在发送 {} 个文件…", paths.len())), cx);
+        self.set_busy_message(Some(format!("Отправка {} файлов…", paths.len())), cx);
         cx.notify();
         let client = self.client.clone();
         let generation = self.last_account_generation;
@@ -131,9 +131,9 @@ impl MiShareView {
                 match result {
                     Ok(batch) => {
                         this.list.top();
-                        this.show_toast(format!("已发起 {} 个文件的互传", batch.ids.len()), cx);
+                        this.show_toast(format!("Отправлено {} файлов", batch.ids.len()), cx);
                     }
-                    Err(error) => this.report_error("发起互传", error, cx),
+                    Err(error) => this.report_error("Отправить файл", error, cx),
                 }
                 cx.notify();
             });
@@ -143,7 +143,7 @@ impl MiShareView {
 
     pub(super) fn open_path(&self, path: &Path, label: &str, cx: &mut Context<Self>) {
         if let Err(err) = SystemApi::open_local_path(path) {
-            self.show_toast(format!("打开{label}失败：{err}"), cx);
+            self.show_toast(format!("Не удалось открыть {label}: {err}"), cx);
         }
     }
 
@@ -165,9 +165,9 @@ impl MiShareView {
         cx.spawn(async move |this, cx| {
             let api = client.transfer();
             let (label, result) = match action {
-                ClearHistory => ("清空互传记录", api.clear().await),
-                Cancel(id) => ("取消互传任务", api.cancel(id).await),
-                Remove(id) => ("删除互传记录", api.remove(id).await),
+                ClearHistory => ("Очистить историю MiShare", api.clear().await),
+                Cancel(id) => ("Отменить задачу MiShare", api.cancel(id).await),
+                Remove(id) => ("Удалить запись MiShare", api.remove(id).await),
             };
             drop(command);
             let _ = this.update(cx, |this, cx| {
@@ -175,10 +175,10 @@ impl MiShareView {
                     return;
                 }
                 match result {
-                    Ok(()) => this.show_toast(format!("已{label}"), cx),
+                    Ok(()) => this.show_toast(format!("{label} выполнено"), cx),
                     Err(err) => {
                         this.refresh_now(Domain::Transfer, cx);
-                        this.show_toast(format!("{label}失败：{err}"), cx);
+                        this.show_toast(format!("Ошибка {label}: {err}"), cx);
                     }
                 }
                 cx.notify();

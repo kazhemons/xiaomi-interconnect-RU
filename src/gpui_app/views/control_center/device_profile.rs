@@ -16,30 +16,30 @@ use gpui::{div, prelude::*, px, Context, Div};
 
 fn macbook_status(state: MacBookCredentials) -> &'static str {
     match state {
-        MacBookCredentials::SignedOut => "登录后可检查 MacBook 证书",
-        MacBookCredentials::Missing => "缺少 MacBook 独立证书或档案",
-        MacBookCredentials::Present => "切换时将校验 MacBook 证书",
-        MacBookCredentials::Invalid => "MacBook 身份校验失败",
-        MacBookCredentials::Ready => "MacBook 身份已就绪",
+        MacBookCredentials::SignedOut => "После входа доступна проверка сертификата MacBook",
+        MacBookCredentials::Missing => "Нет отдельного сертификата MacBook или архива",
+        MacBookCredentials::Present => "При переключении будет проверен сертификат MacBook",
+        MacBookCredentials::Invalid => "Проверка идентичности MacBook не пройдена",
+        MacBookCredentials::Ready => "Идентичность MacBook готова",
     }
 }
 
 pub(super) fn diagnostic_rows(state: DeviceProfileState) -> [(&'static str, String); 3] {
-    let ready = if state.identity_ready { "已就绪" } else { "未就绪" };
+    let ready = if state.identity_ready { "Готово" } else { "Не готово" };
     let network = if state.preferences.prevent_wifi_switch {
-        "禁止切换 Wi-Fi"
+        "Запретить переключение Wi-Fi"
     } else if !state.preferences.allow_cross_network {
-        "异网直连已关闭"
+        "Прямое подключение между сетями выключено"
     } else if state.confirm_network_switch {
-        "每次切网前确认"
+        "Подтверждение перед каждой сменой сети"
     } else {
-        "兼容模式自动协商"
+        "Автосогласование в режиме совместимости"
     };
     [
-        ("当前身份", format!("类型 {} · 证书类型 {} · {ready}",
+        ("Текущая идентичность", format!("Тип {} · тип сертификата {} · {ready}",
             state.mode.device_type(), state.mode.certificate_type())),
-        ("独立档案", macbook_status(state.macbook_credentials).into()),
-        ("网络策略", network.into()),
+        ("Отдельный архив", macbook_status(state.macbook_credentials).into()),
+        ("Сетевая политика", network.into()),
     ]
 }
 
@@ -47,9 +47,9 @@ impl ControlCenterModal {
     pub(super) fn device_mode_row(&self, palette: ThemePalette, cx: &Context<Self>) -> Div {
         let profile = self.snapshot(cx).device_profile;
         let options = [
-            (DeviceMode::XiaomiPc, "小米电脑"),
+            (DeviceMode::XiaomiPc, "Компьютер Xiaomi"),
             (DeviceMode::MacBook, "MacBook"),
-            (DeviceMode::XiaomiPad, "小米平板"),
+            (DeviceMode::XiaomiPad, "Планшет Xiaomi"),
         ].into_iter().enumerate().map(|(idx, (mode, label))| SegmentedOption {
             id: ("ctrl-device-mode", idx).into(),
             label: label.into(),
@@ -63,23 +63,23 @@ impl ControlCenterModal {
                 this.update_setting(
                     |_| {},
                     move |client| async move { client.settings().set_device_mode(mode).await },
-                    Some("已切换设备身份"),
-                    "切换设备身份失败",
+                    Some("Идентичность устройства сменена"),
+                    "Не удалось сменить идентификацию устройства",
                     cx,
                 );
             })),
         }).collect();
         let protocol = match profile.mode {
-            DeviceMode::XiaomiPc => "电脑管家兼容协议",
-            DeviceMode::MacBook => "Mac 互联协议",
-            DeviceMode::XiaomiPad => "平板兼容协议",
+            DeviceMode::XiaomiPc => "Совместимый протокол PC Manager",
+            DeviceMode::MacBook => "Протокол интерконнекта Mac",
+            DeviceMode::XiaomiPad => "Протокол для планшетов",
         };
         let status = match profile.macbook_credentials {
-            MacBookCredentials::SignedOut => "未登录",
-            MacBookCredentials::Missing => "MacBook 未配置",
-            MacBookCredentials::Present => "MacBook 待校验",
-            MacBookCredentials::Invalid => "MacBook 校验失败",
-            MacBookCredentials::Ready => "已就绪",
+            MacBookCredentials::SignedOut => "Не выполнено",
+            MacBookCredentials::Missing => "MacBook не настроен",
+            MacBookCredentials::Present => "MacBook: ожидает проверки",
+            MacBookCredentials::Invalid => "Проверка MacBook не пройдена",
+            MacBookCredentials::Ready => "Готово",
         };
         let description = div()
             .flex_1()
@@ -92,7 +92,7 @@ impl ControlCenterModal {
                     .debug_selector(|| "settings-device-mode-title".into())
                     .text_size(px(FONT_BODY_LG))
                     .text_color(palette.text_primary)
-                    .child("设备身份"),
+                    .child("Идентичность устройства"),
             )
             .child(
                 div()
@@ -132,13 +132,13 @@ impl ControlCenterModal {
         let generation = self.client.account().generation();
         let key = format!("macbook-enrol-{generation}");
         let confirming = self.confirm.as_deref() == Some(&key);
-        let label = if confirming { "确认向小米申请" } else { "申请独立证书" };
+        let label = if confirming { "Подтвердить запрос в Xiaomi" } else { "Запросить отдельный сертификат" };
         div().w_full().flex().items_center().justify_between().gap_2().py_1()
             .child(div().flex_1().min_w_0().text_size(px(FONT_CAPTION)).text_color(palette.text_secondary)
                 .child(if confirming {
-                    "将用当前小米账号向小米申请新的 MacBook 证书，保留电脑证书。"
+                    "Текущий аккаунт Xiaomi запросит новый сертификат MacBook; сертификат компьютера сохранится."
                 } else {
-                    "首次使用 MacBook 须单独授权申请，切换身份不会自动申请。"
+                    "Первичное использование MacBook требует отдельного авторизованного запроса; смена идентичности не подаёт запрос автоматически."
                 }))
             .child(ui_button("ctrl-enrol-macbook", label,
                 if confirming { ButtonVariant::AccentTint } else { ButtonVariant::Subtle },
@@ -154,11 +154,11 @@ impl ControlCenterModal {
                     {
                         return;
                     }
-                    view.show_toast("正在申请 MacBook 独立证书", cx);
+                    view.show_toast("Запрос отдельного сертификата MacBook", cx);
                     view.update_setting(
                         |_| {},
                         move |client| async move { client.settings().enrol_new_macbook(generation).await },
-                        Some("MacBook 独立证书已就绪"), "申请独立证书失败", cx,
+                        Some("Отдельный сертификат MacBook готов"), "Не удалось запросить отдельный сертификат", cx,
                     );
                 })))
     }
@@ -175,7 +175,7 @@ impl ControlCenterModal {
             move |client| async move {
                 client.settings().set_transfer_preferences(profile.mode, preferences).await
             },
-            None, "保存网络与直连偏好失败", cx,
+            None, "Не удалось сохранить настройки сети и прямого подключения", cx,
         );
     }
 
@@ -183,30 +183,30 @@ impl ControlCenterModal {
         let state = self.snapshot(cx).device_profile;
         let preferences = state.preferences;
         let cross_network = if preferences.prevent_wifi_switch {
-            "需先关闭禁止自动切换 Wi-Fi"
+            "Сначала отключите запрет автоматического переключения Wi-Fi"
         } else if state.confirm_network_switch {
-            "每次切网前询问，结束后尝试恢复原网络"
+            "Запрос перед каждой сменой сети; после завершения — попытка восстановить исходную сеть"
         } else {
-            "当前自动协商，修改偏好后每次切网前询问"
+            "Сейчас автосогласование; после изменения предпочтений — запрос перед каждой сменой сети"
         };
         div().w_full().flex().flex_col()
-            .child(ui_section_label("网络与直连", palette))
+            .child(ui_section_label("Сеть и прямое подключение", palette))
             .child(card(palette)
                 .child(ui_switch_row_enabled(
-                    "ctrl-prefer-lan", "优先使用局域网", None, preferences.prefer_lan,
+                    "ctrl-prefer-lan", "Предпочитать локальную сеть", None, preferences.prefer_lan,
                     !self.setting_in_progress, false, palette, cx.listener(|this, _, _, cx| {
                         this.change_preferences(|p| p.prefer_lan = !p.prefer_lan, cx);
                     }),
                 ))
                 .child(ui_switch_row_enabled(
-                    "ctrl-protect-wifi", "禁止自动切换当前 Wi-Fi", Some("适用于文件互传与投屏直连，不影响手动连接个人热点"),
+                    "ctrl-protect-wifi", "Запретить автоматическое переключение текущего Wi-Fi", Some("Применяется к передаче файлов и прямому подключению трансляции; ручное подключение к точке доступа не затрагивается"),
                     preferences.prevent_wifi_switch, !self.setting_in_progress, false, palette,
                     cx.listener(|this, _, _, cx| {
                         this.change_preferences(|p| p.prevent_wifi_switch = !p.prevent_wifi_switch, cx);
                     }),
                 ))
                 .child(ui_switch_row_enabled(
-                    "ctrl-cross-network", "允许直连切换网络", Some(cross_network),
+                    "ctrl-cross-network", "Разрешить смену сети при прямом подключении", Some(cross_network),
                     preferences.allow_cross_network && !preferences.prevent_wifi_switch,
                     !self.setting_in_progress && !preferences.prevent_wifi_switch, true, palette,
                     cx.listener(|this, _, _, cx| {

@@ -52,14 +52,14 @@ impl CloudGalleryView {
                             false,
                             palette,
                             [
-                                (0u8, "正在下载".to_string()),
-                                (1u8, "正在上传".to_string()),
+                                (0u8, "Скачивание".to_string()),
+                                (1u8, "Загрузка".to_string()),
                                 (
                                     2u8,
                                     if done_count > 0 {
-                                        format!("传输完成 ({done_count})")
+                                        format!("Передача завершена ({done_count})")
                                     } else {
-                                        "传输完成".to_string()
+                                        "Передача завершена".to_string()
                                     },
                                 ),
                             ]
@@ -79,7 +79,7 @@ impl CloudGalleryView {
                         row.child(
                             ui_button(
                                 "gal-transfers-clear-btn",
-                                "清空列表",
+                                "Очистить список",
                                 ButtonVariant::Subtle,
                                 ButtonSize::Sm,
                                 palette,
@@ -89,7 +89,7 @@ impl CloudGalleryView {
                                     snapshot.transfers.clear();
                                 });
                                 this.persist_cloud(cx);
-                                this.show_toast("已清空传输记录", cx);
+                                this.show_toast("История передач очищена", cx);
                                 cx.notify();
                             })),
                         )
@@ -110,9 +110,9 @@ impl CloudGalleryView {
                             .gap_1()
                             .when(transfers.is_empty(), |col| {
                                 let title = match active_tab {
-                                    0 => "暂无下载记录",
-                                    1 => "暂无上传记录",
-                                    _ => "暂无传输记录",
+                                    0 => "Скачиваний пока нет",
+                                    1 => "Загрузок пока нет",
+                                    _ => "Передач пока нет",
                                 };
                                 col.child(ui_empty_state_card(title, "", true, palette))
                             })
@@ -148,9 +148,9 @@ impl CloudGalleryView {
                                             .text_size(px(FONT_BODY_COMPACT))
                                             .text_color(palette.text_secondary)
                                             .child(if task.is_upload {
-                                                "上传完成"
+                                                "Загрузка завершена"
                                             } else {
-                                                "下载完成"
+                                                "Скачивание завершено"
                                             }),
                                     )
                                     .child(
@@ -164,7 +164,7 @@ impl CloudGalleryView {
                                         row.child(
                                             ui_button(
                                                 ("gal-transfer-open", idx),
-                                                "打开",
+                                                "Открыть",
                                                 ButtonVariant::Subtle,
                                                 ButtonSize::Sm,
                                                 palette,
@@ -175,7 +175,7 @@ impl CloudGalleryView {
                                                         SystemApi::open_local_path(&path)
                                                     {
                                                         this.show_toast(
-                                                            format!("打开文件失败：{err}"),
+                                                            format!("Не удалось открыть файл: {err}"),
                                                             cx,
                                                         );
                                                     }

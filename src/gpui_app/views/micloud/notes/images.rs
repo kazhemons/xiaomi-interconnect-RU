@@ -13,21 +13,21 @@ use std::{
 };
 
 fn preview(bytes: &[u8]) -> anyhow::Result<Arc<RenderImage>> {
-    ensure!(bytes.len() <= MAX_IMAGE_BYTES, "图片不能超过 16 MB");
+    ensure!(bytes.len() <= MAX_IMAGE_BYTES, "Изображение не должно превышать 16 МБ");
     let reader = ImageReader::new(Cursor::new(bytes)).with_guessed_format()?;
     ensure!(
         matches!(
             reader.format(),
             Some(ImageFormat::Jpeg | ImageFormat::Png | ImageFormat::Gif)
         ),
-        "请选择 JPEG、PNG 或 GIF 图片"
+        "Выберите изображение JPEG, PNG или GIF"
     );
-    let (w, h) = reader.into_dimensions().context("无法读取图片尺寸")?;
+    let (w, h) = reader.into_dimensions().context("Не удалось определить размер изображения")?;
     ensure!(
         w > 0 && h > 0 && u64::from(w) * u64::from(h) <= 40_000_000,
-        "图片尺寸过大或无效"
+        "Размер изображения слишком велик или недействителен"
     );
-    let image = image::load_from_memory(bytes).context("无法读取图片")?;
+    let image = image::load_from_memory(bytes).context("Не удалось прочитать изображение")?;
     let mut pixels = if w > 1400 || h > 1400 {
         image.thumbnail(1400, 1400)
     } else {
@@ -44,7 +44,7 @@ fn preview(bytes: &[u8]) -> anyhow::Result<Arc<RenderImage>> {
 fn read_image(path: std::path::PathBuf) -> anyhow::Result<(Arc<[u8]>, Arc<RenderImage>)> {
     let mut data = Vec::new();
     std::fs::File::open(path)
-        .context("无法打开图片")?
+        .context("Не удалось открыть изображение")?
         .take(MAX_IMAGE_BYTES as u64 + 1)
         .read_to_end(&mut data)?;
     let image = preview(&data)?;
@@ -75,7 +75,7 @@ impl CloudNotesView {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some("插入笔记图片".into()),
+            prompt: Some("Изображение в заметку".into()),
         });
         let generation = self.note_load_generation;
         let account = self.account_generation;
@@ -96,7 +96,7 @@ impl CloudNotesView {
                         input.insert_image(data, image, window, cx);
                         window.focus(&input.focus_handle(cx), cx);
                     }),
-                    Err(e) => this.show_toast(format!("插入图片失败：{e}"), cx),
+                    Err(e) => this.show_toast(format!("Не удалось вставить изображение: {e}"), cx),
                 }
             });
         })

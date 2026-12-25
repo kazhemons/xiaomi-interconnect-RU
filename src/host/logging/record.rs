@@ -12,9 +12,9 @@ use tracing::{
 };
 
 static SITES: &[(&str, u32, &str)] = include!(concat!(env!("OUT_DIR"), "/log_sites.rs"));
-const OTHER: &str = "外部组件事件";
+const OTHER: &str = "Событие внешнего компонента";
 const PANIC: &str = "Rust panic";
-const LOSS: &str = "日志写入丢失";
+const LOSS: &str = "Потеря при записи лога";
 const STACK_LIMIT: usize = 32;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -37,10 +37,10 @@ impl Role {
 
     pub(crate) fn label(self) -> &'static str {
         match self {
-            Self::App => "后台",
-            Self::Ui => "界面",
-            Self::Confirm => "确认",
-            Self::Mirror => "投屏",
+            Self::App => "Фон",
+            Self::Ui => "Интерфейс",
+            Self::Confirm => "Подтвердить",
+            Self::Mirror => "Трансляция",
         }
     }
 }
@@ -68,7 +68,7 @@ impl Level {
     ];
     pub(crate) fn label(self) -> &'static str {
         match self {
-            Self::Auto => "自动",
+            Self::Auto => "Авто",
             Self::Error => "ERROR",
             Self::Warn => "WARN",
             Self::Info => "INFO",
@@ -255,34 +255,34 @@ impl Record {
         use super::Operation::*;
         if let Some(trace) = self.trace {
             match trace.operation {
-                Account | Login | Logout => return "账号",
-                Device | Discovery => return "设备",
-                Clipboard => return "剪贴板",
-                Transfer | SendFiles | Confirm => return "互传",
-                Mirror | Cast => return "投屏",
-                RemoteFile => return "文件",
-                Notification => return "通知",
-                Ring => return "响铃",
-                Hotspot => return "热点",
-                Cloud => return "云服务",
-                Settings | System => return "系统",
+                Account | Login | Logout => return "Аккаунт",
+                Device | Discovery => return "Устройство",
+                Clipboard => return "Буфер обмена",
+                Transfer | SendFiles | Confirm => return "MiShare",
+                Mirror | Cast => return "Трансляция",
+                RemoteFile => return "Файл",
+                Notification => return "Уведомления",
+                Ring => return "Звонок",
+                Hotspot => return "Точка доступа",
+                Cloud => return "Xiaomi Cloud",
+                Settings | System => return "Система",
                 ReadDomain => {}
             }
         }
         for (part, label) in [
-            ("mishare", "互传"),
-            ("file_transfer", "互传"),
-            ("clipboard", "剪贴板"),
-            ("mirror", "投屏"),
-            ("remote_file", "文件"),
-            ("ringfind", "响铃"),
-            ("hotspot", "热点"),
-            ("notif", "通知"),
-            ("micloud", "云服务"),
-            ("account", "账号"),
-            ("device", "设备"),
-            ("discovery", "设备"),
-            ("ble", "蓝牙"),
+            ("mishare", "MiShare"),
+            ("file_transfer", "MiShare"),
+            ("clipboard", "Буфер обмена"),
+            ("mirror", "Трансляция"),
+            ("remote_file", "Файл"),
+            ("ringfind", "Звонок"),
+            ("hotspot", "Точка доступа"),
+            ("notif", "Уведомления"),
+            ("micloud", "Xiaomi Cloud"),
+            ("account", "Аккаунт"),
+            ("device", "Устройство"),
+            ("discovery", "Устройство"),
+            ("ble", "Bluetooth"),
             ("p2p", "P2P"),
             ("interconnect-sdk", "SDK"),
         ] {
@@ -290,6 +290,6 @@ impl Record {
                 return label;
             }
         }
-        "系统"
+        "Система"
     }
 }

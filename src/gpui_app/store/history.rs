@@ -31,7 +31,7 @@ impl ViewServices {
                     snapshot.notifications = Vec::new().into();
                     snapshot.notifications_more = false;
                 }
-                _ => unreachable!("只能切换历史业务的查询"),
+                _ => unreachable!("Можно переключать только запросы исторических сервисов"),
             }
             state.refresh.notify_one();
             cx.emit(domain);
@@ -99,7 +99,7 @@ impl RuntimeStore {
                 snapshot.notifications_more = page.notifications_more;
                 snapshot.notification_sources = page.notification_sources;
             }
-            _ => unreachable!("非历史业务不能续页"),
+            _ => unreachable!("Несисторические сервисы не могут листровать дальше"),
         }
         cx.emit(domain);
     }
@@ -195,7 +195,7 @@ mod tests {
                 assert_eq!(snapshot.history[0].content, "sample-001");
                 assert!(snapshot.history[0].is_favorite);
                 services.query_history(Domain::Clipboard, HistoryQuery::Device {
-                    id: "fixture-a".into(), name: "示例设备".into(),
+                    id: "fixture-a".into(), name: "Пример устройства".into(),
                 }, cx);
             });
             cx.run_until_parked();

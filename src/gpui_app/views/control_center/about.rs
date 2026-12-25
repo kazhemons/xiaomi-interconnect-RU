@@ -29,11 +29,11 @@ impl ControlCenterModal {
             snapshot.connected_device_count,
         );
         let service_sub = if !snapshot.cross_device_flow_enabled {
-            "已暂停".to_owned()
+            "Приостановлено".to_owned()
         } else if snapshot.service_running {
-            format!("运行中 · 已连接 {} 台设备", snapshot.connected_device_count)
+            format!("Работает · подключено {} устройств", snapshot.connected_device_count)
         } else {
-            "未运行".to_owned()
+            "Не запущено".to_owned()
         };
 
         div()
@@ -61,7 +61,7 @@ impl ControlCenterModal {
                             .text_size(px(FONT_TITLE))
                             .font_weight(gpui::FontWeight::SEMIBOLD)
                             .text_color(palette.text_primary)
-                            .child("小米互联"),
+                            .child("Xiaomi Interconnect"),
                     ),
             )
             .child(
@@ -80,7 +80,7 @@ impl ControlCenterModal {
                                     .flex_shrink_0()
                                     .text_size(px(FONT_BODY_LG))
                                     .text_color(palette.text_primary)
-                                    .child("当前版本"),
+                                    .child("Текущая версия"),
                             )
                             .child(
                                 div()
@@ -98,7 +98,7 @@ impl ControlCenterModal {
                             .child(
                                 ui_button(
                                     "ctrl-copy-diag-btn",
-                                    "复制信息",
+                                    "Копировать сведения",
                                     ButtonVariant::Subtle,
                                     ButtonSize::Sm,
                                     palette,
@@ -107,7 +107,7 @@ impl ControlCenterModal {
                                     move |this, _, _, cx| {
                                         this.services.copy_text_with_toast(
                                             diag_summary.clone(),
-                                            "已复制版本与运行状态信息",
+                                            "Сведения о версии и состоянии скопированы",
                                             cx,
                                         );
                                     },
@@ -133,7 +133,7 @@ impl ControlCenterModal {
                                         div()
                                             .text_size(px(FONT_BODY_LG))
                                             .text_color(palette.text_primary)
-                                            .child("后台协同服务"),
+                                            .child("Фоновые сервисы интерконнекта"),
                                     )
                                     .child(
                                         div()
@@ -147,9 +147,9 @@ impl ControlCenterModal {
                                 ui_button(
                                     "ctrl-shutdown-daemon-btn",
                                     if quit_confirming {
-                                        "确认退出"
+                                        "Подтвердить выход"
                                     } else {
-                                        "停止并退出"
+                                        "Остановить и выйти"
                                     },
                                     if quit_confirming {
                                         ButtonVariant::DangerTint

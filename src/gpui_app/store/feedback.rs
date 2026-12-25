@@ -149,12 +149,12 @@ mod tests {
         let second = cx.new(|_| ());
         let feedback = cx.new(|_| FeedbackBus::default());
         feedback.update(cx, |bus, cx| {
-            bus.set_busy(first.entity_id(), Some("上传".into()), cx);
-            bus.set_busy(second.entity_id(), Some("登录".into()), cx);
+            bus.set_busy(first.entity_id(), Some("Загрузить".into()), cx);
+            bus.set_busy(second.entity_id(), Some("Войти".into()), cx);
             bus.set_busy(first.entity_id(), None, cx);
             assert_eq!(bus.busy_for(first.entity_id()), None);
-            assert_eq!(bus.busy_for(second.entity_id()).as_deref(), Some("登录"));
-            assert_eq!(bus.message().as_deref(), Some("登录"));
+            assert_eq!(bus.busy_for(second.entity_id()).as_deref(), Some("Войти"));
+            assert_eq!(bus.message().as_deref(), Some("Войти"));
         });
     }
 }

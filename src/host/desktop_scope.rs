@@ -67,7 +67,7 @@ fn registration_command(pid: u32, unit: &str) -> Command {
         "4",
         "Description",
         "s",
-        "小米互联",
+        "Xiaomi Interconnect",
         "Slice",
         "s",
         "app.slice",

@@ -61,7 +61,7 @@ impl_page_services!(CloudGalleryView);
 
 impl CloudGalleryView {
     pub(crate) fn new(services: ViewServices, cx: &mut Context<Self>) -> Self {
-        let album_new_input = cx.new(|cx| TextInput::new(cx, "相册名称", false).with_tab_index(10));
+        let album_new_input = cx.new(|cx| TextInput::new(cx, "Имя альбома", false).with_tab_index(10));
         cx.subscribe(&album_new_input, |this, _, event: &TextInputEvent, cx| {
             if matches!(event, TextInputEvent::Submitted(_)) {
                 this.create_cloud_album(cx);
@@ -220,11 +220,11 @@ impl CloudGalleryView {
             aname.clone()
         } else {
             match subtab {
-                CloudGalleryTab::Photos => "照片".to_string(),
-                CloudGalleryTab::Albums => "全部相册".to_string(),
-                CloudGalleryTab::Videos => "视频".to_string(),
-                CloudGalleryTab::Trash => "最近删除".to_string(),
-                CloudGalleryTab::Transfers => "传输列表".to_string(),
+                CloudGalleryTab::Photos => "Фото".to_string(),
+                CloudGalleryTab::Albums => "Все альбомы".to_string(),
+                CloudGalleryTab::Videos => "Видео".to_string(),
+                CloudGalleryTab::Trash => "Недавно удалённые".to_string(),
+                CloudGalleryTab::Transfers => "Список передач".to_string(),
             }
         };
 
@@ -274,7 +274,7 @@ impl CloudGalleryView {
                                 row.child(
                                     ui_button(
                                         "gal-back-btn",
-                                        "返回相册",
+                                        "Назад к альбому",
                                         ButtonVariant::Subtle,
                                         ButtonSize::Sm,
                                         palette,
@@ -297,7 +297,7 @@ impl CloudGalleryView {
                                     row.child(
                                         ui_button(
                                             "gal-toggle-create-album-btn",
-                                            "新建相册",
+                                            "Новый альбом",
                                             if self.album_create_open {
                                                 ButtonVariant::AccentTint
                                             } else {
@@ -325,7 +325,7 @@ impl CloudGalleryView {
                             .child(
                                 ui_button(
                                     "gal-circle-upload-btn",
-                                    "上传",
+                                    "Загрузить",
                                     ButtonVariant::Subtle,
                                     ButtonSize::Sm,
                                     palette,
@@ -374,11 +374,11 @@ impl CloudGalleryView {
     ) -> gpui::Stateful<gpui::Div> {
         PageLayout::menu("gallery-scope-popover", palette).children(
             [
-                ("gpop-photos", "照片", CloudGalleryTab::Photos),
-                ("gpop-albums", "全部相册", CloudGalleryTab::Albums),
-                ("gpop-videos", "视频", CloudGalleryTab::Videos),
-                ("gpop-trash", "最近删除", CloudGalleryTab::Trash),
-                ("gpop-transfers", "传输列表", CloudGalleryTab::Transfers),
+                ("gpop-photos", "Фото", CloudGalleryTab::Photos),
+                ("gpop-albums", "Все альбомы", CloudGalleryTab::Albums),
+                ("gpop-videos", "Видео", CloudGalleryTab::Videos),
+                ("gpop-trash", "Недавно удалённые", CloudGalleryTab::Trash),
+                ("gpop-transfers", "Список передач", CloudGalleryTab::Transfers),
             ]
             .into_iter()
             .map(|(id, label, tab)| {

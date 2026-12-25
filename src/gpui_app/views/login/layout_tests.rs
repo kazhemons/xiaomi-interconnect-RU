@@ -36,14 +36,14 @@ fn switching_modes_and_showing_errors_preserves_login_controls(cx: &mut TestAppC
         assert!(cx.debug_bounds("login-mode-qr").is_none());
         assert!(
             cx.debug_bounds("login-heading").is_none(),
-            "登录窗顶栏不应渲染标题或图标"
+            "Верхняя панель окна входа не должна отображать заголовок или значок"
         );
         let header = cx.debug_bounds("login-header").unwrap();
         let qr = cx.debug_bounds("login-qr-card").unwrap();
         assert_eq!(
             header.center().y,
             inner.height - switch_pwd.center().y,
-            "顶栏与底栏切换入口应相对窗口上下等距对称"
+            "Элементы переключения в верхней и нижней панелях должны быть симметрично равноудалены от краёв окна"
         );
         assert!(qr.top() > header.bottom());
         assert!((qr.center().x - inner.width * 0.5).abs() <= px(1.0));
@@ -86,7 +86,7 @@ fn switching_modes_and_showing_errors_preserves_login_controls(cx: &mut TestAppC
         cx.run_until_parked();
         let clear_btn = cx
             .debug_bounds("login-account-clear-btn")
-            .expect("非空账号框应显示清空按钮");
+            .expect("Непустое поле аккаунта должно показывать кнопку очистки");
         cx.simulate_click(clear_btn.center(), Default::default());
         cx.run_until_parked();
         view.read_with(cx, |view, cx| {
@@ -102,7 +102,7 @@ fn switching_modes_and_showing_errors_preserves_login_controls(cx: &mut TestAppC
         assert_eq!(cx.debug_bounds("login-mode-qr").unwrap(), switch_qr);
 
         view.update(cx, |view, cx| {
-            view.login_error = Some("无法连接小米账号服务\n请检查网络后重试".into());
+            view.login_error = Some("Не удалось подключиться к сервисам аккаунта Xiaomi\nпроверьте сеть и повторите".into());
             cx.notify();
         });
         cx.run_until_parked();
@@ -116,7 +116,7 @@ fn switching_modes_and_showing_errors_preserves_login_controls(cx: &mut TestAppC
         view.update(cx, |view, cx| {
             view.login_stage = LoginStage::EnterCode(VerifyChannel::Email);
             view.resend_cooldown_secs = 60;
-            view.login_error = Some("验证码错误或已过期，请核对后重试".into());
+            view.login_error = Some("Код неверен или истёк — проверьте и повторите".into());
             cx.notify();
         });
         cx.run_until_parked();
@@ -182,12 +182,12 @@ fn busy_login_blocks_secondary_mode_switch_and_back_button(cx: &mut TestAppConte
     cx.simulate_resize(crate::gpui_app::workspace_window_sizes(false).0);
     view.update(cx, |view, cx| {
         view.login_mode = LoginMode::Password;
-        view.set_busy_message(Some("正在连接小米账号服务…".into()), cx);
+        view.set_busy_message(Some("Подключение к сервисам аккаунта Xiaomi…".into()), cx);
         cx.notify();
     });
     cx.run_until_parked();
 
-    let scan_btn = cx.debug_bounds("login-mode-qr").expect("扫码按钮");
+    let scan_btn = cx.debug_bounds("login-mode-qr").expect("Кнопка сканирования");
     cx.simulate_click(scan_btn.center(), Default::default());
     cx.run_until_parked();
     view.read_with(cx, |view, _| {
@@ -196,11 +196,11 @@ fn busy_login_blocks_secondary_mode_switch_and_back_button(cx: &mut TestAppConte
 
     view.update(cx, |view, cx| {
         view.login_stage = LoginStage::EnterCode(VerifyChannel::Sms);
-        view.login_error = Some("请稍候".into());
+        view.login_error = Some("Подождите".into());
         cx.notify();
     });
     cx.run_until_parked();
-    let back_btn = cx.debug_bounds("login-back").expect("返回按钮");
+    let back_btn = cx.debug_bounds("login-back").expect("Кнопка «Назад»");
     cx.simulate_click(back_btn.center(), Default::default());
     cx.run_until_parked();
     view.read_with(cx, |view, _| {
@@ -214,7 +214,7 @@ fn busy_login_blocks_secondary_mode_switch_and_back_button(cx: &mut TestAppConte
         cx.notify();
     });
     cx.run_until_parked();
-    let back_btn = cx.debug_bounds("login-back").expect("返回按钮");
+    let back_btn = cx.debug_bounds("login-back").expect("Кнопка «Назад»");
     cx.simulate_click(back_btn.center(), Default::default());
     cx.run_until_parked();
     view.read_with(cx, |view, _| {
@@ -242,9 +242,9 @@ fn qr_image_bleeds_past_clip_to_avoid_atlas_edge_artifacts(cx: &mut TestAppConte
     });
     cx.run_until_parked();
 
-    let card = cx.debug_bounds("login-qr-card").expect("二维码卡片");
-    let clip = cx.debug_bounds("login-qr-clip").expect("二维码裁剪容器");
-    let image = cx.debug_bounds("login-qr-image").expect("二维码图片容器");
+    let card = cx.debug_bounds("login-qr-card").expect("Карточка QR-кода");
+    let clip = cx.debug_bounds("login-qr-clip").expect("Контейнер обрезки QR");
+    let image = cx.debug_bounds("login-qr-image").expect("Контейнер QR-изображения");
     assert!(clip.left() >= card.left() && clip.right() <= card.right());
     assert!(clip.top() >= card.top() && clip.bottom() <= card.bottom());
     assert_eq!(image.left(), clip.left() - px(1.0));

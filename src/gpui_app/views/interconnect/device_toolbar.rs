@@ -45,7 +45,7 @@ impl InterconnectView {
                     .id((key, idx))
                     .role(Role::Button)
                     .aria_label(format!("{label}，{}", device.name))
-                    .w(px(if compact { 49.0 } else { 56.0 }))
+                    .px(px(7.0))
                     .h(px(50.0))
                     .flex_shrink_0()
                     .flex()
@@ -53,13 +53,13 @@ impl InterconnectView {
                     .items_center()
                     .justify_center()
                     .gap(px(3.0))
-                    .whitespace_nowrap()
+                    .text_center()
                     .text_size(px(if compact {
                         FONT_XS
                     } else {
                         FONT_CAPTION_COMPACT
                     }))
-                    .line_height(px(16.0))
+                    .line_height(px(14.0))
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(color)
                     .cursor_pointer()
@@ -78,11 +78,12 @@ impl InterconnectView {
         let actions = div()
             .debug_selector(|| format!("device-actions-{idx}"))
             .flex()
+            .flex_wrap()
             .items_center()
             .when(show_mirror, |row| {
                 let mirror = button(
                     "find-dev-mirror-btn",
-                    if mirroring { "停止投屏" } else { "投屏" },
+                    if mirroring { "Остановить трансляцию" } else { "Трансляция" },
                     "icons/screen_cast.svg",
                     if mirroring {
                         palette.danger
@@ -104,7 +105,7 @@ impl InterconnectView {
                 row.child(
                     button(
                         "find-dev-send-btn",
-                        "传文件",
+                        "Передача файлов",
                         "icons/file_send.svg",
                         palette.text_secondary,
                     )
@@ -117,7 +118,7 @@ impl InterconnectView {
             .when(show_ring, |row| {
                 let ring = button(
                     "find-dev-ring-btn",
-                    if ringing { "停止响铃" } else { "响铃" },
+                    if ringing { "Остановить звонок" } else { "Звонок" },
                     "icons/ring.svg",
                     if ringing {
                         palette.danger
@@ -136,7 +137,7 @@ impl InterconnectView {
                 row.child(
                     button(
                         "find-dev-hotspot-btn",
-                        "关闭热点",
+                        "Выключить точку доступа",
                         "icons/hotspot.svg",
                         palette.danger,
                     )

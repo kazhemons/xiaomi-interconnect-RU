@@ -12,21 +12,21 @@ use super::{
 /// 已知应用使用常用名称；未知应用保留完整包名，避免末段重名造成误认。
 pub(crate) fn app_display_name(package_name: &str) -> &str {
     match package_name.trim() {
-        "com.android.incallui" => "电话",
-        "com.android.mms" | "com.miui.mms" => "短信",
-        "com.tencent.mm" => "微信",
+        "com.android.incallui" => "Телефон",
+        "com.android.mms" | "com.miui.mms" => "SMS",
+        "com.tencent.mm" => "WeChat",
         "com.tencent.mobileqq" => "QQ",
-        "com.tencent.wework" => "企业微信",
-        "com.alibaba.android.rimet" => "钉钉",
-        "com.ss.android.lark" => "飞书",
-        "com.xingin.xhs" => "小红书",
-        "com.coolapk.market" | "com.Coolapk.market" => "酷安",
-        "com.eg.android.AlipayGphone" => "支付宝",
-        "com.sankuai.meituan" => "美团",
-        "com.jingdong.app.mall" => "京东",
-        "com.taobao.taobao" => "淘宝",
-        "tv.danmaku.bili" => "哔哩哔哩",
-        "" => "系统通知",
+        "com.tencent.wework" => "WeCom",
+        "com.alibaba.android.rimet" => "DingTalk",
+        "com.ss.android.lark" => "Lark",
+        "com.xingin.xhs" => "RED (Xiaohongshu)",
+        "com.coolapk.market" | "com.Coolapk.market" => "CoolApk",
+        "com.eg.android.AlipayGphone" => "Alipay",
+        "com.sankuai.meituan" => "Meituan",
+        "com.jingdong.app.mall" => "JD",
+        "com.taobao.taobao" => "Taobao",
+        "tv.danmaku.bili" => "Bilibili",
+        "" => "Системные уведомления",
         other => other,
     }
 }
@@ -63,7 +63,7 @@ fn notification(
     let summary = if !title.is_empty() && !title.eq_ignore_ascii_case(app_name) {
         summarize_text(title, 32)
     } else if app_name == package_name.trim() {
-        "手机通知".to_owned()
+        "Уведомления телефона".to_owned()
     } else {
         app_name.to_owned()
     };
@@ -75,9 +75,9 @@ fn notification(
     // 按实际可见的预览去重，避免截断正文时丢失验证码。
     if !code.is_empty() && !summary.contains(code) && !body.contains(code) {
         if body.is_empty() {
-            body = format!("验证码 {code}");
+            body = format!("Код {code}");
         } else {
-            body.push_str(&format!(" [验证码: {code}]"));
+            body.push_str(&format!(" [код: {code}]"));
         }
     }
     let mut notification = desktop_notification(&summary, &body, None);
@@ -120,14 +120,14 @@ mod tests {
         let icon = CachedIcon::new();
         let notification = notification(
             "com.tencent.mobileqq",
-            "示例联系人",
-            "新消息",
+            "Пример контакта",
+            "Новое сообщение",
             "",
             Some(&icon.0),
         );
-        assert_eq!(notification.summary, "示例联系人");
+        assert_eq!(notification.summary, "Пример контакта");
         assert_eq!(notification.subtitle, None);
-        assert_eq!(notification.body, "新消息");
+        assert_eq!(notification.body, "Новое сообщение");
         let rounded = image::open(&notification.icon).unwrap().into_rgba8();
         assert_eq!(rounded.dimensions(), (96, 96));
         for (x, y) in [(0, 0), (95, 0), (95, 95), (0, 95)] {
@@ -138,7 +138,7 @@ mod tests {
         let original = image::open(&icon.0).unwrap().into_rgba8();
         assert_eq!(original.get_pixel(0, 0)[3], 255);
         // 发送者仍归属于小米互联，系统通知开关和通知中心分组保持一致。
-        assert_eq!(notification.appname, "小米互联");
+        assert_eq!(notification.appname, "Xiaomi Interconnect");
         #[cfg(target_os = "linux")]
         {
             assert!(notification
@@ -155,7 +155,7 @@ mod tests {
     #[test]
     fn refreshed_icon_replaces_rounded_copy_and_preserves_transparency() {
         let icon = CachedIcon::new();
-        let build = || notification("com.tencent.mm", "", "新消息", "", Some(&icon.0));
+        let build = || notification("com.tencent.mm", "", "Новое сообщение", "", Some(&icon.0));
         let first = build();
         let source_time = std::fs::metadata(&icon.0).unwrap().modified().unwrap();
         assert_eq!(
@@ -183,26 +183,26 @@ mod tests {
     fn failed_rounding_keeps_original_icon() {
         let icon = CachedIcon::new();
         image::RgbaImage::new(128, 128).save(&icon.0).unwrap();
-        let n = notification("org.example.chat", "", "新消息", "", Some(&icon.0));
+        let n = notification("org.example.chat", "", "Новое сообщение", "", Some(&icon.0));
         assert_eq!(n.icon, icon.0.to_string_lossy());
-        assert_eq!(n.summary, "手机通知");
+        assert_eq!(n.summary, "Уведомления телефона");
     }
 
     #[test]
     fn missing_or_repeated_title_shows_app_only_once() {
         for title in [" ", " qq "] {
-            let n = notification("com.tencent.mobileqq", title, "新消息", "", None);
+            let n = notification("com.tencent.mobileqq", title, "Новое сообщение", "", None);
             assert_eq!(n.summary, "QQ");
             assert_eq!(n.subtitle, None);
-            assert_eq!(n.body, "新消息");
+            assert_eq!(n.body, "Новое сообщение");
         }
     }
 
     #[test]
     fn title_only_notification_does_not_fill_empty_space_with_metadata() {
-        for content in ["", "示例联系人"] {
-            let n = notification("com.tencent.mm", "示例联系人", content, "", None);
-            assert_eq!(n.summary, "示例联系人");
+        for content in ["", "Пример контакта"] {
+            let n = notification("com.tencent.mm", "Пример контакта", content, "", None);
+            assert_eq!(n.summary, "Пример контакта");
             assert_eq!(n.subtitle, None);
             assert!(n.body.is_empty());
         }
@@ -210,12 +210,12 @@ mod tests {
 
     #[test]
     fn code_appears_once_even_if_the_preview_would_cut_it_off() {
-        let long = format!("{}123456", "示例".repeat(50));
+        let long = format!("{}123456", "Пример".repeat(50));
         for (title, content) in [
-            ("短信", "验证码 123456"),
-            ("验证码 123456", "登录提醒"),
-            ("短信", long.as_str()),
-            ("短信", ""),
+            ("SMS", "Код 123456"),
+            ("Код 123456", "Уведомление о входе"),
+            ("SMS", long.as_str()),
+            ("SMS", ""),
         ] {
             let n = notification("com.android.mms", title, content, "123456", None);
             let visible = format!("{}\n{}", n.summary, n.body);
@@ -230,10 +230,10 @@ mod tests {
             uuid::Uuid::new_v4()
         ));
         for icon in [None, Some(missing.as_path())] {
-            let notification = notification("com.tencent.mm", " ", "测试短信", "123456", icon);
-            assert_eq!(notification.summary, "微信");
+            let notification = notification("com.tencent.mm", " ", "Тестовое SMS", "123456", icon);
+            assert_eq!(notification.summary, "WeChat");
             assert_eq!(notification.subtitle, None);
-            assert_eq!(notification.body, "测试短信 [验证码: 123456]");
+            assert_eq!(notification.body, "Тестовое SMS [код: 123456]");
             #[cfg(target_os = "linux")]
             {
                 assert_eq!(notification.icon, "xiaomi-interconnect");
@@ -247,11 +247,11 @@ mod tests {
 
     #[test]
     fn app_labels_cover_default_apps_and_identify_unknown_packages() {
-        assert_eq!(app_display_name("com.android.incallui"), "电话");
-        assert_eq!(app_display_name("com.tencent.wework"), "企业微信");
-        assert_eq!(app_display_name(" com.tencent.mm "), "微信");
+        assert_eq!(app_display_name("com.android.incallui"), "Телефон");
+        assert_eq!(app_display_name("com.tencent.wework"), "WeCom");
+        assert_eq!(app_display_name(" com.tencent.mm "), "WeChat");
         assert_eq!(app_display_name("org.example.chat"), "org.example.chat");
         assert_eq!(app_display_name("net.example.chat"), "net.example.chat");
-        assert_eq!(app_display_name(""), "系统通知");
+        assert_eq!(app_display_name(""), "Системные уведомления");
     }
 }

@@ -38,11 +38,11 @@ impl CloudTodosView {
         };
         let new_title = self.todo_edit_input.read(cx).text().trim().to_owned();
         if new_title.is_empty() {
-            self.show_toast("待办内容不能为空", cx);
+            self.show_toast("Содержание задачи не может быть пустым", cx);
             return;
         }
         if new_title == existing.title {
-            self.show_toast("待办内容未变更", cx);
+            self.show_toast("Содержание задачи не изменилось", cx);
             return;
         }
         let is_finish = existing.is_finish;
@@ -66,10 +66,10 @@ impl CloudTodosView {
                             }
                         });
                         this.persist_cloud(cx);
-                        this.show_toast("已保存待办修改", cx);
+                        this.show_toast("Изменения задачи сохранены", cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("保存待办失败：{err}"), cx);
+                        this.show_toast(format!("Не удалось сохранить задачу: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -81,7 +81,7 @@ impl CloudTodosView {
     pub(crate) fn submit_new_cloud_todo(&mut self, cx: &mut Context<Self>) {
         let title = self.todo_new_input.read(cx).text().trim().to_owned();
         if title.is_empty() {
-            self.show_toast("请输入待办事项内容", cx);
+            self.show_toast("Введите содержимое задачи", cx);
             return;
         }
         let client = self.cloud_session(cx);
@@ -101,10 +101,10 @@ impl CloudTodosView {
                         });
                         this.select_cloud_todo(Some(clone_for_select), cx);
                         this.persist_cloud(cx);
-                        this.show_toast("已添加云待办", cx);
+                        this.show_toast("Облачная задача добавлена", cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("添加云待办失败：{err}"), cx);
+                        this.show_toast(format!("Не удалось добавить облачную задачу: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -138,7 +138,7 @@ impl CloudTodosView {
                         this.persist_cloud(cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("更新待办状态失败：{err}"), cx);
+                        this.show_toast(format!("Не удалось обновить статус задачи: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -171,10 +171,10 @@ impl CloudTodosView {
                             this.select_cloud_todo(None, cx);
                         }
                         this.persist_cloud(cx);
-                        this.show_toast("已删除待办事项", cx);
+                        this.show_toast("Задача удалена", cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("删除待办失败：{err}"), cx);
+                        this.show_toast(format!("Не удалось удалить задачу: {err}"), cx);
                     }
                 }
                 cx.notify();

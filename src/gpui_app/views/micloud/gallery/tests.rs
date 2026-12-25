@@ -39,7 +39,7 @@ fn empty_tabs_and_long_album_names_respect_the_page_edges(cx: &mut TestAppContex
         view.services.update_cloud(cx, false, |snapshot| {
             snapshot.albums.resize_with(1, Default::default);
             snapshot.albums[0].album_id = "example-album".into();
-            snapshot.albums[0].name = "示例长相册名称".repeat(15);
+            snapshot.albums[0].name = "Очень длинное имя примерного альбома".repeat(15);
         });
         view.gallery_subtab = CloudGalleryTab::Albums;
         cx.notify();
@@ -75,7 +75,7 @@ fn gallery_reuses_index_and_builds_only_visible_grid_rows(cx: &mut TestAppContex
             snapshot.albums.resize_with(100, Default::default);
             for (i, album) in snapshot.albums.iter_mut().enumerate() {
                 album.album_id = format!("album-{i}");
-                album.name = format!("示例相册 {i}");
+                album.name = format!("Пример альбома {i}");
             }
             snapshot.deleted_medias = snapshot.medias[..100].to_vec();
         });

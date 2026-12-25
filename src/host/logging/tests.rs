@@ -21,7 +21,7 @@ pub(crate) fn write_example(dir: &Path) {
             timer.finish(Some(Reason::Timeout));
             Timer::fallback(FallbackRoute::WlanToBle, Reason::Timeout);
         });
-        Trace::background(Operation::Login).run(|| tracing::info!("示例登录"));
+        Trace::background(Operation::Login).run(|| tracing::info!("Пример входа"));
     });
     storage::append(dir, "app.log", &rows, storage::LIMIT, true).unwrap();
 }
@@ -37,7 +37,7 @@ fn static_catalog_drops_dynamic_payloads_and_keeps_operation_metadata() {
                 tid = private,
                 password = private,
                 bytes = 42u64,
-                "测试失败 {private}"
+                "тест провален {private}"
             );
             Timer::fallback(FallbackRoute::WlanToBle, Reason::Timeout);
             timer.finish(Some(Reason::Timeout));
@@ -46,8 +46,8 @@ fn static_catalog_drops_dynamic_payloads_and_keeps_operation_metadata() {
     assert_eq!(rows.len(), 4);
     assert!(rows
         .iter()
-        .all(|row| row.trace == Some(trace) && row.business() == "互传"));
-    assert_eq!(rows[1].message, "测试失败 {private}");
+        .all(|row| row.trace == Some(trace) && row.business() == "MiShare"));
+    assert_eq!(rows[1].message, "тест провален {private}");
     assert_eq!(rows[1].metrics.bytes, Some(42));
     assert!(rows[1].metrics.link.is_some());
     assert_eq!(rows[2].step.unwrap().stage, Stage::Fallback);
@@ -160,8 +160,8 @@ fn worker_drains_and_reports_overflow_and_honors_reload() {
         filter: handle,
     };
     tracing::subscriber::with_default(Registry::default().with(filter).with(layer), || {
-        tracing::debug!("不应写入");
-        tracing::info!("第一条");
+        tracing::debug!("Не должно записываться");
+        tracing::info!("Первая");
         Settings {
             level: Level::Debug,
             backups: 1,
@@ -169,15 +169,15 @@ fn worker_drains_and_reports_overflow_and_honors_reload() {
         .save(dir)
         .unwrap();
         worker.refresh();
-        tracing::debug!("调试已开启");
-        tracing::info!("队列已满");
+        tracing::debug!("Отладка включена");
+        tracing::info!("Очередь полна");
         assert_eq!(health.lost.load(Ordering::Relaxed), 1);
         health.stopping.store(true, Ordering::Release);
         worker.run(rx);
     });
     let report = recent(dir, None).unwrap().unwrap();
     assert_eq!(report.rows.len(), 3);
-    assert!(report.rows.iter().any(|row| row.message == "调试已开启"));
+    assert!(report.rows.iter().any(|row| row.message == "Отладка включена"));
     assert!(report.rows.iter().any(|row| row.metrics.count == Some(1)));
 }
 

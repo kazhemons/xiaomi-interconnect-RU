@@ -61,15 +61,15 @@ impl MiShareView {
     ) -> Div {
         let ids = if sticky {
             [
-                (HistoryFilter::All, "全部", "mishare-sticky-all"),
-                (HistoryFilter::Sent, "发送", "mishare-sticky-sent"),
-                (HistoryFilter::Received, "接收", "mishare-sticky-received"),
+                (HistoryFilter::All, "Все", "mishare-sticky-all"),
+                (HistoryFilter::Sent, "Отправить", "mishare-sticky-sent"),
+                (HistoryFilter::Received, "Получить", "mishare-sticky-received"),
             ]
         } else {
             [
-                (HistoryFilter::All, "全部", "mishare-all"),
-                (HistoryFilter::Sent, "发送", "mishare-sent"),
-                (HistoryFilter::Received, "接收", "mishare-received"),
+                (HistoryFilter::All, "Все", "mishare-all"),
+                (HistoryFilter::Sent, "Отправить", "mishare-sent"),
+                (HistoryFilter::Received, "Получить", "mishare-received"),
             ]
         };
         let options = ids
@@ -126,7 +126,7 @@ impl MiShareView {
             .items_center()
             .gap_2()
             .child(
-                ui_section_title("传输记录", palette)
+                ui_section_title("История передач", palette)
                     .when(expose_selectors, |title| {
                         title.debug_selector(|| "mishare-history-title".into())
                     })
@@ -145,7 +145,7 @@ impl MiShareView {
         let left = if collapsed_at_bottom && !sticky {
             left.id("mishare-expand-history")
                 .role(Role::Button)
-                .aria_label("回到传输记录")
+                .aria_label("Вернуться к истории передач")
                 .cursor_pointer()
                 .on_click(cx.listener(|this, _, _, cx| this.set_expanded(false, cx)))
                 .into_any_element()
@@ -169,7 +169,7 @@ impl MiShareView {
                     "mishare-clear-transfers-btn"
                 };
                 actions.child(
-                    ui_clear_history_button(clear_id, "清空传输记录", confirming, palette)
+                    ui_clear_history_button(clear_id, "Очистить историю передач", confirming, palette)
                         .when(expose_selectors, |btn| {
                             btn.debug_selector(|| "mishare-clear".into())
                         })
@@ -267,12 +267,12 @@ impl MiShareView {
 
     pub(super) fn empty_history_section(&self, palette: ThemePalette) -> Div {
         let label = match self.filter {
-            HistoryFilter::All => "暂无传输记录",
-            HistoryFilter::Sent => "暂无发送记录",
-            HistoryFilter::Received => "暂无接收记录",
+            HistoryFilter::All => "Передач пока нет",
+            HistoryFilter::Sent => "Отправок пока нет",
+            HistoryFilter::Received => "Получений пока нет",
         };
         let hint = if self.filter == HistoryFilter::All {
-            "点击上方设备，或将文件拖到设备上即可发送"
+            "Нажмите устройство сверху или перетащите файл на него для отправки"
         } else {
             ""
         };

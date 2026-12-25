@@ -21,7 +21,7 @@ static CONNECTION: LazyLock<Mutex<Option<Connection>>> = LazyLock::new(|| Mutex:
 fn connection() -> Result<Connection> {
     let mut slot = CONNECTION.lock().unwrap_or_else(|e| e.into_inner());
     if slot.as_ref().is_none_or(Connection::is_closed) {
-        *slot = Some(Connection::session().context("连接桌面通知会话失败")?);
+        *slot = Some(Connection::session().context("Не удалось подключиться к сессии уведомлений рабочего стола")?);
     }
     Ok(slot
         .as_ref()
@@ -90,7 +90,7 @@ fn schedule_auto_close(connection: &Connection, id: u32, timeout: Timeout) {
             )
             .await
         {
-            tracing::debug!(id, %err, "自动关闭 Linux 桌面通知失败");
+            tracing::debug!(id, %err, "Не удалось автоматически закрыть уведомления рабочего стола (Linux)");
         }
     });
 }
@@ -166,17 +166,17 @@ mod tests {
     fn notify_wire_shape_preserves_icon_hints_actions_and_creates_a_new_item() {
         let mut notification = Notification::new();
         notification
-            .appname("示例应用")
-            .summary("测试标题")
-            .body("测试正文")
+            .appname("Пример приложения")
+            .summary("Тестовый заголовок")
+            .body("Тестовый текст")
             .icon("example-icon")
             .image_path("/example/app-icon.png")
-            .action("default", "打开")
+            .action("default", "Открыть")
             .hint(notify_rust::Hint::DesktopEntry("org.example.app".into()));
         let request = body(&notification);
         assert_eq!(request.1, 0);
         assert_eq!(request.2, "example-icon");
-        assert_eq!(request.5, &["default", "打开"]);
+        assert_eq!(request.5, &["default", "Открыть"]);
         assert!(request.6.contains_key("desktop-entry"));
         assert_eq!(
             request.6.get("image-path"),

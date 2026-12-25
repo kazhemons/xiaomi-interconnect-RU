@@ -90,9 +90,9 @@ impl_page_services!(LoginView);
 
 impl LoginView {
     pub(crate) fn new(services: ViewServices, cx: &mut Context<Self>) -> Self {
-        let account_input = cx.new(|cx| TextInput::new(cx, "小米账号", false).with_tab_index(1));
-        let password_input = cx.new(|cx| TextInput::new(cx, "密码", true).with_tab_index(2));
-        let code_input = cx.new(|cx| TextInput::new(cx, "6 位验证码", false).with_tab_index(3));
+        let account_input = cx.new(|cx| TextInput::new(cx, "Аккаунт Xiaomi", false).with_tab_index(1));
+        let password_input = cx.new(|cx| TextInput::new(cx, "Пароль", true).with_tab_index(2));
+        let code_input = cx.new(|cx| TextInput::new(cx, "6-значный код", false).with_tab_index(3));
         // 监听账号框内容变化，确保右侧一键清空按钮即时显隐。
         cx.subscribe(&account_input, |_, _, event: &TextInputEvent, cx| {
             if matches!(event, TextInputEvent::Changed(_)) {
@@ -143,7 +143,7 @@ impl LoginView {
         cx.background_executor()
             .spawn(async move {
                 if let Err(error) = client.account().migrate_saved_login().await {
-                    tracing::warn!(%error, "迁移旧版登录缓存失败，请重新输入密码");
+                    tracing::warn!(%error, "Не удалось мигрировать старый кэш входа — введите пароль заново");
                 }
             })
             .detach();
@@ -397,12 +397,12 @@ impl LoginView {
         if matches!(stage, LoginStage::Credentials)
             && (account.trim().is_empty() || password.is_empty())
         {
-            self.login_error = Some("请输入小米账号和密码".to_owned());
+            self.login_error = Some("Введите аккаунт Xiaomi и пароль".to_owned());
             cx.notify();
             return;
         }
         if matches!(stage, LoginStage::EnterCode(_)) && code.trim().is_empty() {
-            self.login_error = Some("请输入收到的验证码".to_owned());
+            self.login_error = Some("Введите полученный код".to_owned());
             cx.notify();
             return;
         }
@@ -426,9 +426,9 @@ impl LoginView {
         let resend = matches!(action, LoginAction::Resend);
         self.login_error = None;
         let message = if resend {
-            "正在重新发送验证码…"
+            "Повторная отправка кода…"
         } else {
-            "正在连接小米账号服务…"
+            "Подключение к сервисам аккаунта Xiaomi…"
         };
         self.set_busy_message(Some(message.into()), cx);
         cx.notify();
@@ -457,12 +457,12 @@ impl LoginView {
                         this.login_stage = LoginStage::EnterCode(channel);
                         this.start_resend_countdown(cooldown_secs, cx);
                         if rate_limited {
-                            this.login_error = Some("请使用已收到的验证码".into());
+                            this.login_error = Some("Используйте полученный код".into());
                         } else if resend {
                             this.code_input.update(cx, |i, cx| i.clear(cx));
-                            this.show_toast("验证码已重新发送，请查收", cx);
+                            this.show_toast("Код отправлен повторно — проверьте сообщения", cx);
                         } else {
-                            this.show_toast("验证码已发送，请查收", cx);
+                            this.show_toast("Код отправлен — проверьте сообщения", cx);
                         }
                     }
                     Err(err) => {
@@ -760,7 +760,7 @@ mod tests {
         assert_eq!(backend.client.account().saved_credentials_load_count(), 1);
 
         // 切回扫码登录：开启新一轮扫码会话。
-        let switch = cx.debug_bounds("login-mode-qr").expect("扫码登录入口");
+        let switch = cx.debug_bounds("login-mode-qr").expect("Вход по QR-коду");
         cx.simulate_click(switch.center(), Default::default());
         cx.run_until_parked();
         assert_eq!(driver.start_count(), 2);
@@ -869,7 +869,7 @@ mod tests {
         });
         let refresh_btn = cx
             .debug_bounds("qr-overlay-refresh-btn")
-            .expect("过期态应渲染刷新按钮");
+            .expect("В истёкшем состоянии должна отображаться кнопка обновления");
         cx.simulate_click(refresh_btn.center(), Default::default());
         cx.run_until_parked();
 
@@ -880,7 +880,7 @@ mod tests {
         });
         let refresh_btn = cx
             .debug_bounds("qr-overlay-refresh-btn")
-            .expect("失败态应渲染刷新按钮");
+            .expect("В состоянии ошибки должна отображаться кнопка обновления");
         cx.simulate_click(refresh_btn.center(), Default::default());
         cx.run_until_parked();
 
@@ -918,26 +918,26 @@ mod tests {
             let win_size = outer - size(px(2.0), px(2.0));
             cx.simulate_resize(win_size);
             cx.run_until_parked();
-            let qr_card = cx.debug_bounds("login-qr-card").expect("扫码卡片应已布局");
-            let refresh = cx.debug_bounds("qr-refresh-btn").expect("可刷新二维码");
+            let qr_card = cx.debug_bounds("login-qr-card").expect("Карточка QR-кода должна быть размещена");
+            let refresh = cx.debug_bounds("qr-refresh-btn").expect("QR-код можно обновить");
             let switch = cx
                 .debug_bounds("login-mode-password")
-                .expect("密码登录入口应已布局");
+                .expect("Поле входа по паролю должно быть размещено");
             assert!(
                 qr_card.left() >= px(0.0) && qr_card.right() <= win_size.width,
-                "二维码卡片水平越界：{qr_card:?} vs {win_size:?}"
+                "Карточка QR-кода выходит по горизонтали: {qr_card:?} против {win_size:?}"
             );
             assert!(
                 qr_card.bottom() < refresh.top()
                     && refresh.bottom() < switch.top()
                     && switch.bottom() <= win_size.height,
-                "二维码、刷新操作和底部登录方式入口不应重叠：{qr_card:?} {refresh:?} {switch:?}"
+                "QR-код, кнопка обновления и вход внизу не должны перекрываться: {qr_card:?} {refresh:?} {switch:?}"
             );
             assert!(
                 switch.left() >= px(0.0)
                     && switch.right() <= win_size.width
                     && switch.top() >= px(0.0),
-                "登录方式入口越界或被裁剪：{switch:?} vs {win_size:?}"
+                "Элемент выбора способа входа выходит за границы: {switch:?} против {win_size:?}"
             );
         }
     }
@@ -982,19 +982,19 @@ mod tests {
 
             // 模拟新一次尝试或重置推进了代次，旧异步回调返回后必须被丢弃且不得清空新忙碌态。
             login.login_attempt_epoch = login.login_attempt_epoch.wrapping_add(1);
-            login.set_busy_message(Some("新登录请求进行中…".into()), cx);
+            login.set_busy_message(Some("Запрошен новый вход…".into()), cx);
         });
         cx.run_until_parked();
 
         view.update(cx, |login, cx| {
             assert!(
                 login.login_error.is_none(),
-                "过期的登录尝试结果不应回写错误信息"
+                "Результат истёкшей попытки входа не должен записывать ошибку"
             );
             assert_eq!(
                 login.busy_message(cx).as_deref(),
-                Some("新登录请求进行中…"),
-                "过期的登录尝试回调不应清除新一轮请求的忙碌提示"
+                Some("Запрошен новый вход…"),
+                "Колбэк истёкшей попытки входа не должен сбрасывать индикатор занятости нового запроса"
             );
         });
         assert_eq!(driver.start_count(), 0);
@@ -1101,7 +1101,7 @@ mod tests {
         // 取消勾选“记住密码”应立即释放内存中的待回填密码缓存。
         let remember_row = cx
             .debug_bounds("remember-password-row")
-            .expect("记住密码复选行");
+            .expect("Запомнить пароль (флажок)");
         cx.simulate_click(remember_row.center(), Default::default());
         cx.run_until_parked();
         view.read_with(cx, |login, _| {
@@ -1175,7 +1175,7 @@ mod tests {
             assert!(login.code_input.read(cx).text().is_empty());
             assert!(
                 login.password_input.read(cx).is_obscured(),
-                "失活后必须恢复密码遮罩，避免下次自动填充直接显示明文"
+                "После потери фокуса маска пароля должна восстановиться, иначе следующее автозаполнение покажет открытый текст"
             );
             assert!(matches!(
                 login.saved_credentials,

@@ -141,7 +141,7 @@ pub(crate) fn ui_clear_history_button(
     let button = if confirming {
         ui_button(
             id,
-            "确认清空",
+            "Подтвердить очистку",
             ButtonVariant::DangerTint,
             ButtonSize::Sm,
             palette,
@@ -152,7 +152,7 @@ pub(crate) fn ui_clear_history_button(
     };
     button
         .role(gpui::Role::Button)
-        .aria_label(if confirming { "确认清空" } else { label })
+        .aria_label(if confirming { "Подтвердить очистку" } else { label })
 }
 
 /// 28×28 的圆形图标按钮，16px 图标两侧各留 6px，与顶栏端点的对齐补偿一致。

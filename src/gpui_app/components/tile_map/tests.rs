@@ -4,7 +4,7 @@ use gpui::{size, PinchEvent, TestAppContext, TouchPhase};
 fn marker(id: &str, lng: f64) -> MapMarker {
     MapMarker {
         id: id.into(),
-        label: format!("示例设备 {id}"),
+        label: format!("Пример устройства {id}"),
         lat: 0.0,
         lng,
         accuracy: None,

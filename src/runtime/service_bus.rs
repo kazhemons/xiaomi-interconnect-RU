@@ -51,7 +51,7 @@ impl RuntimeServiceBus {
 ///
 /// 手机 `business_services` 的排列顺序因机型/系统版本而异，界面与持久化都必须按这个
 /// 顺序输出，否则两台设备的徽章顺序会不一致（同一台设备重连后也可能变）。
-pub const HUMAN_CAPABILITY_ORDER: [&str; 4] = ["跨端剪贴板", "小米互传", "通知流转", "响铃查找"];
+pub const HUMAN_CAPABILITY_ORDER: [&str; 4] = ["Буфер обмена", "MiShare", "Уведомления", "Поиск звонка"];
 
 pub fn extract_human_capabilities(
     services: &[crate::continuity::wire::sync_frame::BusinessServiceInfoFrame],
@@ -118,7 +118,7 @@ mod capability_order_tests {
         ];
         assert_eq!(
             extract_human_capabilities(&services),
-            vec!["跨端剪贴板", "小米互传", "通知流转", "响铃查找"]
+            vec!["Буфер обмена", "MiShare", "Уведомления", "Поиск звонка"]
         );
     }
 
@@ -132,7 +132,7 @@ mod capability_order_tests {
         ];
         assert_eq!(
             extract_human_capabilities(&services),
-            vec!["跨端剪贴板", "小米互传"]
+            vec!["Буфер обмена", "MiShare"]
         );
     }
 

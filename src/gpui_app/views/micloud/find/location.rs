@@ -60,10 +60,10 @@ impl LocationDetails {
                 urlencoding::encode(&dev.display_name)
             )
         });
-        let coords = position.map(|(lat, lng)| format!("坐标 {lat:.5}, {lng:.5}"));
+        let coords = position.map(|(lat, lng)| format!("Координаты {lat:.5}, {lng:.5}"));
         let address = dev.address.trim();
         let address_line = if address.is_empty() {
-            coords.clone().unwrap_or_else(|| "暂无定位记录".into())
+            coords.clone().unwrap_or_else(|| "Местоположений пока нет".into())
         } else {
             address.to_string()
         };
@@ -78,7 +78,7 @@ impl LocationDetails {
                 copy_str.push_str(&format!(" · {coords}"));
             }
             if let Some(meters) = accuracy(dev) {
-                copy_str.push_str(&format!(" · 精度 ±{meters:.0}m"));
+                copy_str.push_str(&format!(" · точность ±{meters:.0} м"));
             }
         }
         Self {
@@ -97,7 +97,7 @@ mod tests {
     fn device(id: &str, latitude: Option<f64>) -> CloudFindDeviceView {
         CloudFindDeviceView {
             fid: id.into(),
-            display_name: format!("示例设备 {id}"),
+            display_name: format!("Пример устройства {id}"),
             latitude,
             longitude: Some(0.0),
             ..Default::default()
@@ -126,22 +126,22 @@ mod tests {
         let details = LocationDetails::new(&device("b", Some(1.0)));
         assert!(details.map_url.unwrap().contains("position=0,1&"));
         assert!(details.updated_at.is_none());
-        assert_eq!(details.copy_str, "示例设备 b · 坐标 1.00000, 0.00000");
+        assert_eq!(details.copy_str, "Пример устройства b · координаты 1.00000, 0.00000");
     }
 
     #[test]
     fn separate_timestamp_is_still_included_in_copied_location() {
         let mut dev = device("a", Some(1.0));
-        dev.address = "示例路".into();
+        dev.address = "Пример улицы".into();
         dev.location_update_time = 1_700_000_000_000;
         dev.accuracy = Some(25.0);
         let details = LocationDetails::new(&dev);
         let time = format_timestamp_ms(dev.location_update_time);
-        assert_eq!(details.address_line, "示例路");
+        assert_eq!(details.address_line, "Пример улицы");
         assert_eq!(details.updated_at.as_deref(), Some(time.as_str()));
         assert_eq!(
             details.copy_str,
-            format!("示例设备 a · 示例路 · {time} · 坐标 1.00000, 0.00000 · 精度 ±25m")
+            format!("Пример устройства a · пример улицы · {time} · координаты 1.00000, 0.00000 · точность ±25м")
         );
     }
 }

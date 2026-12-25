@@ -33,7 +33,7 @@ pub struct Database {
 impl Database {
     /// 不从中断的 SQLite 事务中恢复执行；调用者必须重新打开数据库连接。
     fn connection(&self) -> anyhow::Result<MutexGuard<'_, Connection>> {
-        crate::host::lock_policy::lock_required(&self.conn, "SQLite 数据库连接")
+        crate::host::lock_policy::lock_required(&self.conn, "Подключение к базе SQLite")
     }
 
     pub fn open(path: &Path) -> anyhow::Result<Self> {
@@ -202,11 +202,11 @@ impl Database {
         let mut filled = 0;
         while let Some(row) = rows.next()? {
             let record = &mut records[usize::try_from(row.get::<_, i64>(0)?)?];
-            anyhow::ensure!(row.get::<_, i64>(1)? == record.id, "剪贴板历史已变化");
+            anyhow::ensure!(row.get::<_, i64>(1)? == record.id, "История буфера обмена изменилась");
             record.content = row.get(2)?;
             filled += 1;
         }
-        anyhow::ensure!(filled == records.len(), "剪贴板历史已变化");
+        anyhow::ensure!(filled == records.len(), "История буфера обмена изменилась");
         Ok(())
     }
 
@@ -313,7 +313,7 @@ mod poison_tests {
             let mut conn = db.connection().unwrap();
             let transaction = conn.transaction().unwrap();
             transaction.execute("UPDATE kv_store SET value='partial'", []).unwrap();
-            panic!("模拟持久事务中断");
+            panic!("Имитация прерывания постоянной транзакции");
         })).is_err());
         assert!(db.get_kv("fixture-key").is_err());
         assert!(db.set_kv("fixture-key", "new").is_err());

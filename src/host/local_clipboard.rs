@@ -498,7 +498,7 @@ impl ClipboardMonitor {
 
     /// 写入系统文件剪贴板并记录同一文件列表的指纹，不暂停后续监听。
     pub fn write_files_and_suppress(&self, files: &[PathBuf]) -> anyhow::Result<()> {
-        anyhow::ensure!(!files.is_empty() && files.iter().all(|p| p.is_file()), "剪贴板文件不存在");
+        anyhow::ensure!(!files.is_empty() && files.iter().all(|p| p.is_file()), "Файл буфера обмена не найден");
         let mut backend = self.backend.lock()
             .map_err(|_| anyhow::anyhow!("clipboard backend lock is poisoned"))?;
         if backend.is_none() {

@@ -56,6 +56,18 @@ impl ControlCenterModal {
                 .render_control_tab_about(palette, cx)
                 .into_any_element(),
         };
+        // Кнопки диагностики вынесены под шапку, чтобы длинные русские подписи не переполняли заголовок.
+        let content = if self.control_tab == ControlTab::Diagnostics {
+            div()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .child(self.logs_header(palette, cx))
+                .child(content)
+                .into_any_element()
+        } else {
+            content
+        };
 
         let header = div()
             .id("control-center-header")
@@ -65,18 +77,15 @@ impl ControlCenterModal {
             .items_center()
             .gap_3()
             .child(
-                heading(if self.logs.open { "运行日志" } else { self.control_tab.title() }, palette)
+                heading(if self.logs.open { "Журнал работы" } else { self.control_tab.title() }, palette)
                     // 只给标题留出分组标签和卡片的内边距，关闭按钮仍与卡片右缘对齐。
                     .ml_4()
                     .flex_1()
                     .debug_selector(|| "settings-title".into()),
-            )
-            .when(self.control_tab == ControlTab::Diagnostics, |row| {
-                row.child(self.logs_header(palette, cx))
-            })
-            .child(
-                ui_icon_button(
-                    "control-center-close-btn",
+                    )
+                    .child(
+                        ui_icon_button(
+                            "control-center-close-btn",
                     "icons/close.svg",
                     palette.text_secondary,
                     palette,
@@ -142,7 +151,7 @@ impl ControlCenterModal {
             .px_2p5()
             .flex()
             .flex_col()
-            .child(heading("设置", palette).pl_3())
+            .child(heading("Настройки", palette).pl_3())
             .child(
                 div()
                     .flex()

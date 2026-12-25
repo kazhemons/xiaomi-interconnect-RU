@@ -92,7 +92,7 @@ impl NotificationsView {
                     .whitespace_nowrap()
                     .text_size(px(FONT_CAPTION_COMPACT))
                     .text_color(palette.text_muted)
-                    .child(format!("{count} 条")),
+                    .child(format!("{count} шт.")),
             )
         };
         let options = &self.scope_index.options;
@@ -100,7 +100,7 @@ impl NotificationsView {
             .child(
                 row(
                     "notif-dev-pop-all".into(),
-                    "全部设备",
+                    "Все устройства",
                     NotificationDeviceScope::All,
                     total,
                 )
@@ -125,7 +125,7 @@ impl NotificationsView {
                         .py_1p5()
                         .text_size(px(FONT_CAPTION))
                         .text_color(palette.text_muted)
-                        .child("暂无已发现设备"),
+                        .child("Обнаруженных устройств пока нет"),
                 )
             })
     }
@@ -143,10 +143,10 @@ mod tests {
     #[gpui::test]
     fn title_switches_device_without_displacing_search(cx: &mut TestAppContext) {
         let backend = TestBackend::new();
-        let long_name = "长名称示例手机".repeat(8);
+        let long_name = "Пример смартфона с длинным именем".repeat(8);
         let (view, cx) = cx.add_window_view(|_, cx| {
             let mut snapshot = AppSnapshot::default();
-            for (id, name) in [(1, long_name.as_str()), (2, "示例平板")] {
+            for (id, name) in [(1, long_name.as_str()), (2, "Пример планшета")] {
                 snapshot.notification_sources.push(NotificationSource {
                     id,
                     device_name: name.into(),

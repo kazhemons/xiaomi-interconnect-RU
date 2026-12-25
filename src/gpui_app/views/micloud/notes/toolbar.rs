@@ -10,58 +10,58 @@ use crate::gpui_app::store::Confirmable;
 use crate::note_document::Format;
 
 const FORMATS: [(Format, &str, &str, &str); 18] = [
-    (Format::Image, "note-image", "notes/image.svg", "插入图片"),
+    (Format::Image, "note-image", "notes/image.svg", "Вставить изображение"),
     (
         Format::Highlight,
         "note-highlight",
         "notes/highlight.svg",
-        "荧光笔",
+        "Выделитель",
     ),
-    (Format::Heading(1), "note-h1", "notes/h1.svg", "一级标题"),
-    (Format::Heading(2), "note-h2", "notes/h2.svg", "二级标题"),
-    (Format::Heading(3), "note-h3", "notes/h3.svg", "三级标题"),
-    (Format::Bold, "note-bold", "notes/bold.svg", "粗体"),
-    (Format::Italic, "note-italic", "notes/italic.svg", "斜体"),
+    (Format::Heading(1), "note-h1", "notes/h1.svg", "Заголовок 1"),
+    (Format::Heading(2), "note-h2", "notes/h2.svg", "Заголовок 2"),
+    (Format::Heading(3), "note-h3", "notes/h3.svg", "Заголовок 3"),
+    (Format::Bold, "note-bold", "notes/bold.svg", "Жирный"),
+    (Format::Italic, "note-italic", "notes/italic.svg", "Курсив"),
     (
         Format::Underline,
         "note-underline",
         "notes/underline.svg",
-        "下划线",
+        "Подчёркнутый",
     ),
-    (Format::Task, "note-task", "notes/task.svg", "任务清单"),
-    (Format::Strike, "note-strike", "notes/strike.svg", "删除线"),
+    (Format::Task, "note-task", "notes/task.svg", "Список задач"),
+    (Format::Strike, "note-strike", "notes/strike.svg", "Зачёркнутый"),
     (
         Format::Bullet,
         "note-bullet",
         "notes/bullet.svg",
-        "无序列表",
+        "Маркированный список",
     ),
     (
         Format::Number,
         "note-number",
         "notes/number.svg",
-        "有序列表",
+        "Нумерованный список",
     ),
-    (Format::Rule, "note-rule", "notes/rule.svg", "分隔线"),
-    (Format::Quote, "note-quote", "notes/quote.svg", "引用"),
+    (Format::Rule, "note-rule", "notes/rule.svg", "Разделитель"),
+    (Format::Quote, "note-quote", "notes/quote.svg", "Цитата"),
     (
         Format::Center,
         "note-center",
         "notes/center.svg",
-        "居中对齐",
+        "По центру",
     ),
-    (Format::Right, "note-right", "notes/right.svg", "右对齐"),
+    (Format::Right, "note-right", "notes/right.svg", "По правому краю"),
     (
         Format::Indent,
         "note-indent",
         "notes/indent.svg",
-        "增加缩进",
+        "Увеличить отступ",
     ),
     (
         Format::Outdent,
         "note-outdent",
         "notes/outdent.svg",
-        "减少缩进",
+        "Уменьшить отступ",
     ),
 ];
 
@@ -81,7 +81,7 @@ fn note_icons_are_embedded_and_render_at_toolbar_size() {
         "notes/paper.svg",
     ]);
     for path in paths {
-        let bytes = embedded_bytes(path).unwrap_or_else(|| panic!("缺少笔记图标 {path}"));
+        let bytes = embedded_bytes(path).unwrap_or_else(|| panic!("Нет значка заметки {path}"));
         let image = renderer.render_single_frame(&bytes, 1.0).unwrap();
         assert!(
             image
@@ -216,9 +216,9 @@ impl CloudNotesView {
                 "ntb-save-icon",
                 "notes/save.svg",
                 if self.note_saving {
-                    "保存中…"
+                    "Сохранение…"
                 } else {
-                    "保存笔记"
+                    "Сохранить заметку"
                 },
                 if dirty {
                     palette.accent
@@ -242,7 +242,7 @@ impl CloudNotesView {
             let reload = if discard {
                 ui_button(
                     "ntb-reload",
-                    "确认放弃草稿",
+                    "Отменить черновик?",
                     ButtonVariant::DangerTint,
                     ButtonSize::Sm,
                     palette,
@@ -251,7 +251,7 @@ impl CloudNotesView {
                 editor::tool(
                     "ntb-reload",
                     "notes/reload.svg",
-                    "重新加载这篇笔记",
+                    "Перезагрузить эту заметку",
                     palette.text_primary,
                     palette,
                 )
@@ -265,7 +265,7 @@ impl CloudNotesView {
                     editor::tool(
                         "ntb-delete-icon",
                         "notes/trash.svg",
-                        "移入最近删除",
+                        "Переместить в «Недавно удалённые»",
                         palette.text_primary,
                         palette,
                     )
@@ -293,7 +293,7 @@ impl CloudNotesView {
             .child(
                 ui_button(
                     "ntb-restore-btn",
-                    "恢复",
+                    "Восстановить",
                     ButtonVariant::AccentTint,
                     ButtonSize::Sm,
                     palette,
@@ -306,9 +306,9 @@ impl CloudNotesView {
                 ui_button(
                     "ntb-purge-btn",
                     if confirming {
-                        "确认永久删除"
+                        "Подтвердить окончательное удаление"
                     } else {
-                        "永久删除"
+                        "Удалить навсегда"
                     },
                     ButtonVariant::DangerTint,
                     ButtonSize::Sm,

@@ -18,7 +18,7 @@ fn workspace(client: AppClient, cx: &mut Context<InterconnectWorkspace>) -> Inte
             cross_device_flow_enabled: true,
             devices: vec![DeviceInfo::from_json(&serde_json::json!({
                 "device_id": "example-phone",
-                "device_name": "用于检查标题截断的示例手机".repeat(6),
+                "device_name": "Тестовый смартфон для проверки усечения заголовка".repeat(6),
                 "device_type": "xiaomi_phone",
             }))]
             .into(),
@@ -31,7 +31,7 @@ fn workspace(client: AppClient, cx: &mut Context<InterconnectWorkspace>) -> Inte
         snapshot.find_devices = (0..10)
             .map(|index| CloudFindDeviceView {
                 fid: format!("example-{index}"),
-                display_name: format!("示例设备 {index}"),
+                display_name: format!("Пример устройства {index}"),
                 can_stop_ring: true,
                 ..Default::default()
             })
@@ -156,8 +156,8 @@ fn cloud_find_fills_the_pane_and_keeps_actions_above_the_scale(cx: &mut TestAppC
         root.route.nav = SidebarNavItem::CloudFind;
         root.services.update_cloud(cx, false, |snapshot| {
             let dev = &mut snapshot.find_devices[0];
-            dev.display_name = "示例设备名称".repeat(18);
-            dev.address = "示例街道示例大楼".repeat(30);
+            dev.display_name = "Пример имени устройства".repeat(18);
+            dev.address = "Пример улицы, пример здания".repeat(30);
             dev.latitude = Some(0.0);
             dev.longitude = Some(0.0);
             dev.location_update_time = 1;
@@ -367,7 +367,7 @@ fn many_folders_scroll_inside_the_menu_at_minimum_size(cx: &mut TestAppContext) 
             snapshot.note_folders.resize_with(30, Default::default);
             for (idx, folder) in snapshot.note_folders.iter_mut().enumerate() {
                 folder.sync_id = format!("example-folder-{idx}");
-                folder.name = format!("示例文件夹 {idx}");
+                folder.name = format!("Пример папки {idx}");
             }
         });
         root.select_sidebar_item(SidebarNavItem::CloudNotes, cx);
@@ -423,7 +423,7 @@ fn clipboard_header_groups_actions_and_aligns_trailing_icon(cx: &mut TestAppCont
     let backend = TestBackend::new();
     let sample_item = crate::application_api::ClipboardItemView::from_json(&serde_json::json!({
         "id": 7,
-        "content": "示例剪贴板记录",
+        "content": "Пример записи буфера",
         "mime_type": "text/plain",
         "is_favorite": false,
     }));
@@ -456,7 +456,7 @@ fn clipboard_header_groups_actions_and_aligns_trailing_icon(cx: &mut TestAppCont
         assert_eq!(clear.center().y, title.center().y, "{size:?}");
         assert!(
             sort.left() - search.right() > clear.left() - sort.right(),
-            "搜索框与操作组之间应大于同组图标间距: {search:?} {sort:?} {clear:?}"
+            "Расстояние между полем поиска и группой кнопок должно быть больше, чем между значками: {search:?} {sort:?} {clear:?}"
         );
         if cfg!(target_os = "macos") {
             assert_eq!(clear.right(), actions.right() + px(6.0), "{size:?}");
@@ -468,7 +468,7 @@ fn clipboard_header_groups_actions_and_aligns_trailing_icon(cx: &mut TestAppCont
     cx.run_until_parked();
     assert!(
         cx.debug_bounds("clipboard-clear").is_none(),
-        "点击尾端图标按钮应正常切换为确认清空按钮"
+        "Клик по кнопке-иконке справа должен переключать её в кнопку подтверждения очистки"
     );
     let _ = root;
 }

@@ -42,7 +42,7 @@ fn open_page<'a>(
             view.remote_file_device_id = Some("fixture-phone".into());
             view.remote_file_states.push(RemoteDeviceFileState {
                 device_id: "fixture-phone".into(),
-                device_name: "用于验证顶栏截断的示例手机".repeat(3),
+                device_name: "Тестовый смартфон для проверки усечения верхней панели".repeat(3),
                 reachable: true,
                 mount_ready: false,
                 auth_status: "connecting".into(),
@@ -63,7 +63,7 @@ fn open_page<'a>(
 fn click(id: &'static str, cx: &mut VisualTestContext) {
     let bounds = cx
         .debug_bounds(id)
-        .unwrap_or_else(|| panic!("找不到控件 {id}"));
+        .unwrap_or_else(|| panic!("Элемент {id} не найден"));
     cx.simulate_click(bounds.center(), Default::default());
     cx.run_until_parked();
 }
@@ -76,8 +76,8 @@ fn device_and_search_stay_separate_when_resizing(cx: &mut TestAppContext) {
     let wide = gpui::size(px(1200.0), initial.height);
     for (path, category) in [
         ("/sdcard", None),
-        ("/sdcard/示例", Some(RemoteFileCategory::Image)),
-        ("/sdcard/示例", None),
+        ("/sdcard/пример", Some(RemoteFileCategory::Image)),
+        ("/sdcard/пример", None),
     ] {
         page.update(cx, |page, cx| {
             page.remote_file_current_path = path.into();
@@ -137,10 +137,10 @@ fn storage_follows_its_device_and_reading_it_preserves_the_directory(cx: &mut Te
     backend.client.system().shutdown();
     let (page, cx) = open_page(&backend, cx);
     page.update(cx, |page, cx| {
-        page.remote_file_current_path = "/sdcard/示例".into();
+        page.remote_file_current_path = "/sdcard/пример".into();
         let mut second = page.remote_file_states[0].clone();
         second.device_id = "fixture-tablet".into();
-        second.device_name = "示例平板".into();
+        second.device_name = "Пример планшета".into();
         second.storage_info[0].total_size = 0;
         page.remote_file_states.insert(0, second);
         cx.notify();
@@ -174,7 +174,7 @@ fn storage_follows_its_device_and_reading_it_preserves_the_directory(cx: &mut Te
     click("rf-storage-summary-1", cx);
     assert!(cx.debug_bounds("page-scope-menu").is_none());
     page.read_with(cx, |page, _| {
-        assert_eq!(page.remote_file_current_path, "/sdcard/示例");
+        assert_eq!(page.remote_file_current_path, "/sdcard/пример");
         assert_eq!(page.request_generation, 0);
     });
 
@@ -205,8 +205,8 @@ fn add_menu_stays_aligned_and_blocks_clicks_on_other_controls(cx: &mut TestAppCo
     let (page, cx) = open_page(&backend, cx);
     page.update(cx, |page, cx| {
         page.set_entries_for_test(vec![crate::application_api::RemoteFileEntry {
-            name: "示例目录".into(),
-            path: "/sdcard/示例目录".into(),
+            name: "Пример каталога".into(),
+            path: "/sdcard/пример-каталог".into(),
             parent_path: "/sdcard".into(),
             is_dir: true,
             size: 0,
@@ -259,7 +259,7 @@ fn add_menu_opens_file_picker_or_edits_folder_in_current_directory(cx: &mut Test
     let backend = TestBackend::new();
     let (page, cx) = open_page(&backend, cx);
     page.update(cx, |page, cx| {
-        page.remote_file_current_path = "/sdcard/示例".into();
+        page.remote_file_current_path = "/sdcard/пример".into();
         cx.notify();
     });
     cx.run_until_parked();
@@ -280,7 +280,7 @@ fn add_menu_opens_file_picker_or_edits_folder_in_current_directory(cx: &mut Test
         assert!(matches!(
             &page.name_edit,
             Some(NameEdit::Create { device, parent })
-                if device == "fixture-phone" && parent == "/sdcard/示例"
+                if device == "fixture-phone" && parent == "/sdcard/пример"
         ));
         assert!(page.name_input.read(cx).focus_handle(cx).is_focused(window));
     });

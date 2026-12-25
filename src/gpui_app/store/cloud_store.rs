@@ -146,7 +146,7 @@ impl CloudStore {
         let client = self.session(cx);
         if !client.is_current() {
             self.feedback
-                .update(cx, |bus, cx| bus.toast("请先登录小米账号".into(), cx));
+                .update(cx, |bus, cx| bus.toast("Сначала войдите в аккаунт Xiaomi".into(), cx));
             return;
         }
         let session = client.clone();
@@ -169,10 +169,10 @@ impl CloudStore {
                         this.snapshot = Arc::new(snapshot);
                         session.save_snapshot(this.snapshot.clone());
                         if this.snapshot.sync_errors.is_empty() {
-                            "已同步小米云服务数据".into()
+                            "Данные Xiaomi Cloud синхронизированы".into()
                         } else {
                             let msg = format!(
-                                "部分云服务同步失败（已保留旧缓存）：{}",
+                                "Часть синхронизации Xiaomi Cloud не удалась (старый кэш сохранён): {}",
                                 this.snapshot.sync_errors.join("、")
                             );
                             this.error = Some(msg.clone());
@@ -181,7 +181,7 @@ impl CloudStore {
                     }
                     Err(err) => {
                         this.error = Some(err.to_string());
-                        format!("云服务同步失败：{err}")
+                        format!("Ошибка синхронизации Xiaomi Cloud: {err}")
                     }
                 };
                 this.feedback.update(cx, |bus, cx| bus.toast(message, cx));

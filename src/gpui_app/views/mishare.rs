@@ -141,9 +141,9 @@ impl MiShareView {
             .map(ToOwned::to_owned)
             .unwrap_or_else(|| first.to_string_lossy().into_owned());
         let title = if count == 1 {
-            format!("待发送：{first_name}")
+            format!("К отправке: {first_name}")
         } else {
-            format!("待发送 {count} 个文件：{first_name} 等")
+            format!("К отправке {count} файлов: {first_name} и др.")
         };
 
         Some(
@@ -187,13 +187,13 @@ impl MiShareView {
                                         .truncate()
                                         .text_size(px(FONT_CAPTION))
                                         .text_color(palette.accent)
-                                        .child("点击下方设备卡片立即发送"),
+                                        .child("Нажмите карточку устройства снизу для немедленной отправки"),
                                 ),
                         )
                         .child(
                             ui_button(
                                 "mishare-pending-send-cancel",
-                                "取消",
+                                "Отмена",
                                 ButtonVariant::Subtle,
                                 ButtonSize::Sm,
                                 palette,
@@ -234,7 +234,7 @@ impl WorkspacePage for MiShareView {
 
     fn refresh(&mut self, cx: &mut Context<Self>) {
         self.refresh_now(Domain::Transfer, cx);
-        self.show_toast("正在刷新状态", cx);
+        self.show_toast("Обновление статуса", cx);
     }
 }
 
@@ -274,7 +274,7 @@ impl Render for MiShareView {
                 PageLayout::actions().ml_auto().child(
                     ui_button(
                         "mishare-open-dl-dir-btn",
-                        "接收目录",
+                        "Каталог приёма",
                         ButtonVariant::Subtle,
                         ButtonSize::Md,
                         palette,
@@ -289,7 +289,7 @@ impl Render for MiShareView {
                             .text_color(palette.text_secondary),
                     )
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        this.open_path(&directory, "接收目录", cx);
+                        this.open_path(&directory, "Каталог приёма", cx);
                     })),
                 ),
             );

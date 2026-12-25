@@ -167,7 +167,7 @@ fn ui_device_info(idx: usize, device: &DeviceInfo, connected: bool, palette: The
             div()
                 .min_w_0()
                 .truncate()
-                .child(if connected { "已连接" } else { "未连接" }),
+                .child(if connected { "Подключено" } else { "Не подключено" }),
         );
     div()
         .flex_1()
@@ -234,5 +234,5 @@ fn drop_prompt(idx: usize, palette: ThemePalette) -> Div {
                     palette.drop_tint
                 }),
         )
-        .child("松开发送")
+        .child("Отпустите для отправки")
 }

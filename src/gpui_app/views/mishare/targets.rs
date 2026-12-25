@@ -27,11 +27,11 @@ impl MiShareView {
         let visible = targets.visible();
         if visible.is_empty() {
             if !snapshot.cross_device_flow_enabled {
-                return ui_empty_device_card("跨设备流转已关闭", "开启后即可发现附近设备", palette)
+                return ui_empty_device_card("Пересылка между устройствами выключена", "После включения Nearby-устройства будут обнаружены", palette)
                     .child(
                         ui_button(
                             "mishare-enable-flow",
-                            "前往设置",
+                            "Открыть настройки",
                             ButtonVariant::Subtle,
                             ButtonSize::Sm,
                             palette,
@@ -46,11 +46,11 @@ impl MiShareView {
                     );
             }
             let hint = if snapshot.devices.is_empty() {
-                "请确认设备已开启 Wi-Fi 和蓝牙"
+                "Убедитесь, что на устройстве включены Wi-Fi и Bluetooth"
             } else {
-                "当前发现的设备不支持文件互传"
+                "Обнаруженное устройство не поддерживает передачу файлов"
             };
-            return ui_empty_device_card("未发现可投送设备", hint, palette);
+            return ui_empty_device_card("Нет обнаруженных устройств для отправки", hint, palette);
         }
 
         let has_pending = !self.pending_send_files.is_empty();
@@ -66,7 +66,7 @@ impl MiShareView {
             };
             card.id(("mishare-target", idx))
                 .role(Role::Button)
-                .aria_label(format!("发送文件到{}", device.name))
+                .aria_label(format!("Отправить файл на {}", device.name))
                 .drag_over::<ExternalPaths>(move |style, _, _, _| drop_highlight(style, palette))
                 .on_drop(cx.listener(move |this, paths: &ExternalPaths, _, cx| {
                     this.pending_send_files.clear();
@@ -131,7 +131,7 @@ impl MiShareView {
                             .size(px(16.0))
                             .text_color(palette.text_secondary),
                     )
-                    .child("将文件拖到设备上发送"),
+                    .child("Перетащите файлы на устройство для отправки"),
             )
             .child(grid)
     }
@@ -201,5 +201,5 @@ fn send_button(
                     icon.group_hover("mishare-device", move |style| style.text_color(accent))
                 }),
         )
-        .child(if pending { "发送中…" } else { "发送" })
+        .child(if pending { "Отправка…" } else { "Отправить" })
 }

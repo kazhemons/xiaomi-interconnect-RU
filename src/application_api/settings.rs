@@ -4,11 +4,11 @@ use crate::ipc::protocol::{BoolSettingKey, RpcRequest, RpcResponse};
 use std::path::PathBuf;
 
 pub(crate) const RETENTION_OPTIONS: &[(i32, &str)] = &[
-    (3600, "1 小时"),
-    (43200, "12 小时"),
-    (86400, "24 小时"),
-    (604800, "7 天"),
-    (2592000, "30 天"),
+    (3600, "1 час"),
+    (43200, "12 часов"),
+    (86400, "24 часа"),
+    (604800, "7 дней"),
+    (2592000, "30 дней"),
 ];
 
 macro_rules! bool_setters {

@@ -21,47 +21,47 @@ use std::time::Instant;
 /// 此处刻意采用封闭白名单，避免未知状态码演变为 UI 文案或泄露协议原文。
 pub(super) fn xiaomi_diagnostic_message(code: &str) -> &'static str {
     match code {
-        "peer_discovered" => "已发现一台匿名小米设备，正在检查连接条件",
-        "kcp_endpoint_missing" => "设备未公布可用的局域网 KCP 端点",
-        "kcp_connecting" => "正在连接设备的局域网 KCP 端点",
-        "kcp_connected" => "KCP 传输已建立，正在请求小米物理同步",
-        "kcp_open_failed" | "kcp_receive_failed" => "KCP/UDP 传输不可用或被设备中断",
-        "physical_sync_accepted" => "设备已接受物理同步，正在执行同账号认证",
-        "physical_sync_send_failed" => "无法发送小米物理同步请求",
-        "physical_sync_protocol_failed" => "设备返回的物理同步协议不兼容或无效",
-        "physical_sync_rejected" => "设备拒绝物理同步请求",
-        "physical_sync_missing_device_info" => "设备接受物理同步但未返回必要设备信息",
+        "peer_discovered" => "Обнаружено анонимное устройство Xiaomi — проверка условий подключения",
+        "kcp_endpoint_missing" => "Устройство не опубликовало доступный LAN KCP-эндпоинт",
+        "kcp_connecting" => "Подключение к LAN KCP-эндпоинту устройства…",
+        "kcp_connected" => "KCP-транспорт установлен — запрошена физическая синхронизация Xiaomi",
+        "kcp_open_failed" | "kcp_receive_failed" => "KCP/UDP недоступен или прерван устройством",
+        "physical_sync_accepted" => "Устройство приняло физическую синхронизацию — аутентификация того же аккаунта…",
+        "physical_sync_send_failed" => "Не удалось отправить запрос физической синхронизации Xiaomi",
+        "physical_sync_protocol_failed" => "Протокол физической синхронизации несовместим или недействителен",
+        "physical_sync_rejected" => "Устройство отклонило запрос физической синхронизации",
+        "physical_sync_missing_device_info" => "Устройство приняло синхронизацию, но не вернуло необходимую информацию",
         "physical_sync_timeout" => {
-            "设备未在期限内接受物理同步；请确认两端同一 WLAN、附近互联已开启"
+            "Устройство не приняло синхронизацию вовремя; убедитесь: обе стороны в одной WLAN, интерконнект включён"
         }
-        "physical_keepalive_failed" => "已建立的物理连接未能保持",
-        "account_pair_failed" => "同账号 DeviceAuth/AccountPair 认证未完成",
-        "message_center_opening" => "认证完成，正在打开 MessageCenter 剪贴板通道",
+        "physical_keepalive_failed" => "Установленное физическое соединение не удержалось",
+        "account_pair_failed" => "Аутентификация DeviceAuth/AccountPair (тот же аккаунт) не завершена",
+        "message_center_opening" => "Аутентификация завершена — открытие канала буфера MessageCenter",
         "message_center_open_failed" | "message_center_timeout" => {
-            "MessageCenter 剪贴板通道未建立或被设备拒绝"
+            "Канал буфера MessageCenter не установлен или отклонён устройством"
         }
-        "device_info_sent" => "正在同步受信设备信息",
-        "device_info_accepted" => "设备已确认受信设备信息，正在完成剪贴板授权",
-        "device_info_rejected" | "device_info_timeout" => "设备信息同步被拒绝或未获回复",
-        "adv_key_sent" => "正在同步局域网受信密钥",
-        "adv_key_received" => "局域网受信密钥已确认，剪贴板通道可用",
-        "adv_key_rejected" | "adv_key_timeout" => "局域网受信密钥同步被拒绝或未获回复",
-        "networking_sync_failed" => "认证后的网络同步载荷失败",
-        "message_center_ready" => "MessageCenter 通道已就绪",
+        "device_info_sent" => "Синхронизация информации об устройстве доверия…",
+        "device_info_accepted" => "Информация доверия подтверждена — завершение авторизации буфера…",
+        "device_info_rejected" | "device_info_timeout" => "Синхронизация информации об устройстве отклонена или без ответа",
+        "adv_key_sent" => "Синхронизация LAN-ключа доверия…",
+        "adv_key_received" => "LAN-ключ доверия подтверждён, канал буфера доступен",
+        "adv_key_rejected" | "adv_key_timeout" => "Синхронизация LAN-ключа доверия отклонена или без ответа",
+        "networking_sync_failed" => "Сбой сетевой синхронизации после аутентификации",
+        "message_center_ready" => "Канал MessageCenter готов",
         "clipboard_bitmap_unsupported" => {
-            "收到 Xiaomi Bitmap MIME（0xEE），当前版本未将它当作普通文件下载"
+            "Получен Xiaomi Bitmap MIME (0xEE) — не скачивается как обычный файл"
         }
-        "clipboard_mime_unsupported" => "收到无法识别的 Xiaomi 剪贴板 MIME，未开始文件下载",
-        "clipboard_file_channel_opening" => "已收到文件公告，正在打开设备文件通道",
-        "clipboard_file_received" => "设备文件已完整接收并写入本机剪贴板",
-        "clipboard_file_channel_failed" => "文件通道连接或协商失败",
-        "clipboard_file_info_failed" => "文件信息请求失败或设备拒绝",
-        "clipboard_file_metadata_failed" => "文件内容元数据无效或与公告不一致",
-        "clipboard_file_stream_failed" => "文件数据分片传输失败或长度不一致",
-        "clipboard_file_persist_failed" => "文件已接收但写入本机失败",
-        "clipboard_file_receive_failed" => "设备文件通道未建立或文件传输失败",
-        "realtime_route_timeout" => "实时剪贴板通道在期限内未完全就绪",
-        _ => "实时连接处于未知的安全诊断阶段",
+        "clipboard_mime_unsupported" => "Получен нераспознанный MIME буфера Xiaomi — загрузка не начата",
+        "clipboard_file_channel_opening" => "Получен анонс файла — открытие файлового канала устройства",
+        "clipboard_file_received" => "Файл устройства полностью получен и записан в буфер",
+        "clipboard_file_channel_failed" => "Не удалось подключить или согласовать файловый канал",
+        "clipboard_file_info_failed" => "Запрос информации о файле не удался или отклонён",
+        "clipboard_file_metadata_failed" => "Метаданные содержимого файла недействительны или не совпадают с анонсом",
+        "clipboard_file_stream_failed" => "Сбой передачи фрагментов файла или несовпадение длины",
+        "clipboard_file_persist_failed" => "Файл получен, но не удалось записать на компьютер",
+        "clipboard_file_receive_failed" => "Файловый канал не установлен или сбой передачи",
+        "realtime_route_timeout" => "Канал буфера не был полностью готов вовремя",
+        _ => "Неизвестная стадия диагностики безопасности соединения",
     }
 }
 
@@ -104,9 +104,9 @@ impl Runtime {
         };
         drop(book);
         if let Some(Err(error)) = system {
-            self.set_last_error(format!("写入系统剪贴板失败：{error}"));
+            self.set_last_error(format!("Не удалось записать в системный буфер: {error}"));
         } else if let Some(Err(error)) = history {
-            self.set_last_error(format!("剪贴板历史保存失败：{error}"));
+            self.set_last_error(format!("Не удалось сохранить историю буфера: {error}"));
         } else if outcome.as_ref().is_some_and(|outcome|
             outcome.system == ClipboardSinkState::Applied && outcome.history != ClipboardSinkState::Failed) {
             *self.last_error.lock().unwrap() = None;
@@ -121,7 +121,7 @@ impl Runtime {
         // 代次关闭与本地投递串行化；在旧账号真正停止后不能再写系统剪贴板。
         let mut pending = Some(event);
         let delivered = stop.with_running(|| {
-            let event = pending.take().expect("剪贴板事件只消费一次");
+            let event = pending.take().expect("Событие буфера обрабатывается один раз");
             if !self.cross_device_flow_enabled() || !self.clipboard_sync_enabled() {
                 self.discard_pending_clipboard_file(&event);
                 return Ok(false);
@@ -464,7 +464,7 @@ impl Runtime {
             }
             XiaomiServiceMessage::Diagnostic(code) => {
                 self.set_last_error(format!(
-                    "小米实时同步诊断：{}",
+                    "Диагностика синхронизации Xiaomi: {}",
                     xiaomi_diagnostic_message(&code)
                 ));
             }

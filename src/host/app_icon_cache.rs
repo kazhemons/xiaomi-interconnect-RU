@@ -62,7 +62,7 @@ impl AppIconCache {
             return None;
         }
         if let Ok(mut lookups) =
-            crate::host::lock_policy::lock_required(&self.lookups, "应用图标调度")
+            crate::host::lock_policy::lock_required(&self.lookups, "Планировщик значков приложений")
         {
             lookups.pending.remove(package);
         }
@@ -85,7 +85,7 @@ impl AppIconCache {
         }
         {
             // 活跃工作线程计数不可无条件重置；调度状态受损时仅使用磁盘缓存。
-            let Ok(mut lookups) = crate::host::lock_policy::lock_required(&self.lookups, "应用图标调度") else {
+            let Ok(mut lookups) = crate::host::lock_policy::lock_required(&self.lookups, "Планировщик значков приложений") else {
                 return cached;
             };
             let now = Instant::now();
@@ -119,7 +119,7 @@ impl AppIconCache {
     }
 
     fn finish_lookup(&self, package: &str, success: bool) {
-        let Ok(mut lookups) = crate::host::lock_policy::lock_required(&self.lookups, "应用图标调度") else {
+        let Ok(mut lookups) = crate::host::lock_policy::lock_required(&self.lookups, "Планировщик значков приложений") else {
             return;
         };
         lookups.active = lookups.active.saturating_sub(1);

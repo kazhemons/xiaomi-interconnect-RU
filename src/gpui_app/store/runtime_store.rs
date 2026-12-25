@@ -122,7 +122,7 @@ impl RuntimeStore {
                         continue;
                     }
                     Err(error) => {
-                        tracing::warn!(?domain, %error, "读取业务状态失败，保留上次结果");
+                        tracing::warn!(?domain, %error, "Не удалось прочитать состояние сервиса — сохранён предыдущий результат");
                         cx.background_executor().timer(Duration::from_secs(5)).await;
                         refresh.notify_one();
                         continue;

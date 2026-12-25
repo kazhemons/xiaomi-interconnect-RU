@@ -108,7 +108,7 @@ impl InterconnectWorkspace {
                                     .text_size(px(FONT_CAPTION_COMPACT))
                                     .font_weight(gpui::FontWeight::MEDIUM)
                                     .text_color(palette.text_muted)
-                                    .child("云服务"),
+                                    .child("Xiaomi Cloud"),
                             )
                             .child(self.render_sidebar_item_row(
                                 "sb-cloud-gallery",
@@ -273,13 +273,13 @@ impl InterconnectWorkspace {
     ) -> impl IntoElement {
         let snapshot = self.snapshot(cx);
         let display_name = if !snapshot.logged_in {
-            "未登录账号".to_owned()
+            "Аккаунт не подключён".to_owned()
         } else if !snapshot.account_nickname.is_empty() {
             snapshot.account_nickname.clone()
         } else if !snapshot.account_user_id.is_empty() {
             snapshot.account_user_id.clone()
         } else {
-            "小米账号".to_owned()
+            "Аккаунт Xiaomi".to_owned()
         };
 
         let hover_bg: gpui::Hsla = palette.surface_hover;

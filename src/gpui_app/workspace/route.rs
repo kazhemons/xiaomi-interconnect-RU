@@ -16,15 +16,15 @@ pub enum SidebarNavItem {
 impl SidebarNavItem {
     pub fn label(self) -> &'static str {
         match self {
-            Self::FindDevice => "设备互联",
-            Self::Clipboard => "剪贴板",
-            Self::MiShare => "小米互传",
-            Self::Notifications => "通知流转",
-            Self::RemoteFiles => "文件管理",
-            Self::CloudNotes => "笔记",
-            Self::CloudTodos => "待办",
-            Self::CloudGallery => "相册",
-            Self::CloudFind => "查找设备",
+            Self::FindDevice => "Экосистема",
+            Self::Clipboard => "Буфер обмена",
+            Self::MiShare => "MiShare",
+            Self::Notifications => "Уведомления",
+            Self::RemoteFiles => "Файлы",
+            Self::CloudNotes => "Заметки",
+            Self::CloudTodos => "Задачи",
+            Self::CloudGallery => "Альбом",
+            Self::CloudFind => "Поиск устройств",
         }
     }
 
@@ -57,11 +57,11 @@ pub enum ControlTab {
 impl ControlTab {
     pub fn title(self) -> &'static str {
         match self {
-            Self::Account => "我的账号",
-            Self::General => "通用",
-            Self::Interconnect => "设备互联",
-            Self::Diagnostics => "诊断",
-            Self::About => "关于",
+            Self::Account => "Мой аккаунт",
+            Self::General => "Общие",
+            Self::Interconnect => "Экосистема",
+            Self::Diagnostics => "Диагностика",
+            Self::About => "О программе",
         }
     }
 }
@@ -152,18 +152,18 @@ mod tests {
             .chain(["icons/settings.svg"])
             .collect::<std::collections::BTreeSet<_>>();
         for path in paths {
-            let bytes = embedded_bytes(path).unwrap_or_else(|| panic!("缺少侧栏图标 {path}"));
+            let bytes = embedded_bytes(path).unwrap_or_else(|| panic!("Нет значка боковой панели {path}"));
             let visible = if path.ends_with(".svg") {
                 let icon = renderer
                     .render_single_frame(&bytes, 1.0)
-                    .unwrap_or_else(|err| panic!("侧栏图标 {path} 渲染失败 {err}"));
+                    .unwrap_or_else(|err| panic!("Не удалось отрисовать значок боковой панели {path}: {err}"));
                 icon.as_bytes(0).unwrap().chunks_exact(4).any(|p| p[3] > 0)
             } else {
                 let icon = image::load_from_memory(&bytes)
-                    .unwrap_or_else(|err| panic!("侧栏图标 {path} 解码失败 {err}"));
+                    .unwrap_or_else(|err| panic!("Не удалось декодировать значок боковой панели {path}: {err}"));
                 icon.into_rgba8().pixels().any(|p| p[3] > 0)
             };
-            assert!(visible, "侧栏图标 {path} 完全透明");
+            assert!(visible, "Значок боковой панели {path} полностью прозрачный");
         }
     }
 

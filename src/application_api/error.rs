@@ -62,7 +62,7 @@ impl AppError {
                 Self::InvalidInput
             }
             _ => {
-                tracing::warn!(code, "应用业务命令失败");
+                tracing::warn!(code, "Команда приложения не выполнена");
                 Self::Internal(code.into())
             }
         }
@@ -133,7 +133,7 @@ impl From<anyhow::Error> for AppError {
         }
         tracing::warn!(
             causes = error.chain().count(),
-            "应用操作失败，已省略敏感上下文"
+            "Операция приложения не удалась (чувствительный контекст опущен)"
         );
         Self::Internal("operation_failed".into())
     }
@@ -142,54 +142,54 @@ impl From<anyhow::Error> for AppError {
 impl std::fmt::Display for AppError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
-            Self::NotLoggedIn => "请重新登录小米账号",
-            Self::Login(LoginError::InvalidCredentials) => "账号或密码不正确，请检查后重试",
+            Self::NotLoggedIn => "Войдите в аккаунт Xiaomi заново",
+            Self::Login(LoginError::InvalidCredentials) => "Неверный аккаунт или пароль — проверьте и повторите",
             Self::Login(LoginError::CaptchaRequired) => {
-                "登录触发图形验证码，请稍后重试或先在网页端确认"
+                "Вход потребовал CAPTCHA — повторите позже или подтвердите на сайте"
             }
-            Self::Login(LoginError::RateLimited) => "尝试过于频繁，请稍后再试",
-            Self::Login(LoginError::NoVerifyChannel) => "该账号未开启可用的短信或邮箱二次验证",
-            Self::Login(LoginError::SendCodeFailed) => "验证码发送失败，请稍后重试",
-            Self::Login(LoginError::InvalidVerificationCode) => "验证码错误或已过期，请核对后重试",
+            Self::Login(LoginError::RateLimited) => "Слишком много попыток — повторите позже",
+            Self::Login(LoginError::NoVerifyChannel) => "Для аккаунта не настроена вторая проверка (SMS или почта)",
+            Self::Login(LoginError::SendCodeFailed) => "Не удалось отправить код — повторите позже",
+            Self::Login(LoginError::InvalidVerificationCode) => "Код неверен или истёк — проверьте и повторите",
             Self::Login(LoginError::NetworkUnavailable) => {
-                "无法连接小米账号服务，请检查网络后重试"
+                "Не удалось подключиться к сервисам аккаунта Xiaomi — проверьте сеть и повторите"
             }
-            Self::Login(LoginError::ServiceUnavailable) => "小米账号服务暂不可用，请稍后重试",
-            Self::Login(LoginError::AuthorizationFailed) => "未能完成小米账号授权，请稍后重试",
-            Self::Login(LoginError::QrCreateFailed) => "二维码获取失败，请检查网络后重试",
-            Self::Login(LoginError::QrExpired) => "二维码已失效，请刷新后重试",
-            Self::Login(LoginError::QrCancelled) => "已在手机端取消扫码登录，请重新扫码",
+            Self::Login(LoginError::ServiceUnavailable) => "Сервисы аккаунта Xiaomi временно недоступны — повторите позже",
+            Self::Login(LoginError::AuthorizationFailed) => "Авторизация аккаунта Xiaomi не завершена — повторите позже",
+            Self::Login(LoginError::QrCreateFailed) => "Не удалось получить QR-код — проверьте сеть и повторите",
+            Self::Login(LoginError::QrExpired) => "QR-код устарел — обновите и повторите",
+            Self::Login(LoginError::QrCancelled) => "Вход по QR-коду отменён на телефоне — отсканируйте заново",
             Self::Login(LoginError::QrVerificationRequired) => {
-                "当前账号需完成安全验证，请使用密码登录"
+                "Аккаунт требует подтверждения безопасности — войдите по паролю"
             }
-            Self::DeviceOffline => "设备离线，请检查连接后重试",
-            Self::UnsupportedDevice => "该设备不支持此功能",
-            Self::PermissionDenied => "没有操作权限，请检查授权",
-            Self::ServiceDisabled => "请在设置的设备互联中开启对应服务",
-            Self::TransferRejected => "对端已拒绝接收",
-            Self::Timeout => "操作超时，请重试",
-            Self::Cancelled => "操作已取消",
-            Self::InvalidInput => "请检查输入内容或所选设备",
-            Self::FileAlreadyExists => "目标已存在，请换一个名称",
+            Self::DeviceOffline => "Устройство офлайн — проверьте подключение и повторите",
+            Self::UnsupportedDevice => "Устройство не поддерживает эту функцию",
+            Self::PermissionDenied => "Нет прав на операцию — проверьте разрешения",
+            Self::ServiceDisabled => "Включите нужный сервис в «Настройки → Экосистема»",
+            Self::TransferRejected => "Отклонено получателем",
+            Self::Timeout => "Таймаут операции — повторите",
+            Self::Cancelled => "Операция отменена",
+            Self::InvalidInput => "Проверьте введённые данные или выбранное устройство",
+            Self::FileAlreadyExists => "Цель уже существует — выберите другое имя",
             Self::Internal(code) if code == "macbook_enrolment_failed" => {
-                "无法完成申请，请检查账号、网络和独立档案状态。已有证书不会被覆盖"
+                "Не удалось завершить запрос — проверьте аккаунт, сеть и отдельный архив. Существующий сертификат не перезаписывается"
             }
             Self::Internal(code) if code == "join_code_unavailable" => {
-                "请确认 MacBook 身份已就绪、跨设备流转已开启，并连接局域网"
+                "Убедитесь: идентичность MacBook готова, пересылка между устройствами включена, LAN подключена"
             }
             Self::Internal(code) if code == "macbook_switch_failed" => {
-                "请检查当前账号的 MacBook 独立档案、证书和 WLAN 监听状态。未申请新证书"
+                "Проверьте отдельный архив MacBook, сертификат и состояние WLAN-слушателя. Новый сертификат не запрашивался"
             }
             Self::Internal(code) if code == "identity_switch_failed" => {
-                "请检查当前账号的电脑档案、证书和互联服务状态"
+                "Проверьте архив компьютера, сертификат и состояние сервисов интерконнекта"
             }
             Self::Internal(code) if code == "cloud_peer_unavailable" => {
-                "请确认已通过同账号认证、手机已开启查找设备，且云设备未关联其他设备"
+                "Убедитесь: аутентификация того же аккаунта выполнена, поиск устройств на телефоне включён, облачное устройство не привязано к другому"
             }
             Self::Internal(code) if code == "remote_file_rename_failed" => {
-                "请确认手机文件服务已连接，且原文件存在、目标名称可用"
+                "Убедитесь: файловый сервис телефона подключён, исходный файл существует, целевое имя свободно"
             }
-            Self::Internal(_) => "操作失败，请重试或查看诊断日志",
+            Self::Internal(_) => "Операция не удалась — повторите или посмотрите диагностический лог",
         })
     }
 }
@@ -210,7 +210,7 @@ mod tests {
             AppError::from_code("device_not_supported"),
             AppError::UnsupportedDevice
         );
-        assert_eq!(AppError::UnsupportedDevice.to_string(), "该设备不支持此功能");
+        assert_eq!(AppError::UnsupportedDevice.to_string(), "Устройство не поддерживает эту функцию");
         let io = std::io::Error::new(std::io::ErrorKind::TimedOut, "private-context");
         assert_eq!(
             AppError::from(anyhow::Error::new(io).context("private-context")),
@@ -228,72 +228,72 @@ mod tests {
             (
                 PassportLoginError::InvalidCredentials,
                 AppError::Login(LoginError::InvalidCredentials),
-                "账号或密码不正确，请检查后重试",
+                "Неверный аккаунт или пароль — проверьте и повторите",
             ),
             (
                 PassportLoginError::CaptchaRequired,
                 AppError::Login(LoginError::CaptchaRequired),
-                "登录触发图形验证码，请稍后重试或先在网页端确认",
+                "Вход потребовал CAPTCHA — повторите позже или подтвердите на сайте",
             ),
             (
                 PassportLoginError::RateLimited,
                 AppError::Login(LoginError::RateLimited),
-                "尝试过于频繁，请稍后再试",
+                "Слишком много попыток — повторите позже",
             ),
             (
                 PassportLoginError::NoVerifyChannel,
                 AppError::Login(LoginError::NoVerifyChannel),
-                "该账号未开启可用的短信或邮箱二次验证",
+                "Для аккаунта не настроена вторая проверка (SMS или почта)",
             ),
             (
                 PassportLoginError::SendCodeFailed,
                 AppError::Login(LoginError::SendCodeFailed),
-                "验证码发送失败，请稍后重试",
+                "Не удалось отправить код — повторите позже",
             ),
             (
                 PassportLoginError::InvalidVerificationCode,
                 AppError::Login(LoginError::InvalidVerificationCode),
-                "验证码错误或已过期，请核对后重试",
+                "Код неверен или истёк — проверьте и повторите",
             ),
             (
                 PassportLoginError::NetworkUnavailable,
                 AppError::Login(LoginError::NetworkUnavailable),
-                "无法连接小米账号服务，请检查网络后重试",
+                "Не удалось подключиться к сервисам аккаунта Xiaomi — проверьте сеть и повторите",
             ),
             (
                 PassportLoginError::Timeout,
                 AppError::Timeout,
-                "操作超时，请重试",
+                "Таймаут операции — повторите",
             ),
             (
                 PassportLoginError::ServiceUnavailable,
                 AppError::Login(LoginError::ServiceUnavailable),
-                "小米账号服务暂不可用，请稍后重试",
+                "Сервисы аккаунта Xiaomi временно недоступны — повторите позже",
             ),
             (
                 PassportLoginError::StsFailed,
                 AppError::Login(LoginError::AuthorizationFailed),
-                "未能完成小米账号授权，请稍后重试",
+                "Авторизация аккаунта Xiaomi не завершена — повторите позже",
             ),
             (
                 PassportLoginError::QrCreateFailed,
                 AppError::Login(LoginError::QrCreateFailed),
-                "二维码获取失败，请检查网络后重试",
+                "Не удалось получить QR-код — проверьте сеть и повторите",
             ),
             (
                 PassportLoginError::QrExpired,
                 AppError::Login(LoginError::QrExpired),
-                "二维码已失效，请刷新后重试",
+                "QR-код устарел — обновите и повторите",
             ),
             (
                 PassportLoginError::QrCancelled,
                 AppError::Login(LoginError::QrCancelled),
-                "已在手机端取消扫码登录，请重新扫码",
+                "Вход по QR-коду отменён на телефоне — отсканируйте заново",
             ),
             (
                 PassportLoginError::QrVerificationRequired,
                 AppError::Login(LoginError::QrVerificationRequired),
-                "当前账号需完成安全验证，请使用密码登录",
+                "Аккаунт требует подтверждения безопасности — войдите по паролю",
             ),
         ];
 

@@ -19,26 +19,26 @@ impl NameEdit {
     fn destination(&self, input: &str) -> Result<String, &'static str> {
         let name = input.trim();
         if name.is_empty() || matches!(name, "." | "..") {
-            return Err("请输入有效名称");
+            return Err("Введите корректное имя");
         }
         if input
             .chars()
             .any(|c| c.is_control() || r#"/\:*?"<>|;"#.contains(c))
         {
-            return Err("名称不能包含路径分隔符、控制字符或特殊符号");
+            return Err("Название не должно содержать разделители пути, управляющие или специальные символы");
         }
         let parent = match self {
             Self::Create { parent, .. } => parent.clone(),
             Self::Rename { source, .. } => {
                 if source.contains('\\') || source.trim_end() != source {
-                    return Err("原文件路径包含无法安全处理的字符");
+                    return Err("Путь исходного файла содержит символы, которые нельзя обработать безопасно");
                 }
                 crate::application_api::parent_remote_path(source)
             }
         };
         let path = format!("{parent}/{name}");
         if matches!(self, Self::Rename { source, .. } if source == &path) {
-            return Err("请输入不同的名称");
+            return Err("Введите другое имя");
         }
         Ok(path)
     }
@@ -53,7 +53,7 @@ impl RemoteFilesView {
     ) {
         if edit.device().is_empty() || self.remote_file_device_id.as_deref() != Some(edit.device())
         {
-            self.show_toast("请先选择设备", cx);
+            self.show_toast("Сначала выберите устройство", cx);
             return;
         }
         self.confirm.clear();
@@ -75,8 +75,8 @@ impl RemoteFilesView {
         cx: &mut Context<Self>,
     ) -> gpui::Div {
         let label = match edit {
-            NameEdit::Create { .. } => "创建文件夹",
-            NameEdit::Rename { .. } => "确认重命名",
+            NameEdit::Create { .. } => "Создать папку",
+            NameEdit::Rename { .. } => "Подтвердить переименование",
         };
         record_surface(palette).px_4().py_2().child(
             div()
@@ -99,7 +99,7 @@ impl RemoteFilesView {
                 .child(
                     ui_button(
                         "rf-name-cancel",
-                        "取消",
+                        "Отмена",
                         ButtonVariant::Ghost,
                         ButtonSize::Sm,
                         palette,
@@ -136,12 +136,12 @@ impl RemoteFilesView {
             .iter()
             .any(|e| e.path == destination)
         {
-            self.show_toast("目标已存在，请换一个名称", cx);
+            self.show_toast("Цель уже существует — выберите другое имя", cx);
             return;
         }
         let action = match edit {
-            NameEdit::Create { .. } => "创建文件夹",
-            NameEdit::Rename { .. } => "重命名",
+            NameEdit::Create { .. } => "Создать папку",
+            NameEdit::Rename { .. } => "Переименовать",
         };
         let edit = edit.clone();
         let generation = self.begin_request(cx);
@@ -167,7 +167,7 @@ impl RemoteFilesView {
                 }
                 match result {
                     Ok(()) => {
-                        this.show_toast(format!("{action}成功"), cx);
+                        this.show_toast(format!("{action}: выполнено"), cx);
                         this.refresh_if_current(device, cx);
                     }
                     Err(error) => {
@@ -201,8 +201,8 @@ mod tests {
             let mut view = RemoteFilesView::new(services, cx);
             view.remote_file_device_id = Some("fixture-peer".into());
             view.remote_file_entries = Arc::new(vec![crate::application_api::RemoteFileEntry {
-                name: "测试目录".into(),
-                path: "/sdcard/测试目录".into(),
+                name: "Тестовый каталог".into(),
+                path: "/sdcard/тест-каталог".into(),
                 parent_path: "/sdcard".into(),
                 is_dir: true,
                 size: 0,
@@ -219,7 +219,7 @@ mod tests {
         view.update_in(cx, |view, window, cx| {
             assert!(matches!(view.name_edit, Some(NameEdit::Rename { .. })));
             assert_eq!(view.remote_file_current_path, "/sdcard");
-            assert_eq!(view.name_input.read(cx).text(), "测试目录");
+            assert_eq!(view.name_input.read(cx).text(), "Тестовый каталог");
             assert!(view.name_input.read(cx).focus_handle(cx).is_focused(window));
         });
         let cancel = cx.debug_bounds("rf-name-cancel").unwrap();
@@ -240,14 +240,14 @@ mod tests {
             view.remote_file_device_id = Some("fixture-peer".into());
             let edit = NameEdit::Rename {
                 device: "fixture-peer".into(),
-                source: "/sdcard/示例/旧.txt".into(),
+                source: "/sdcard/пример/старый.txt".into(),
             };
-            assert_eq!(edit.destination("新.txt").unwrap(), "/sdcard/示例/新.txt");
-            for invalid in [" ", ".", "..", "旧.txt", "a/b", r"a\b", "a;b", "a\n", "*"] {
+            assert_eq!(edit.destination("новый.txt").unwrap(), "/sdcard/пример/новый.txt");
+            for invalid in [" ", ".", "..", "старый.txt", "a/b", r"a\b", "a;b", "a\n", "*"] {
                 assert!(edit.destination(invalid).is_err());
             }
             view.edit_name(edit.clone(), window, cx);
-            assert_eq!(view.name_input.read(cx).text(), "旧.txt");
+            assert_eq!(view.name_input.read(cx).text(), "старый.txt");
             assert!(view.handle_escape(window, cx));
             assert!(view.name_edit.is_none());
             view.edit_name(edit, window, cx);

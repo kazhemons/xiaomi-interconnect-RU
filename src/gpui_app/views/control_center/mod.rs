@@ -70,7 +70,7 @@ mod tests {
                         Ok(())
                     },
                     None,
-                    "测试写入失败",
+                    "Тестовая запись не удалась",
                     cx,
                 );
             }
@@ -160,7 +160,7 @@ impl ControlCenterModal {
         let initial_device_name = services.snapshot(cx).device_name.clone();
         let last_synced_device_name = initial_device_name.clone();
         let device_name_input = cx.new(|cx| {
-            let mut input = TextInput::new(cx, "请输入本机名称", false)
+            let mut input = TextInput::new(cx, "Введите имя компьютера", false)
                 .with_tab_index(4)
                 .with_horizontal_scroll();
             input.set_text(initial_device_name, cx);
@@ -228,7 +228,7 @@ impl ControlCenterModal {
             files: false,
             directories: true,
             multiple: false,
-            prompt: Some("选择小米互传接收文件保存位置".into()),
+            prompt: Some("Выберите папку для сохранённых MiShare-файлов".into()),
         });
         cx.spawn(async move |this, cx| {
             if let Ok(Ok(Some(paths))) = rx.await {
@@ -240,8 +240,8 @@ impl ControlCenterModal {
                             move |client| async move {
                                 client.settings().set_mishare_save_dir(dir).await
                             },
-                            Some("已更新小米互传保存位置"),
-                            "设置保存目录失败",
+                            Some("Папка сохранения MiShare обновлена"),
+                            "Не удалось задать каталог сохранения",
                             cx,
                         );
                     });

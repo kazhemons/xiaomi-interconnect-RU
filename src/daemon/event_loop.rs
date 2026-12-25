@@ -83,7 +83,7 @@ mod linux {
         let mut tray = match AppTrayManager::init(on_open, on_quit) {
             Ok(tray) => Some(tray),
             Err(err) => {
-                tracing::warn!(%err, "Linux 系统托盘初始化失败，后台服务继续运行");
+                tracing::warn!(%err, "Не удалось инициализировать системный трей (Linux), фоновая служба продолжает работать");
                 None
             }
         };
@@ -178,7 +178,7 @@ mod windows_loop {
         let mut tray = match AppTrayManager::init(on_open, on_quit) {
             Ok(tray) => Some(tray),
             Err(err) => {
-                tracing::warn!(%err, "Windows 系统托盘初始化失败，后台服务继续运行");
+                tracing::warn!(%err, "Не удалось инициализировать системный трей (Windows), фоновая служба продолжает работать");
                 None
             }
         };
@@ -300,7 +300,7 @@ mod macos {
             && !app.setActivationPolicy(NSApplicationActivationPolicy::Accessory)
         {
             tracing::warn!(
-                "macOS 后台守护进程切换 Accessory 激活策略未生效，请确认 .app 的 Info.plist 已包含 LSUIElement=true"
+                "Переключение стратегии активации Accessory (macOS) не сработало: проверьте, что в Info.plist .app есть LSUIElement=true"
             );
         }
     }
@@ -415,7 +415,7 @@ mod macos {
         on_open_mishare_send: Arc<dyn Fn(Vec<PathBuf>) + Send + Sync>,
     ) {
         let Some(mtm) = MainThreadMarker::new() else {
-            tracing::error!("macOS 后台守护进程主循环必须在主线程执行");
+            tracing::error!("Основной цикл фонового демона macOS должен выполняться в главном потоке");
             return;
         };
 
@@ -438,7 +438,7 @@ mod macos {
                 });
             }
             Err(err) => {
-                tracing::warn!(%err, "macOS 菜单栏托盘初始化失败，后台服务继续运行");
+                tracing::warn!(%err, "Не удалось инициализировать трей строки меню (macOS), фоновая служба продолжает работать");
             }
         }
 

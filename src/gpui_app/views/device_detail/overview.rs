@@ -17,7 +17,7 @@ impl DeviceDetail<'_> {
     ) -> Div {
         let device = self.device;
         let palette = self.palette;
-        let info_action = "查看设备信息";
+        let info_action = "Сведения об устройстве";
         let info = ui_icon_button(
             "dev-detail-toggle-info",
             "icons/info.svg",
@@ -101,18 +101,18 @@ impl DeviceDetail<'_> {
         let wifi = connected && device.has_wlan();
         let bluetooth = connected && device.has_ble();
         let battery = device.battery.filter(|v| (connected || device.battery_from_cloud) && *v <= 100);
-        let label = if connected { "已连接" } else { "未连接" };
+        let label = if connected { "Подключено" } else { "Не подключено" };
         let mut summary = if wifi || bluetooth {
-            format!("已连接 · {}", device.channel_label())
+            format!("Подключено · {}", device.channel_label())
         } else {
             label.into()
         };
         if let Some(level) = battery {
-            summary.push_str(&format!(" · 电量 {level}%"));
+            summary.push_str(&format!(" · заряд {level}%"));
             if let Some(charging) = device.battery_charging {
-                summary.push_str(if charging { " · 充电中" } else { " · 未充电" });
+                summary.push_str(if charging { " · заряжается" } else { " · не заряжается" });
             }
-            summary.push_str(if device.battery_from_cloud { " · 云端上报" } else { " · 本地同步" });
+            summary.push_str(if device.battery_from_cloud { " · отчёт в облако" } else { " · локальная синхронизация" });
             if let Some(time) = device.battery_updated_ms {
                 summary.push_str(&format!(" · {}", crate::gpui_app::views::micloud::format_timestamp_ms(time as i64)));
             }
@@ -149,8 +149,8 @@ impl DeviceDetail<'_> {
             })
             .when(!wifi && !bluetooth, |row| row.child(label))
             .when_some(battery, |row, level| row.child(self.battery(level).ml_1()))
-            .when(battery.is_some() && device.battery_charging == Some(true), |row| row.child("充电中"))
-            .when(battery.is_some() && device.battery_from_cloud, |row| row.child("云端"))
+            .when(battery.is_some() && device.battery_charging == Some(true), |row| row.child("Заряжается"))
+            .when(battery.is_some() && device.battery_from_cloud, |row| row.child("Облако"))
     }
 
     fn battery(&self, level: u8) -> Div {
@@ -215,12 +215,12 @@ impl DeviceDetail<'_> {
                 .debug_selector(|| key.into())
                 .role(Role::Button)
                 .aria_label(format!("{label}，{}", device.name))
-                .w(px(80.0))
+                .px(px(6.0))
                 .flex()
                 .flex_col()
                 .items_center()
                 .gap_2()
-                .whitespace_nowrap()
+                .text_center()
                 .cursor_pointer()
                 .text_size(px(FONT_BODY_SM))
                 .line_height(px(18.0))
@@ -244,6 +244,7 @@ impl DeviceDetail<'_> {
             div()
                 .w_full()
                 .flex()
+                .flex_wrap()
                 .gap_1()
                 .items_center()
                 .when(show_mirror, |row| {
@@ -254,9 +255,9 @@ impl DeviceDetail<'_> {
                         button(
                             "dev-detail-mirror-btn",
                             if self.mirroring {
-                                "停止投屏"
+                                "Остановить трансляцию"
                             } else {
-                                "投屏"
+                                "Трансляция"
                             },
                             "icons/screen_cast.svg",
                             if self.mirroring {
@@ -275,7 +276,7 @@ impl DeviceDetail<'_> {
                     row.child(
                         button(
                             "dev-detail-send-file-btn",
-                            "传文件",
+                            "Передача файлов",
                             "icons/file_send.svg",
                             normal,
                         )
@@ -289,7 +290,7 @@ impl DeviceDetail<'_> {
                     row.child(
                         button(
                             "dev-detail-remote-files-btn",
-                            "文件管理",
+                            "Файлы",
                             "icons/nav_files.svg",
                             normal,
                         )
@@ -302,9 +303,9 @@ impl DeviceDetail<'_> {
                     let id = device.id.clone();
                     let name = device.name.clone();
                     let label = if hotspot {
-                        "关闭热点"
+                        "Выключить точку доступа"
                     } else {
-                        "开启热点"
+                        "Включить точку доступа"
                     };
                     row.child(
                         button(
@@ -322,9 +323,9 @@ impl DeviceDetail<'_> {
                     let id = device.id.clone();
                     let name = device.name.clone();
                     let label = if self.ringing {
-                        "停止响铃"
+                        "Остановить звонок"
                     } else {
-                        "响铃查找"
+                        "Поиск звонка"
                     };
                     row.child(
                         button(

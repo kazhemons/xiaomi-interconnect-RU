@@ -63,7 +63,7 @@ fn consume_urls_with_root(urls: &[String], allowed_root: &Path) -> Option<Vec<Pa
                 }
             }
             Err(reason) => {
-                tracing::warn!(reason, url = %raw_url, "忽略非法的访达互传请求链接");
+                tracing::warn!(reason, url = %raw_url, "Игнорировать некорректную ссылку запроса MiShare из Finder");
             }
         }
     }
@@ -154,7 +154,7 @@ mod tests {
     fn make_temp_dir(prefix: &str) -> PathBuf {
         let hex = &uuid::Uuid::new_v4().simple().to_string()[..8];
         let dir = PathBuf::from(format!("/tmp/{prefix}-{hex}"));
-        std::fs::create_dir_all(&dir).expect("创建访达清单测试目录");
+        std::fs::create_dir_all(&dir).expect("Создать тестовый каталог манифеста Finder");
         dir
     }
 
@@ -171,15 +171,15 @@ mod tests {
             "sourceAppBundleID": bundle_id,
             "files": files,
         });
-        std::fs::write(path, serde_json::to_vec(&body).unwrap()).expect("写入测试清单");
+        std::fs::write(path, serde_json::to_vec(&body).unwrap()).expect("Записать тестовый манифест");
     }
 
     #[test]
     fn consumes_valid_manifest_preserves_special_chars_dedups_and_deletes_once() {
         let root = make_temp_dir("xi-finder-ok");
-        let manifest_path = root.join("测试 清单+1.json");
-        let file_a = "/tmp/demo dir/图+片 1.png";
-        let file_b = "/tmp/demo dir/文档.pdf";
+        let manifest_path = root.join("тест манифест+1.json");
+        let file_a = "/tmp/demo dir/картинка 1.png";
+        let file_b = "/tmp/demo dir/документ.pdf";
         write_manifest(
             &manifest_path,
             MANIFEST_VERSION,
@@ -191,12 +191,12 @@ mod tests {
         let url_with_literal_plus = url.replace("%2B", "+");
 
         let consumed = consume_urls_with_root(&[url_with_literal_plus.clone()], &root)
-            .expect("合法清单应被成功消费");
+            .expect("Корректный манифест должен быть успешно избран");
         assert_eq!(consumed, vec![PathBuf::from(file_a), PathBuf::from(file_b)]);
-        assert!(!manifest_path.exists(), "消费后应立即删除清单文件");
+        assert!(!manifest_path.exists(), "Файл манифеста должен удаляться сразу после избрания");
         assert!(
             consume_urls_with_root(&[url_with_literal_plus], &root).is_none(),
-            "二次消费同一清单必须返回 None"
+            "Повторное избирание того же манифеста должно вернуть None"
         );
 
         let _ = std::fs::remove_dir_all(&root);
@@ -218,7 +218,7 @@ mod tests {
         assert!(consume_urls_with_root(&[format!("other://mishare-send?manifest={}", valid_inside.display())], &root).is_none());
         assert!(consume_urls_with_root(&[format!("{URL_SCHEME}://other?manifest={}", valid_inside.display())], &root).is_none());
         assert!(consume_urls_with_root(&[format!("{URL_SCHEME}://{URL_HOST}?foo=bar")], &root).is_none());
-        assert!(valid_inside.exists(), "不匹配的 URL 不得消费或删除合法清单");
+        assert!(valid_inside.exists(), "Несовпадающий URL не должен избирать или удалять корректный манифест");
 
         // 路径穿越
         let outside_manifest = outside.join("escape.json");
@@ -236,7 +236,7 @@ mod tests {
         #[cfg(unix)]
         {
             let link_path = root.join("symlink.json");
-            std::os::unix::fs::symlink(&outside_manifest, &link_path).expect("创建逃逸符号链接");
+            std::os::unix::fs::symlink(&outside_manifest, &link_path).expect("Создать симлинк-побег");
             assert!(consume_urls_with_root(&[build_url(&link_path)], &root).is_none());
             assert!(outside_manifest.exists());
         }
@@ -260,12 +260,12 @@ mod tests {
         // 超出体积上限
         let oversized = root.join("oversized.json");
         {
-            let mut file = std::fs::File::create(&oversized).expect("创建超大测试清单");
+            let mut file = std::fs::File::create(&oversized).expect("Создать очень большой тестовый манифест");
             let buf = vec![b' '; (MAX_MANIFEST_BYTES + 16) as usize];
-            file.write_all(&buf).expect("写入超大内容");
+            file.write_all(&buf).expect("Записать очень большой контент");
         }
         assert!(consume_urls_with_root(&[build_url(&oversized)], &root).is_none());
-        assert!(oversized.exists(), "超大文件应在读取前被拒绝且不误删");
+        assert!(oversized.exists(), "Слишком большие файлы должны отклоняться до чтения и не удаляться по ошибке");
 
         let _ = std::fs::remove_dir_all(&root);
         let _ = std::fs::remove_dir_all(&outside);

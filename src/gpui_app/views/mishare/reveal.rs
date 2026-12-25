@@ -99,24 +99,24 @@ impl TargetGrid {
                     .items_center()
                     .text_size(px(FONT_CAPTION))
                     .text_color(palette.text_secondary)
-                    .child(format!("{count} 台设备")),
+                    .child(format!("{count} устройств")),
             );
         }
         let expanded = self.expanded;
         let max_columns = self.max_columns;
         let (toggle_label, toggle_icon, aria) = if sheet_covering {
             (
-                format!("显示设备 ({count})"),
+                format!("Показаны устройства ({count})"),
                 "icons/chevron_down.svg",
-                "显示设备",
+                "Показать устройства",
             )
         } else if expanded {
-            ("收起设备".to_string(), "icons/chevron_up.svg", "收起设备")
+            ("Свернуть устройство".to_string(), "icons/chevron_up.svg", "Свернуть устройство")
         } else {
             (
-                format!("全部设备 ({count})"),
+                format!("Все устройства ({count})"),
                 "icons/chevron_down.svg",
-                "展开全部设备",
+                "Развернуть все устройства",
             )
         };
         let toggle = div()
@@ -165,7 +165,7 @@ impl TargetGrid {
                     .child(strip_arrow_button(
                         "mishare-strip-prev",
                         "icons/chevron_left.svg",
-                        "上一台设备",
+                        "Предыдущее устройство",
                         strip.can_prev(),
                         -1,
                         max_columns,
@@ -176,7 +176,7 @@ impl TargetGrid {
                     .child(strip_arrow_button(
                         "mishare-strip-next",
                         "icons/chevron_right.svg",
-                        "下一台设备",
+                        "Следующее устройство",
                         strip.can_next(),
                         1,
                         max_columns,

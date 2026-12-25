@@ -43,7 +43,7 @@ impl_page_services!(NotificationsView);
 impl NotificationsView {
     pub(crate) fn new(services: ViewServices, cx: &mut Context<Self>) -> Self {
         let notification_search_input =
-            cx.new(|cx| TextInput::new(cx, "搜索通知…", false).with_tab_index(10));
+            cx.new(|cx| TextInput::new(cx, "Поиск уведомлений…", false).with_tab_index(10));
         cx.subscribe(
             &notification_search_input,
             |this, _, _: &TextInputEvent, cx| {
@@ -178,7 +178,7 @@ impl WorkspacePage for NotificationsView {
     fn refresh(&mut self, cx: &mut Context<Self>) {
         self.refresh_now(Domain::Notification, cx);
         self.refresh_now(Domain::Relay, cx);
-        self.show_toast("正在刷新状态", cx);
+        self.show_toast("Обновление статуса", cx);
     }
 }
 impl Render for NotificationsView {
@@ -221,13 +221,13 @@ impl NotificationsView {
         let clear_confirming = self.confirm.as_deref() == Some("clear_notifications");
         let banner_info: Option<(&'static str, &'static str)> = if !snap.cross_device_flow_enabled {
             Some((
-                "跨设备流转已关闭",
-                "在「设置 → 设备互联」中开启后即可同步手机通知",
+                "Пересылка между устройствами выключена",
+                "Включите в «Настройки → Экосистема», чтобы синхронизировать уведомления телефона",
             ))
         } else if !snap.notification_relay_enabled {
             Some((
-                "跨设备通知流转已关闭",
-                "在「设置 → 设备互联」中开启后即可同步手机通知",
+                "Пересылка уведомлений между устройствами выключена",
+                "Включите в «Настройки → Экосистема», чтобы синхронизировать уведомления телефона",
             ))
         } else {
             None
@@ -261,7 +261,7 @@ impl NotificationsView {
                 let ids_to_clear = self.scope_index.ids.clone();
                 let action = ui_clear_history_button(
                     "notif-view-clear-btn",
-                    "清空当前设备范围的通知历史",
+                    "Очистить историю уведомлений для текущего устройства",
                     clear_confirming,
                     palette,
                 )
@@ -274,9 +274,9 @@ impl NotificationsView {
                     let client = this.client.clone();
                     let ids = ids_to_clear.clone();
                     let toast_msg = if ids.is_none() {
-                        "已清空通知历史"
+                        "История уведомлений очищена"
                     } else {
-                        "已清空该设备通知"
+                        "Уведомления этого устройства очищены"
                     };
                     this.update_snapshot(Domain::Notification, cx, |snapshot| {
                         if let Some(id_set) = &ids {
@@ -305,7 +305,7 @@ impl NotificationsView {
                         let _ = this.update(cx, |this, cx| {
                             match result {
                                 Ok(()) => this.show_toast(toast_msg, cx),
-                                Err(err) => this.show_toast(format!("清理通知失败：{err}"), cx),
+                                Err(err) => this.show_toast(format!("Не удалось очистить уведомления: {err}"), cx),
                             }
                             cx.notify();
                         });
@@ -333,7 +333,7 @@ impl NotificationsView {
                     }
                     let load_more = ui_button(
                         "notif-load-more",
-                        "加载更多通知",
+                        "Загрузить ещё уведомления",
                         ButtonVariant::Subtle,
                         ButtonSize::Sm,
                         palette,
@@ -390,9 +390,9 @@ impl NotificationsView {
                                         .min_w_0()
                                         .text_size(px(FONT_CAPTION))
                                         .text_color(palette.warning)
-                                        .child(format!("{title}，不再接收新的手机通知")),
+                                        .child(format!("{title} — новые уведомления с телефона больше не принимаются")),
                                 )
-                                .child(settings("设置", ButtonVariant::Subtle)),
+                                .child(settings("Настройки", ButtonVariant::Subtle)),
                         )
                     })
                     .when(notifications.is_empty(), |el| {
@@ -406,7 +406,7 @@ impl NotificationsView {
                             .child(
                                 div()
                                     .pt_3()
-                                    .child(settings("前往开启", ButtonVariant::AccentTint)),
+                                    .child(settings("Открыть и включить", ButtonVariant::AccentTint)),
                             ),
                             None => PageLayout::empty_state(
                                 SidebarNavItem::Notifications,
@@ -448,9 +448,9 @@ mod entity_tests {
                 snapshot
                     .notifications
                     .push(NotificationHistoryView::from_json(&serde_json::json!({
-                        "id": id, "title": "示例通知",
-                        "content": if id % 3 == 0 { "" } else { "两行示例\n第二行" },
-                        "verify_code": if id % 3 == 1 { "示例验证码" } else { "" },
+                        "id": id, "title": "Пример уведомления",
+                        "content": if id % 3 == 0 { "" } else { "Пример двух строк\nвторая строка" },
+                        "verify_code": if id % 3 == 1 { "Пример кода" } else { "" },
                     })));
             }
             NotificationsView::new(
@@ -492,7 +492,7 @@ mod entity_tests {
 
         view.update(cx, |view, cx| {
             view.notification_search_input
-                .update(cx, |input, cx| input.set_text_silent("验证码", cx));
+                .update(cx, |input, cx| input.set_text_silent("Код", cx));
             view.device_menu_open = true;
             assert!(view.has_open_popover());
         });
@@ -502,7 +502,7 @@ mod entity_tests {
                 // 首次 Esc 应仅收起设备菜单，保留搜索词
                 assert!(view.handle_escape(window, cx));
                 assert!(!view.has_open_popover());
-                assert_eq!(view.notification_search_input.read(cx).text(), "验证码");
+                assert_eq!(view.notification_search_input.read(cx).text(), "Код");
 
                 // 再次 Esc 清空非空搜索框
                 assert!(view.handle_escape(window, cx));

@@ -288,7 +288,7 @@ impl TileLayer {
                     if let Err(err) =
                         window.paint_image(area, area, Default::default(), image, 0, false)
                     {
-                        tracing::debug!("地图瓦片绘制失败：{err}");
+                        tracing::debug!("Не удалось отрисовать тайлы карты: {err}");
                     }
                 }
             },

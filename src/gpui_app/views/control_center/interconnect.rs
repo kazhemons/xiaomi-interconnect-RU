@@ -29,8 +29,8 @@ impl ControlCenterModal {
             .gap_3p5()
             .child(card(palette).child(ui_switch_row(
                 "ctrl-cross-device-flow-switch",
-                "跨设备流转",
-                Some("自动发现同一小米账号下的设备并保持连接"),
+                "Пересылка между устройствами",
+                Some("Автоматическое обнаружение устройств того же аккаунта Xiaomi и поддержание соединения"),
                 flow_enabled,
                 true,
                 palette,
@@ -42,11 +42,11 @@ impl ControlCenterModal {
                             client.settings().set_cross_device_flow_enabled(next).await
                         },
                         Some(if next {
-                            "已开启跨设备流转"
+                            "Пересылка между устройствами включена"
                         } else {
-                            "已关闭跨设备流转，本地互联服务已暂停"
+                            "Пересылка между устройствами выключена, локальный интерконнект приостановлен"
                         }),
-                        "保存流转开关失败",
+                        "Не удалось сохранить переключатель пересылки",
                         cx,
                     );
                 }),
@@ -55,7 +55,7 @@ impl ControlCenterModal {
                 card(palette)
                     .child(ui_switch_row_enabled(
                         "ctrl-clipboard-sync-switch",
-                        "同步剪贴板",
+                        "Синхронизировать буфер обмена",
                         None,
                         self.snapshot(cx).clipboard_sync_enabled,
                         flow_enabled,
@@ -69,18 +69,18 @@ impl ControlCenterModal {
                                     client.settings().set_clipboard_sync_enabled(next).await
                                 },
                                 Some(if next {
-                                    "已开启跨设备剪贴板同步"
+                                    "Синхронизация буфера между устройствами включена"
                                 } else {
-                                    "已关闭跨设备剪贴板同步"
+                                    "Синхронизация буфера между устройствами выключена"
                                 }),
-                                "保存剪贴板同步设置失败",
+                                "Не удалось сохранить настройки синхронизации буфера",
                                 cx,
                             );
                         }),
                     ))
                     .child(ui_switch_row_enabled(
                         "ctrl-notification-relay-switch",
-                        "通知流转",
+                        "Уведомления",
                         None,
                         self.snapshot(cx).notification_relay_enabled,
                         flow_enabled,
@@ -94,18 +94,18 @@ impl ControlCenterModal {
                                     client.settings().set_notification_relay_enabled(next).await
                                 },
                                 Some(if next {
-                                    "已开启跨设备通知流转"
+                                    "Пересылка уведомлений между устройствами включена"
                                 } else {
-                                    "已关闭跨设备通知流转"
+                                    "Пересылка уведомлений между устройствами выключена"
                                 }),
-                                "保存通知流转设置失败",
+                                "Не удалось сохранить настройки пересылки уведомлений",
                                 cx,
                             );
                         }),
                     ))
                     .child(ui_switch_row_enabled(
                         "ctrl-mirror-relay-switch",
-                        "投屏与应用流转",
+                        "Трансляция и пересылка приложений",
                         None,
                         self.snapshot(cx).mirror_relay_enabled,
                         flow_enabled,
@@ -119,11 +119,11 @@ impl ControlCenterModal {
                                     client.settings().set_mirror_relay_enabled(next).await
                                 },
                                 Some(if next {
-                                    "已开启投屏与应用流转"
+                                    "Трансляция и пересылка приложений включены"
                                 } else {
-                                    "已关闭投屏与应用流转"
+                                    "Трансляция и пересылка приложений выключены"
                                 }),
-                                "保存投屏流转设置失败",
+                                "Не удалось сохранить настройки трансляции",
                                 cx,
                             );
                         }),
@@ -134,7 +134,7 @@ impl ControlCenterModal {
                     .w_full()
                     .flex()
                     .flex_col()
-                    .child(ui_section_label("设备与接收", palette))
+                    .child(ui_section_label("Устройство и приём", palette))
                     .child(
                         card(palette)
                             .child(self.device_mode_row(palette, cx))
@@ -162,7 +162,7 @@ impl ControlCenterModal {
                                                 div()
                                                     .text_size(px(FONT_BODY_LG))
                                                     .text_color(palette.text_primary)
-                                                    .child("互传接收目录"),
+                                                    .child("Папка приёма MiShare"),
                                             )
                                             .child(
                                                 div()
@@ -181,7 +181,7 @@ impl ControlCenterModal {
                                             .child(
                                                 ui_button(
                                                     "ctrl-open-save-dir-btn",
-                                                    "打开",
+                                                    "Открыть",
                                                     ButtonVariant::Subtle,
                                                     ButtonSize::Sm,
                                                     palette,
@@ -191,7 +191,7 @@ impl ControlCenterModal {
                                                         &save_dir_to_open,
                                                     ) {
                                                         this.show_toast(
-                                                            format!("打开目录失败：{err}"),
+                                                            format!("Не удалось открыть каталог: {err}"),
                                                             cx,
                                                         );
                                                     }
@@ -200,7 +200,7 @@ impl ControlCenterModal {
                                             .child(
                                                 ui_button(
                                                     "ctrl-change-save-dir-btn",
-                                                    "更改",
+                                                    "Изменить",
                                                     ButtonVariant::Subtle,
                                                     ButtonSize::Sm,
                                                     palette,

@@ -59,7 +59,7 @@ impl CloudNotesView {
     /// 在笔记页内部切换条目或目录前，若有真实未保存修改则先触发保存并保留当前编辑区直到云端确认。
     pub(crate) fn flush_dirty_note_if_needed(&mut self, cx: &mut Context<Self>) -> bool {
         if self.note_saving {
-            self.show_toast("正在保存当前笔记，请稍候…", cx);
+            self.show_toast("Сохранение текущей заметки, подождите…", cx);
             return false;
         }
         if self.is_dirty(cx) {
@@ -126,7 +126,7 @@ impl CloudNotesView {
                     if this.note_title_input.read(cx).text() != subject
                         || this.note_body_input.read(cx).note_content() != body
                     {
-                        this.show_toast("重新加载期间笔记已修改，仍保留本地草稿", cx);
+                        this.show_toast("Заметка изменена во время перезагрузки — локальный черновик сохранён", cx);
                         return;
                     }
                 }
@@ -151,7 +151,7 @@ impl CloudNotesView {
                         this.note_editor_base = Some(detail);
                         this.load_note_images(cx);
                     }
-                    Err(err) => this.show_toast(format!("加载完整云笔记失败：{err}"), cx),
+                    Err(err) => this.show_toast(format!("Не удалось загрузить полную заметку: {err}"), cx),
                 }
                 cx.notify();
             });
@@ -187,19 +187,19 @@ impl CloudNotesView {
             return;
         }
         if self.cloud_syncing(cx) {
-            self.show_toast("正在同步云服务，请稍后保存笔记", cx);
+            self.show_toast("Идёт синхронизация Xiaomi Cloud — сохраните заметку позже", cx);
             return;
         }
         let client = self.cloud_session(cx);
         if !client.is_current() {
-            self.show_toast("账号已变化，无法保存笔记", cx);
+            self.show_toast("Аккаунт изменился — сохранение заметки невозможно", cx);
             return;
         }
         let existing_note = if self.selected_note_id.as_deref() == Some("__new__") {
             None
         } else {
             let Some(note) = self.note_editor_base.clone() else {
-                self.show_toast("完整笔记尚未加载，无法保存", cx);
+                self.show_toast("Полная заметка ещё не загружена — сохранение невозможно", cx);
                 return;
             };
             Some(note)
@@ -209,7 +209,7 @@ impl CloudNotesView {
         let content = input.note_content();
         let pending = input.pending_images();
         if subject.is_empty() && input.text().trim().is_empty() {
-            self.show_toast("笔记标题和正文不能同时为空", cx);
+            self.show_toast("Заголовок и текст заметки не могут быть пустыми одновременно", cx);
             return;
         }
         let final_subject = subject;
@@ -284,12 +284,12 @@ impl CloudNotesView {
                         });
                         this.selected_note_id = Some(sid);
                         this.persist_cloud(cx);
-                        this.show_toast("云笔记已保存并同步", cx);
+                        this.show_toast("Заметка сохранена и синхронизирована", cx);
                         this.auto_save_dirty_note_in_background(cx);
                     }
                     Err(err) => {
                         this.auto_save_pending = false;
-                        this.show_toast(format!("保存云笔记失败：{err}"), cx);
+                        this.show_toast(format!("Не удалось сохранить заметку: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -305,7 +305,7 @@ impl CloudNotesView {
         cx: &mut Context<Self>,
     ) {
         if self.note_saving {
-            self.show_toast("请等待笔记保存结束", cx);
+            self.show_toast("Дождитесь завершения сохранения заметки", cx);
             return;
         }
         let client = self.cloud_session(cx);
@@ -328,7 +328,7 @@ impl CloudNotesView {
                                     .duration_since(std::time::UNIX_EPOCH)
                                     .map(|d| d.as_millis() as i64)
                                     .unwrap_or(0);
-                                removed.folder_name = "最近删除".to_owned();
+                                removed.folder_name = "Недавно удалённые".to_owned();
                                 snapshot.deleted_notes.insert(0, removed);
                             }
                         });
@@ -344,10 +344,10 @@ impl CloudNotesView {
                             this.select_cloud_note(next, cx);
                         }
                         this.persist_cloud(cx);
-                        this.show_toast("已移入最近删除", cx);
+                        this.show_toast("Перемещено в «Недавно удалённые»", cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("删除云笔记失败：{err}"), cx);
+                        this.show_toast(format!("Не удалось удалить заметку: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -359,7 +359,7 @@ impl CloudNotesView {
     pub(crate) fn create_cloud_note_folder(&mut self, cx: &mut Context<Self>) {
         let name = self.note_folder_input.read(cx).text().trim().to_owned();
         if name.is_empty() {
-            self.show_toast("请输入新文件夹名称", cx);
+            self.show_toast("Введите новое имя папки", cx);
             return;
         }
         let client = self.cloud_session(cx);
@@ -378,10 +378,10 @@ impl CloudNotesView {
                             snapshot.note_folders.insert(0, folder);
                         });
                         this.persist_cloud(cx);
-                        this.show_toast("已创建云笔记文件夹", cx);
+                        this.show_toast("Папка заметок создана", cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("创建文件夹失败：{err}"), cx);
+                        this.show_toast(format!("Не удалось создать папку: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -414,10 +414,10 @@ impl CloudNotesView {
                             this.selected_note_folder_id = None;
                         }
                         this.persist_cloud(cx);
-                        this.show_toast("已删除文件夹", cx);
+                        this.show_toast("Папка удалена", cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("删除文件夹失败：{err}"), cx);
+                        this.show_toast(format!("Не удалось удалить папку: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -458,10 +458,10 @@ impl CloudNotesView {
                             this.select_cloud_note(next, cx);
                         }
                         this.persist_cloud(cx);
-                        this.show_toast("已恢复", cx);
+                        this.show_toast("Восстановлено", cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("恢复失败：{err}"), cx);
+                        this.show_toast(format!("Ошибка восстановления: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -499,10 +499,10 @@ impl CloudNotesView {
                             this.select_cloud_note(next, cx);
                         }
                         this.persist_cloud(cx);
-                        this.show_toast("已永久删除", cx);
+                        this.show_toast("Удалено навсегда", cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("永久删除失败：{err}"), cx);
+                        this.show_toast(format!("Не удалось удалить навсегда: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -545,8 +545,8 @@ mod tests {
             CloudNotesView::new(services, cx)
         });
         let base = CloudNoteView {
-            subject: "示例标题".into(),
-            content: "正文".into(),
+            subject: "Пример заголовка".into(),
+            content: "Текст".into(),
             ..Default::default()
         };
         view.update(cx, |view, cx| {
@@ -560,34 +560,34 @@ mod tests {
             );
             assert!(!view.is_dirty(cx));
             view.note_body_input
-                .update(cx, |input, cx| input.set_text("修改", cx));
+                .update(cx, |input, cx| input.set_text("Изменить", cx));
             assert!(view.is_dirty(cx));
             view.note_body_input
-                .update(cx, |input, cx| input.set_text("正文", cx));
+                .update(cx, |input, cx| input.set_text("Текст", cx));
             assert!(!view.is_dirty(cx));
 
             view.active = true;
             view.note_saving = true;
             view.note_body_input
-                .update(cx, |input, cx| input.set_text("保存中的新修改", cx));
+                .update(cx, |input, cx| input.set_text("Новые изменения во время сохранения", cx));
             view.on_deactivate(cx);
             assert!(!view.active);
             assert!(view.auto_save_pending);
             view.note_saving = false;
             view.note_body_input
-                .update(cx, |input, cx| input.set_text("正文", cx));
+                .update(cx, |input, cx| input.set_text("Текст", cx));
             view.auto_save_dirty_note_in_background(cx);
             assert!(!view.auto_save_pending);
             assert!(!view.is_dirty(cx));
         });
         assert!(!editor_is_dirty(Some("__new__"), false, None, " ", ""));
-        assert!(editor_is_dirty(Some("__new__"), false, None, "", "新内容"));
+        assert!(editor_is_dirty(Some("__new__"), false, None, "", "Новое содержимое"));
         assert!(!editor_is_dirty(
             Some("example"),
             true,
             Some(&base),
             "",
-            "新内容"
+            "Новое содержимое"
         ));
     }
 }

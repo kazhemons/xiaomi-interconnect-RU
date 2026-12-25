@@ -33,11 +33,11 @@ impl ControlCenterModal {
 
     fn profile(snapshot: &AppSnapshot, palette: ThemePalette, scale_factor: f32) -> gpui::Div {
         let display_name = if !snapshot.logged_in {
-            "未登录小米账号".to_owned()
+            "Аккаунт Xiaomi не подключён".to_owned()
         } else if !snapshot.account_nickname.is_empty() {
             snapshot.account_nickname.clone()
         } else {
-            "小米账号（已连接）".to_owned()
+            "Аккаунт Xiaomi (подключён)".to_owned()
         };
 
         div()
@@ -77,11 +77,11 @@ impl ControlCenterModal {
                             .line_height(px(18.))
                             .text_color(palette.text_secondary)
                             .child(if !snapshot.logged_in {
-                                "登录后自动发现同账号小米设备".to_owned()
+                                "После входа устройства Xiaomi того же аккаунта обнаруживаются автоматически".to_owned()
                             } else if snapshot.account_user_id.is_empty() {
-                                "已登录".into()
+                                "Вход выполнен".into()
                             } else {
-                                format!("小米 ID {}", snapshot.account_user_id)
+                                format!("Xiaomi ID {}", snapshot.account_user_id)
                             }),
                     ),
             )
@@ -116,9 +116,9 @@ impl ControlCenterModal {
             ui_button(
                 "ctrl-logout-btn",
                 if logout_confirming {
-                    "确认退出"
+                    "Подтвердить выход"
                 } else {
-                    "退出登录"
+                    "Выйти"
                 },
                 if logout_confirming {
                     ButtonVariant::DangerTint
@@ -144,7 +144,7 @@ impl ControlCenterModal {
                 if !this.request_confirm("ctrl_logout", cx) {
                     return;
                 }
-                this.set_busy_message(Some("正在退出小米账号…".into()), cx);
+                this.set_busy_message(Some("Выход из аккаунта Xiaomi…".into()), cx);
                 cx.notify();
                 let client = this.client.clone();
                 cx.spawn(async move |this, cx| {
@@ -153,8 +153,8 @@ impl ControlCenterModal {
                         this.set_busy_message(None, cx);
                         this.align_account(cx);
                         match result {
-                            Ok(()) => this.show_toast("已退出小米账号", cx),
-                            Err(err) => this.show_toast(format!("退出小米账号失败：{err}"), cx),
+                            Ok(()) => this.show_toast("Аккаунт Xiaomi отключён", cx),
+                            Err(err) => this.show_toast(format!("Не удалось выйти из аккаунта Xiaomi: {err}"), cx),
                         }
                         cx.notify();
                     });
@@ -164,7 +164,7 @@ impl ControlCenterModal {
         } else {
             ui_button(
                 "ctrl-login-btn",
-                "立即登录",
+                "Войти сейчас",
                 ButtonVariant::Primary,
                 ButtonSize::Xl,
                 palette,
@@ -189,7 +189,7 @@ impl ControlCenterModal {
         cx: &Context<Self>,
     ) -> impl IntoElement {
         let device_id = self.snapshot(cx).device_id.clone();
-        let id_row = Self::device_row("设备标识", "settings-device-id-label", palette)
+        let id_row = Self::device_row("Идентификатор устройства", "settings-device-id-label", palette)
             .id("ctrl-device-id")
             .child(
                 Self::device_value(
@@ -210,14 +210,14 @@ impl ControlCenterModal {
                             .debug_selector(|| "settings-copy-id".into()),
                     )
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        this.copy_text_with_toast(device_id.clone(), "已复制本机设备标识", cx);
+                        this.copy_text_with_toast(device_id.clone(), "Идентификатор этого компьютера скопирован", cx);
                     }))
             });
         div()
             .w_full()
             .flex()
             .flex_col()
-            .child(ui_section_label("本机信息", palette))
+            .child(ui_section_label("Сведения об этом компьютере", palette))
             .child(
                 card(palette)
                     .child(self.device_name_row(palette, window, cx))
@@ -302,9 +302,9 @@ impl ControlCenterModal {
                             this.device_name_input
                                 .update(cx, |input, cx| input.set_text_silent(name, cx));
                         }
-                        this.show_toast("本机名称已保存，设备广播将自动更新", cx);
+                        this.show_toast("Имя компьютера сохранено; вещание обновится автоматически", cx);
                     }
-                    Err(error) => this.show_toast(format!("保存本机名称失败：{error}"), cx),
+                    Err(error) => this.show_toast(format!("Не удалось сохранить имя компьютера: {error}"), cx),
                 }
                 cx.notify();
             });

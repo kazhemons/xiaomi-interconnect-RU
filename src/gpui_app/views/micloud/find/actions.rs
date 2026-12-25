@@ -23,10 +23,10 @@ impl CloudFindView {
                 }
                 match res {
                     Ok(()) => {
-                        this.show_toast(format!("已向「{name}」发送{label}指令"), cx);
+                        this.show_toast(format!("Команда {label} отправлена на «{name}»"), cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("发送{label}指令失败：{err}"), cx);
+                        this.show_toast(format!("Не удалось отправить команду {label}: {err}"), cx);
                     }
                 }
                 cx.notify();
@@ -66,10 +66,10 @@ impl CloudFindView {
                         if still_selected {
                             this.sync_find_map_markers(true, cx);
                         }
-                        this.show_toast(format!("已刷新「{name}」定位与电量状态"), cx);
+                        this.show_toast(format!("Местоположение и заряд «{name}» обновлены"), cx);
                     }
                     Err(err) => {
-                        this.show_toast(format!("刷新「{name}」状态失败：{err}"), cx);
+                        this.show_toast(format!("Не удалось обновить статус «{name}»: {err}"), cx);
                     }
                 }
                 cx.notify();

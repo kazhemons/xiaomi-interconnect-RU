@@ -30,7 +30,7 @@ impl ControlCenterModal {
                     .child(Self::theme_row(palette, cx))
                     .child(ui_switch_row(
                         "ctrl-autostart-switch",
-                        "开机自启动",
+                        "Автозапуск при входе системы",
                         None,
                         self.snapshot(cx).autostart_enabled,
                         true,
@@ -43,7 +43,7 @@ impl ControlCenterModal {
                                     client.settings().set_autostart(next).await
                                 },
                                 None,
-                                "设置自启失败",
+                                "Не удалось настроить автозапуск",
                                 cx,
                             );
                         }),
@@ -54,12 +54,12 @@ impl ControlCenterModal {
                     .w_full()
                     .flex()
                     .flex_col()
-                    .child(ui_section_label("桌面提醒", palette))
+                    .child(ui_section_label("Настольные напоминания", palette))
                     .child(
                         card(palette)
                             .child(ui_switch_row(
                                 "ctrl-notify-switch",
-                                "系统桌面通知",
+                                "Системные уведомления рабочего стола",
                                 None,
                                 self.snapshot(cx).notifications_enabled,
                                 false,
@@ -72,14 +72,14 @@ impl ControlCenterModal {
                                             client.settings().set_notifications(next).await
                                         },
                                         None,
-                                        "保存桌面通知设置失败",
+                                        "Не удалось сохранить настройки уведомлений",
                                         cx,
                                     );
                                 }),
                             ))
                             .child(ui_switch_row(
                                 "ctrl-flash-switch",
-                                "状态栏图标闪烁",
+                                "Мерцание значка в строке состояния",
                                 None,
                                 self.snapshot(cx).tray_flash_enabled,
                                 true,
@@ -92,7 +92,7 @@ impl ControlCenterModal {
                                             client.settings().set_tray_flash(next).await
                                         },
                                         None,
-                                        "保存图标闪烁设置失败",
+                                        "Не удалось сохранить настройки мерцания значков",
                                         cx,
                                     );
                                 }),
@@ -104,12 +104,12 @@ impl ControlCenterModal {
                     .w_full()
                     .flex()
                     .flex_col()
-                    .child(ui_section_label("剪贴板历史", palette))
+                    .child(ui_section_label("История буфера обмена", palette))
                     .child(
                         card(palette)
                             .child(ui_switch_row(
                                 "ctrl-persist-switch",
-                                "保存剪贴板历史",
+                                "Сохранять историю буфера",
                                 None,
                                 self.snapshot(cx).history_persistence_enabled,
                                 false,
@@ -125,7 +125,7 @@ impl ControlCenterModal {
                                             client.settings().set_history_persistence(next).await
                                         },
                                         None,
-                                        "保存历史记录开关失败",
+                                        "Не удалось сохранить переключатель истории",
                                         cx,
                                     );
                                 }),
@@ -165,7 +165,7 @@ impl ControlCenterModal {
                 div()
                     .text_size(px(FONT_BODY_LG))
                     .text_color(palette.text_primary)
-                    .child("外观"),
+                    .child("Внешний вид"),
             )
             .child(
                 ui_segmented_control(SegmentedSize::Md, false, palette, options)
@@ -186,7 +186,7 @@ impl ControlCenterModal {
             .iter()
             .find(|(s, _)| *s == current_secs)
             .map(|(_, l)| *l)
-            .unwrap_or("12 小时");
+            .unwrap_or("12 часов");
 
         div()
             .w_full()
@@ -200,7 +200,7 @@ impl ControlCenterModal {
                 div()
                     .text_size(px(FONT_BODY_LG))
                     .text_color(palette.text_primary)
-                    .child("保留时长"),
+                    .child("Срок хранения"),
             )
             .child(
                 div()
@@ -279,7 +279,7 @@ impl ControlCenterModal {
                                                                 .await
                                                         },
                                                         None,
-                                                        "设置保留时长失败",
+                                                        "Не удалось задать срок хранения",
                                                         cx,
                                                     );
                                                 }),

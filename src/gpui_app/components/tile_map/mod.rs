@@ -608,7 +608,7 @@ impl Render for TileMap {
                     .bg(attribution_bg)
                     .text_size(px(10.0))
                     .text_color(palette.text_muted)
-                    .child("© 高德地图"),
+                    .child("© Amap"),
             )
     }
 }

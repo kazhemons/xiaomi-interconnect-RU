@@ -10,8 +10,8 @@ fn sample_view(backend: &TestBackend, cx: &mut Context<CloudNotesView>) -> Cloud
     let services = ViewServices::with_snapshot(backend.client.clone(), AppSnapshot::default(), cx);
     let note = CloudNoteView {
         sync_id: "example-note".into(),
-        subject: "示例标题".into(),
-        content: "日程🍎".into(),
+        subject: "Пример заголовка".into(),
+        content: "Расписание🍎".into(),
         modify_date: 1,
         ..Default::default()
     };
@@ -19,7 +19,7 @@ fn sample_view(backend: &TestBackend, cx: &mut Context<CloudNotesView>) -> Cloud
         snapshot.notes.push(note.clone());
         snapshot.note_folders.resize_with(1, Default::default);
         snapshot.note_folders[0].sync_id = "example-folder".into();
-        snapshot.note_folders[0].name = "示例文件夹".repeat(20);
+        snapshot.note_folders[0].name = "Пример папки".repeat(20);
     });
     let mut page = CloudNotesView::new(services, cx);
     page.selected_note_id = Some(note.sync_id.clone());
@@ -87,9 +87,9 @@ fn formatting_uses_the_body_selection_and_undo_restores_clean_state(cx: &mut Tes
     cx.run_until_parked();
     page.update(cx, |page, cx| {
         let input = page.note_body_input.read(cx);
-        assert_eq!(input.text(), "日程🍎");
+        assert_eq!(input.text(), "Расписание🍎");
         assert!(input.format_active(crate::note_document::Format::Bold));
-        assert!(input.note_content().contains("<b>日程🍎</b>"));
+        assert!(input.note_content().contains("<b>Расписание🍎</b>"));
         assert!(page.is_dirty(cx));
     });
     cx.simulate_keystrokes(if cfg!(target_os = "macos") {
@@ -100,13 +100,13 @@ fn formatting_uses_the_body_selection_and_undo_restores_clean_state(cx: &mut Tes
     page.update(cx, |page, cx| {
         assert!(!page.is_dirty(cx));
         page.note_editor_base = None;
-        page.set_note_inputs_programmatically("标题".into(), "只读".into(), true, cx);
+        page.set_note_inputs_programmatically("Заголовок".into(), "Только чтение".into(), true, cx);
         cx.notify();
     });
     cx.run_until_parked();
     cx.simulate_click(bold.center(), Default::default());
     page.update(cx, |page, cx| {
-        assert_eq!(page.note_body_input.read(cx).text(), "只读");
+        assert_eq!(page.note_body_input.read(cx).text(), "Только чтение");
         page.note_trash_mode = true;
         cx.notify();
     });
@@ -148,10 +148,10 @@ fn toolbar_formats_the_next_input_and_task_box_is_interactive(cx: &mut TestAppCo
         cx.run_until_parked();
     }
     page.read_with(cx, |page, cx| assert!(!page.is_dirty(cx)));
-    cx.simulate_input("上午");
+    cx.simulate_input("Утро");
     page.read_with(cx, |page, cx| {
         let body = page.note_body_input.read(cx);
-        assert_eq!(body.text(), "日程🍎上午");
+        assert_eq!(body.text(), "Расписание🍎 утро");
         let (text, styles) = decode(&body.note_content());
         for format in [
             Format::Highlight,
@@ -160,7 +160,7 @@ fn toolbar_formats_the_next_input_and_task_box_is_interactive(cx: &mut TestAppCo
             Format::Underline,
             Format::Strike,
         ] {
-            assert!(styles.active(&text, &("日程🍎".len()..text.len()), None, format));
+            assert!(styles.active(&text, &("Расписание🍎".len()..text.len()), None, format));
             assert!(!styles.active(&text, &(0..3), None, format));
         }
     });
@@ -247,15 +247,15 @@ fn ime_selection_is_relative_to_new_composition_and_preserves_marks(cx: &mut Tes
         page.note_body_input.update(cx, |input, cx| {
             assert!(input.format_active(Format::Bold));
             input.replace_and_mark_text_in_range(None, "zhong", Some(5..5), window, cx);
-            input.replace_and_mark_text_in_range(None, "中", Some(1..1), window, cx);
+            input.replace_and_mark_text_in_range(None, "Средний", Some(1..1), window, cx);
             assert_eq!(
                 input.selected_text_range(false, window, cx).unwrap().range,
                 5..5
             );
             assert!(!input.can_format(Format::Italic));
-            input.replace_text_in_range(None, "中", window, cx);
-            assert_eq!(input.text(), "日程🍎中");
-            assert!(input.note_content().contains("<b>中</b>"));
+            input.replace_text_in_range(None, "Средний", window, cx);
+            assert_eq!(input.text(), "Расписание🍎 день");
+            assert!(input.note_content().contains("<b>середина</b>"));
         });
     });
     cx.simulate_keystrokes(if cfg!(target_os = "macos") {

@@ -24,7 +24,7 @@ mod identifier {
     pub(super) fn deserialize<'de, D: Deserializer<'de>>(de: D) -> Result<u128, D::Error> {
         let text = String::deserialize(de)?;
         if text.len() != 32 || !text.bytes().all(|b| b.is_ascii_hexdigit()) {
-            return Err(serde::de::Error::custom("无效的日志关联号"));
+            return Err(serde::de::Error::custom("Некорректный номер корреляции лога"));
         }
         u128::from_str_radix(&text, 16).map_err(serde::de::Error::custom)
     }
@@ -212,9 +212,9 @@ impl Timer {
             },
             || {
                 if Trace::current().is_some_and(|t| t.operation == Operation::ReadDomain) {
-                    tracing::debug!("开始读取领域快照");
+                    tracing::debug!("Начало чтения снимков предметных областей");
                 } else {
-                    tracing::info!("开始执行");
+                    tracing::info!("Начать выполнение");
                 }
             },
         );
@@ -230,11 +230,11 @@ impl Timer {
         };
         STEP.sync_scope(step, || {
             if reason.is_some() {
-                tracing::warn!("执行未完成");
+                tracing::warn!("Не завершено");
             } else if Trace::current().is_some_and(|t| t.operation == Operation::ReadDomain) {
-                tracing::debug!("读取领域快照成功");
+                tracing::debug!("Снимки предметных областей прочитаны");
             } else {
-                tracing::info!("执行成功");
+                tracing::info!("Выполнено успешно");
             }
         });
     }
@@ -249,7 +249,7 @@ impl Timer {
                 route: Some(route),
             },
             || {
-                tracing::info!("切换传输线路");
+                tracing::info!("Переключить канал передачи");
             },
         );
     }

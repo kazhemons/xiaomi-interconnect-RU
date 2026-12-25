@@ -43,14 +43,14 @@ impl RemoteFilesView {
         };
         let open = self.toolbar_menu == Some(ToolbarMenu::Add);
         let active = open || matches!(self.name_edit, Some(NameEdit::Create { .. }));
-        let add = button("rf-add", "icons/plus.svg", "上传文件或新建文件夹", active)
+        let add = button("rf-add", "icons/plus.svg", "Загрузить файл или создать папку", active)
             .aria_expanded(open)
             .when(active, |button| button.bg(palette.accent_bg))
             .on_click(cx.listener(|this, _, _, cx| this.open_toolbar_menu(ToolbarMenu::Add, cx)));
         let refresh = button(
             "rf-refresh",
             "icons/refresh.svg",
-            "刷新文件列表",
+            "Обновить список файлов",
             self.remote_file_loading,
         )
         .on_click(cx.listener(|this, _, _, cx| this.reload_current_query(cx)));
@@ -108,7 +108,7 @@ impl RemoteFilesView {
                 .child(label)
         };
         let upload_device = selected.to_owned();
-        let upload = item("rf-upload", "icons/upload.svg", "上传文件").on_click(cx.listener(
+        let upload = item("rf-upload", "icons/upload.svg", "Загрузить файл").on_click(cx.listener(
             move |this, _, _, cx| {
                 this.close_popovers(cx);
                 this.pick_and_upload_remote_file(upload_device.clone(), cx);
@@ -117,9 +117,9 @@ impl RemoteFilesView {
         let device = selected.to_owned();
         let creating = matches!(self.name_edit, Some(NameEdit::Create { .. }));
         let folder = if creating {
-            item("rf-mkdir", "icons/close.svg", "取消新建")
+            item("rf-mkdir", "icons/close.svg", "Отменить создание")
         } else {
-            item("rf-mkdir", "icons/folder_plus.svg", "新建文件夹")
+            item("rf-mkdir", "icons/folder_plus.svg", "Новая папка")
         }
         .on_click(cx.listener(move |this, _, window, cx| {
             this.close_popovers(cx);

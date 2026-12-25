@@ -34,8 +34,8 @@ pub(crate) fn map_panel(id: &'static str, palette: ThemePalette) -> Stateful<Div
 impl TileMap {
     pub(super) fn layer_switch(&self, palette: ThemePalette, cx: &Context<Self>) -> Stateful<Div> {
         let options = [
-            ("map-layer-std", "标准", MapLayerMode::Standard),
-            ("map-layer-sat", "卫星", MapLayerMode::Satellite),
+            ("map-layer-std", "Стандарт", MapLayerMode::Standard),
+            ("map-layer-sat", "Спутник", MapLayerMode::Satellite),
         ];
         map_panel("tile-map-controls-bar", palette)
             .debug_selector(|| "tile-map-controls".into())
@@ -51,7 +51,7 @@ impl TileMap {
                     .id(id)
                     .debug_selector(move || id.into())
                     .role(Role::Button)
-                    .aria_label(format!("{label}地图"))
+                    .aria_label(format!("Карта {label}"))
                     .w(px(56.0))
                     .h(px(32.0))
                     .flex_shrink_0()
@@ -102,7 +102,7 @@ impl TileMap {
                     map_panel("map-focus", palette).rounded_full().child(
                         button(
                             "map-focus-selected-btn",
-                            "定位所选设备",
+                            "Найти выбранное устройство",
                             "icons/map_focus.svg",
                             palette.accent,
                         )
@@ -116,7 +116,7 @@ impl TileMap {
                     .child(
                         button(
                             "map-zoom-in-btn",
-                            "放大地图",
+                            "Увеличить карту",
                             "icons/plus.svg",
                             palette.text_primary,
                         )
@@ -126,7 +126,7 @@ impl TileMap {
                     .child(
                         button(
                             "map-zoom-out-btn",
-                            "缩小地图",
+                            "Уменьшить карту",
                             "icons/minus.svg",
                             palette.text_primary,
                         )
@@ -151,16 +151,16 @@ impl TileMap {
                 map.tiles.retry();
                 cx.notify();
             }))
-            .child("底图加载失败，点击重试")
+            .child("Не удалось загрузить карту — нажмите для повтора")
     }
 
     pub(super) fn scale_bar(&self, palette: ThemePalette) -> Div {
         let resolution = projection::meters_per_pixel(self.center_lat, self.zoom);
         let (meters, width) = scale_distance(resolution);
         let label = if meters >= 1000 {
-            format!("{} 公里", meters / 1000)
+            format!("{} км", meters / 1000)
         } else {
-            format!("{meters} 米")
+            format!("{meters} м")
         };
         div()
             .debug_selector(|| "map-scale".into())

@@ -14,24 +14,24 @@ mod linux {
         let config = env::var_os("XDG_CONFIG_HOME").map(PathBuf::from)
             .filter(|path| path.is_absolute())
             .or_else(|| env::var_os("HOME").map(PathBuf::from).map(|home| home.join(".config")))
-            .context("无法定位用户自启动配置目录")?;
+            .context("Не удалось определить каталог конфигурации автозапуска пользователя")?;
         Ok(config.join("autostart"))
     }
 
     fn launch_path() -> Result<PathBuf> {
         if let Some(path) = env::var_os("APPIMAGE").map(PathBuf::from) {
-            anyhow::ensure!(path.is_absolute() && path.is_file(), "AppImage 原文件已不存在");
+            anyhow::ensure!(path.is_absolute() && path.is_file(), "Исходный файл AppImage больше не существует");
             return Ok(path);
         }
         let exe = env::current_exe()?;
         anyhow::ensure!(!exe.components().any(|part| part.as_os_str().to_string_lossy().starts_with(".mount_")),
-            "无法定位 AppImage 原文件，不能使用临时挂载路径设置自启动");
+            "Не удалось найти исходный файл AppImage — автозапуск через временный смонтированный путь недоступен");
         Ok(exe)
     }
 
     fn quote_exec(path: &Path) -> Result<String> {
-        let path = path.to_str().context("自启动路径不是有效 UTF-8")?;
-        anyhow::ensure!(!path.chars().any(char::is_control), "自启动路径包含控制字符");
+        let path = path.to_str().context("Путь автозапуска не является корректным UTF-8")?;
+        anyhow::ensure!(!path.chars().any(char::is_control), "Путь автозапуска содержит управляющие символы");
         // Desktop Entry 先解析值转义，再解析 Exec 参数；百分号还需避免字段代码展开。
         let mut quoted = String::from("\"");
         for ch in path.chars() {
@@ -96,7 +96,7 @@ mod windows {
 
     fn launcher() -> Result<auto_launch::AutoLaunch> {
         let exe = std::env::current_exe()?;
-        let path = exe.to_str().context("无效的自启动路径")?;
+        let path = exe.to_str().context("Некорректный путь автозапуска")?;
         let quoted = format!("\"{path}\"");
         auto_launch::AutoLaunchBuilder::new()
             .set_app_name("XiaomiInterconnect")
@@ -119,7 +119,7 @@ mod windows {
             launcher.disable()?;
             anyhow::ensure!(
                 !launcher.is_enabled()?,
-                "仍存在系统级自启动项，请使用管理员权限清理旧版本设置"
+                "Остались системные элементы автозапуска: очистите настройки старой версии с правами администратора"
             );
         }
         Ok(())
@@ -138,18 +138,18 @@ mod macos {
     fn launch_agents_dir(home: Option<&Path>) -> Result<PathBuf> {
         let home = home
             .filter(|path| path.is_absolute())
-            .context("无法定位 macOS 用户主目录以配置自启动")?;
+            .context("Не удалось определить домашний каталог macOS для настройки автозапуска")?;
         Ok(home.join("Library/LaunchAgents"))
     }
 
     /// 校验并返回无双引号包裹的可执行文件路径（LaunchAgent `ProgramArguments` 直接接收原始路径）。
     fn resolve_launch_executable(exe: &Path) -> Result<String> {
-        anyhow::ensure!(exe.is_absolute(), "macOS 自启动可执行路径必须为绝对路径");
-        let path = exe.to_str().context("自启动路径不是有效 UTF-8")?;
-        anyhow::ensure!(!path.is_empty(), "自启动路径为空");
+        anyhow::ensure!(exe.is_absolute(), "Путь автозапуска macOS должен быть абсолютным");
+        let path = exe.to_str().context("Путь автозапуска не является корректным UTF-8")?;
+        anyhow::ensure!(!path.is_empty(), "Путь автозапуска пуст");
         anyhow::ensure!(
             !path.chars().any(char::is_control),
-            "自启动路径包含控制字符"
+            "Путь автозапуска содержит управляющие символы"
         );
         Ok(path.to_owned())
     }
@@ -301,7 +301,7 @@ pub fn is_enabled() -> Result<bool> {
     #[cfg(target_os = "macos")]
     return macos::is_enabled();
     #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
-    anyhow::bail!("当前平台暂不支持开机自启动设置")
+    anyhow::bail!("На этой платформе автозапуск при входе пока не поддерживается")
 }
 
 pub fn set_enabled(enabled: bool) -> Result<()> {
@@ -314,6 +314,6 @@ pub fn set_enabled(enabled: bool) -> Result<()> {
     #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
     {
         let _ = enabled;
-        anyhow::bail!("当前平台暂不支持开机自启动设置")
+        anyhow::bail!("На этой платформе автозапуск при входе пока не поддерживается")
     }
 }

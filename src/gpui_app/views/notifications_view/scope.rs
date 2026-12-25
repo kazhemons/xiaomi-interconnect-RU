@@ -254,16 +254,16 @@ pub(super) fn resolve_empty_state_copy(
     relay_statuses: &[ClientStatus],
 ) -> (String, String) {
     if !query_empty {
-        return ("未找到匹配通知".to_string(), String::new());
+        return ("Подходящих уведомлений не найдено".to_string(), String::new());
     }
     if *scope == NotificationDeviceScope::All {
         return (
-            "暂无通知".to_string(),
-            "已连接设备收到短信、验证码或应用消息时自动同步至此".to_string(),
+            "Уведомлений пока нет".to_string(),
+            "SMS, коды и сообщения подключённых устройств будут приходить сюда".to_string(),
         );
     }
 
-    let title = format!("暂无来自 {scope_label} 的通知");
+    let title = format!("Нет уведомлений от {scope_label}");
     if let NotificationDeviceScope::DeviceId(target_id) = scope {
         if let Some(status) = relay_statuses.iter().find(|s| {
             s.peer_id.trim().eq_ignore_ascii_case(target_id) && s.phase != ClientPhase::Ready
@@ -277,9 +277,9 @@ pub(super) fn resolve_empty_state_copy(
         .find(|opt| opt.scope.matches_option(scope))
         .is_some_and(|opt| opt.connected);
     let subtitle = if is_connected {
-        "该设备收到短信、验证码或应用消息时自动同步至此"
+        "SMS, коды и сообщения приложений этого устройства будут приходить сюда"
     } else {
-        "设备离线，重新连接后将自动同步新通知"
+        "Устройство офлайн — новые уведомления синхронизируются после переподключения"
     };
     (title, subtitle.to_string())
 }
@@ -330,10 +330,10 @@ mod tests {
         let mut snapshot = AppSnapshot::default();
         snapshot
             .devices
-            .push(sample_device("fixture-peer", "示例手机", true));
+            .push(sample_device("fixture-peer", "Пример смартфона", true));
         snapshot.notification_sources.push(NotificationSource {
             id: 1,
-            device_name: "示例用户的示例手机".into(),
+            device_name: "Пример смартфона пользователя".into(),
             peer_id: String::new(),
         });
         let mut index = ScopeIndex::default();
@@ -360,10 +360,10 @@ mod tests {
         let mut snapshot = AppSnapshot::default();
         snapshot
             .devices
-            .push(sample_device("fixture-tablet", "示例平板", true));
+            .push(sample_device("fixture-tablet", "Пример планшета", true));
         snapshot.notification_sources.push(NotificationSource {
             id: 1,
-            device_name: "示例手机".into(),
+            device_name: "Пример смартфона".into(),
             peer_id: "fixture-phone".into(),
         });
         let mut index = ScopeIndex::default();
@@ -372,7 +372,7 @@ mod tests {
 
         snapshot.notification_sources.push(NotificationSource {
             id: 2,
-            device_name: "示例平板".into(),
+            device_name: "Пример планшета".into(),
             peer_id: "fixture-tablet".into(),
         });
         index.update(&snapshot, &NotificationDeviceScope::All);
@@ -386,24 +386,24 @@ mod tests {
 
     #[test]
     fn device_options_merge_online_device_with_stripped_history_and_keep_offline_history() {
-        let devices = vec![sample_device("DEV-01", "测试用户的示例手机", true)];
+        let devices = vec![sample_device("DEV-01", "Тестовый смартфон пользователя", true)];
         let notifications = vec![
             sample_notification(
                 1,
-                "示例聊天",
-                "联系人A",
-                "第一条",
-                "示例手机",
+                "Пример чата",
+                "Контакт A",
+                "Первая",
+                "Пример смартфона",
                 "dev-01",
                 "20:22",
             ),
-            sample_notification(2, "示例聊天", "联系人B", "第二条", "示例手机", "", "20:23"),
+            sample_notification(2, "Пример чата", "Контакт B", "Вторая", "Пример смартфона", "", "20:23"),
             sample_notification(
                 3,
-                "示例邮箱",
-                "收件箱",
-                "第三条",
-                "离线平板",
+                "Пример почты",
+                "Входящие",
+                "Третья",
+                "Офлайн-планшет",
                 "DEV-02",
                 "19:00",
             ),
@@ -422,7 +422,7 @@ mod tests {
             options[1].scope,
             NotificationDeviceScope::DeviceId("DEV-02".into())
         );
-        assert_eq!(options[1].label, "离线平板");
+        assert_eq!(options[1].label, "Офлайн-планшет");
         assert_eq!(options[1].count, 1);
         assert!(!options[1].connected);
     }
@@ -431,12 +431,12 @@ mod tests {
     fn non_notification_devices_like_pc_are_excluded_from_discovered_options() {
         let pc = DeviceInfo::from_json(&json!({
             "device_id": "PC-01",
-            "device_name": "示例电脑",
+            "device_name": "Пример компьютера",
             "device_type": "xiaomi_pc",
             "connection_state": "connected",
             "sync_capable": true,
         }));
-        let phone = sample_device("DEV-01", "示例手机", true);
+        let phone = sample_device("DEV-01", "Пример смартфона", true);
         let options = build_device_options(&[pc, phone], &[]);
         assert_eq!(options.len(), 1);
         assert_eq!(
@@ -447,24 +447,24 @@ mod tests {
 
     #[test]
     fn scope_matching_supports_all_device_id_and_legacy_name_fallback() {
-        let devices = vec![sample_device("DEV-01", "测试用户的示例手机", true)];
+        let devices = vec![sample_device("DEV-01", "Тестовый смартфон пользователя", true)];
         let notifications = vec![
             sample_notification(
                 1,
-                "示例聊天",
-                "联系人A",
-                "正文1",
-                "示例手机",
+                "Пример чата",
+                "Контакт A",
+                "Текст 1",
+                "Пример смартфона",
                 "DEV-01",
                 "20:22",
             ),
-            sample_notification(2, "示例聊天", "联系人B", "正文2", "示例手机", "", "20:23"),
+            sample_notification(2, "Пример чата", "Контакт B", "Текст 2", "Пример смартфона", "", "20:23"),
             sample_notification(
                 3,
-                "示例邮箱",
-                "收件箱",
-                "正文3",
-                "另一台设备",
+                "Пример почты",
+                "Входящие",
+                "Текст 3",
+                "Другое устройство",
                 "DEV-02",
                 "19:00",
             ),
@@ -515,8 +515,8 @@ mod tests {
     fn resolve_effective_scope_falls_back_to_all_when_device_disappears() {
         let options = vec![NotificationDeviceOption {
             scope: NotificationDeviceScope::DeviceId("DEV-01".into()),
-            label: "示例手机".into(),
-            match_name: "示例手机".into(),
+            label: "Пример смартфона".into(),
+            match_name: "Пример смартфона".into(),
             count: 0,
             connected: true,
         }];
@@ -537,24 +537,24 @@ mod tests {
     fn empty_state_copy_prefers_relay_permission_hint_for_single_device() {
         let options = vec![NotificationDeviceOption {
             scope: NotificationDeviceScope::DeviceId("DEV-01".into()),
-            label: "示例手机".into(),
-            match_name: "示例手机".into(),
+            label: "Пример смартфона".into(),
+            match_name: "Пример смартфона".into(),
             count: 0,
             connected: true,
         }];
         let statuses = vec![ClientStatus {
             peer_id: "dev-01".into(),
             phase: ClientPhase::PermissionDenied,
-            description: "等待手机授予通知流转权限，授权后将继续协商",
+            description: "Ожидание разрешения на пересылку уведомлений от телефона — после предоставления доступа согласование продолжится",
         }];
         let (title, subtitle) = resolve_empty_state_copy(
             &NotificationDeviceScope::DeviceId("DEV-01".into()),
-            "示例手机",
+            "Пример смартфона",
             true,
             &options,
             &statuses,
         );
-        assert_eq!(title, "暂无来自 示例手机 的通知");
+        assert_eq!(title, "Нет уведомлений от тестового смартфона");
         assert_eq!(subtitle, statuses[0].description);
     }
 }

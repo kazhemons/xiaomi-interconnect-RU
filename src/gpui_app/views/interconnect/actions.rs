@@ -29,13 +29,13 @@ impl InterconnectView {
             };
             let _ = this.update(cx, |this, cx| {
                 if let Err(error) = result {
-                    this.report_error("响铃操作", error, cx);
+                    this.report_error("Операции звонка", error, cx);
                 } else {
                     this.show_toast(
                         if next_ring {
-                            format!("已向「{dev_name_toast}」发起响铃查找（再按一次停止）")
+                            format!("Звонок-поиск отправлен на «{dev_name_toast}» (ещё раз — чтобы остановить)")
                         } else {
-                            format!("已请求停止「{dev_name_toast}」响铃查找，等待设备确认")
+                            format!("Остановить звонок-поиск на «{dev_name_toast}» запрошено, ожидание подтверждения")
                         },
                         cx,
                     );
@@ -80,15 +80,15 @@ impl InterconnectView {
                     Ok(()) => {
                         this.show_toast(
                             if next_mirror {
-                                format!("已向「{dev_name_toast}」发起镜像投屏请求")
+                                format!("Запрошена трансляция экрана на «{dev_name_toast}»")
                             } else {
-                                format!("已请求停止「{dev_name_toast}」投屏")
+                                format!("Остановить трансляцию на «{dev_name_toast}» запрошено")
                             },
                             cx,
                         );
                     }
                     Err(err) => {
-                        this.report_error("投屏操作", err, cx);
+                        this.report_error("Операции трансляции", err, cx);
                     }
                 }
                 cx.notify();
@@ -101,7 +101,7 @@ impl InterconnectView {
         let client = self.client.clone();
         cx.spawn(async move |this, cx| {
             if let Err(error) = client.mirror().close_session(id).await {
-                let _ = this.update(cx, |this, cx| this.report_error("关闭投屏窗口", error, cx));
+                let _ = this.update(cx, |this, cx| this.report_error("Закрыть окно трансляции", error, cx));
             }
         })
         .detach();
@@ -119,7 +119,7 @@ impl InterconnectView {
             let res = client.mirror().navigate(id, command).await;
             let _ = this.update(cx, |this, cx| {
                 if let Err(err) = res {
-                    this.report_error(&format!("发送「{label}」指令"), err, cx);
+                    this.report_error(&format!("Отправить команду «{label}»"), err, cx);
                 }
                 cx.notify();
             });
@@ -133,8 +133,8 @@ impl InterconnectView {
             let result = client.mirror().request_idr(id).await;
             let _ = this.update(cx, |this, cx| {
                 match result {
-                    Ok(()) => this.show_toast("已请求刷新此窗口画面", cx),
-                    Err(err) => this.report_error("请求关键帧", err, cx),
+                    Ok(()) => this.show_toast("Обновление изображения этого окна запрошено", cx),
+                    Err(err) => this.report_error("Запрос ключевых кадров", err, cx),
                 }
                 cx.notify();
             });
@@ -162,7 +162,7 @@ impl InterconnectView {
             drop(command);
             let _ = this.update(cx, |this, cx| {
                 if let Err(err) = res {
-                    this.report_error("切换窗口声音", err, cx);
+                    this.report_error("Переключить звук окна", err, cx);
                 }
                 cx.notify();
             });
@@ -195,15 +195,15 @@ impl InterconnectView {
                     Ok(()) => {
                         this.show_toast(
                             if next_open {
-                                format!("已向「{dev_name_toast}」请求开启手机热点")
+                                format!("У «{dev_name_toast}» запрошено включение точки доступа")
                             } else {
-                                format!("已向「{dev_name_toast}」请求关闭手机热点")
+                                format!("У «{dev_name_toast}» запрошено выключение точки доступа")
                             },
                             cx,
                         );
                     }
                     Err(err) => {
-                        this.report_error("手机热点操作", err, cx);
+                        this.report_error("Операции с точкой доступа телефона", err, cx);
                     }
                 }
                 cx.notify();
@@ -228,10 +228,10 @@ impl InterconnectView {
                 });
                 match res {
                     Ok(()) => {
-                        this.show_toast(format!("正在连接「{device_name}」的热点 Wi-Fi…"), cx);
+                        this.show_toast(format!("Подключение к Wi-Fi точки доступа «{device_name}»…"), cx);
                     }
                     Err(err) => {
-                        this.report_error("连接手机热点 Wi-Fi", err, cx);
+                        this.report_error("Подключить Wi-Fi точки доступа телефона", err, cx);
                     }
                 }
                 cx.notify();
@@ -255,10 +255,10 @@ impl InterconnectView {
                 this.refresh_now(Domain::Mirror, cx);
                 match res {
                     Ok(()) => {
-                        this.show_toast(format!("已请求在独立窗口打开「{app_label}」"), cx);
+                        this.show_toast(format!("Открыть «{app_label}» в отдельном окне запрошено"), cx);
                     }
                     Err(err) => {
-                        this.report_error(&format!("打开「{app_label}」"), err, cx);
+                        this.report_error(&format!("Открыть «{app_label}»"), err, cx);
                     }
                 }
                 cx.notify();
@@ -273,7 +273,7 @@ impl InterconnectView {
             return;
         }
         self.device_refresh_in_flight = true;
-        self.show_toast("正在强制刷新设备状态…", cx);
+        self.show_toast("Принудительное обновление статуса устройств…", cx);
         let client = self.client.clone();
         cx.spawn(async move |this, cx| {
             let result = client.device().refresh().await;
@@ -281,8 +281,8 @@ impl InterconnectView {
                 this.device_refresh_in_flight = false;
                 this.refresh_now(Domain::Device, cx);
                 match result {
-                    Ok(_) => this.show_toast("已请求刷新设备状态", cx),
-                    Err(error) => this.report_error("强制刷新", error, cx),
+                    Ok(_) => this.show_toast("Обновление статуса устройств запрошено", cx),
+                    Err(error) => this.report_error("Принудительное обновление", error, cx),
                 }
                 cx.notify();
             });

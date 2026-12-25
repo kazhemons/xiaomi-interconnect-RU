@@ -209,10 +209,10 @@ impl BleView {
     /// 状态的中文标签（未知状态原样返回）。
     pub fn state_label(&self) -> &str {
         match self.state.as_str() {
-            "running" => "运行中",
-            "not_started" => "未启动",
-            "unsupported" => "平台/硬件不支持",
-            "failed" => "启动失败",
+            "running" => "Работает",
+            "not_started" => "Не запущено",
+            "unsupported" => "Платформа/оборудование не поддерживаются",
+            "failed" => "Сбой запуска",
             other => other,
         }
     }
@@ -301,12 +301,12 @@ impl P2pJoinView {
     /// 结果为中文短语；`ok` 返回「成功」。
     pub fn result_label(&self) -> &'static str {
         match self.result.as_str() {
-            "ok" => "成功",
-            "scan_miss" => "未发现网络",
-            "auth_failed" => "密钥错误",
-            "connect_timeout" => "连接超时",
-            "no_dhcp_lease" => "未获取地址",
-            _ => "已中止",
+            "ok" => "Успех",
+            "scan_miss" => "Сеть не найдена",
+            "auth_failed" => "Ошибка ключа",
+            "connect_timeout" => "Таймаут подключения",
+            "no_dhcp_lease" => "Адрес не получен",
+            _ => "Прервано",
         }
     }
 }
@@ -423,10 +423,10 @@ impl P2pView {
 
     pub fn state_label(&self) -> &str {
         match self.state.as_str() {
-            "ready" => "后端可用",
-            "unsupported" => "平台/硬件不支持",
-            "failed" => "探测失败",
-            _ => "未探测",
+            "ready" => "Бэкенд доступен",
+            "unsupported" => "Платформа/оборудование не поддерживаются",
+            "failed" => "Зондирование не удалось",
+            _ => "Не проверялось",
         }
     }
 
@@ -444,27 +444,27 @@ impl P2pView {
 
     pub fn preference_label(&self) -> &'static str {
         match self.preference.as_str() {
-            "always" => "始终",
-            "never" => "从不",
-            _ => "自动（同网不升级）",
+            "always" => "Всегда",
+            "never" => "Никогда",
+            _ => "Авто (без апгрейда в одной сети)",
         }
     }
 
     /// 「声明 P2P 介质」行的取值，附带不声明的原因。
     pub fn advertised_medium_label(&self) -> String {
         if self.advertised_medium {
-            return "是".to_owned();
+            return "Да".to_owned();
         }
         match self.state.as_str() {
-            _ if self.preference == "never" => "否（策略 MISHARE_P2P=never）".to_owned(),
-            "unsupported" => "否（平台不支持）".to_owned(),
-            "failed" => "否（探测失败）".to_owned(),
+            _ if self.preference == "never" => "Нет (политика MISHARE_P2P=never)".to_owned(),
+            "unsupported" => "Нет (платформа не поддерживается)".to_owned(),
+            "failed" => "Нет (зондирование не удалось)".to_owned(),
             "ready" if self.preference == "auto" && self.lan_peer => {
-                "否（对端在同一局域网：直传）".to_owned()
+                "Нет (получатель в той же LAN: прямая передача)".to_owned()
             }
-            "ready" if self.preference == "auto" => "否".to_owned(),
-            "ready" => "否".to_owned(),
-            _ => "否（未探测）".to_owned(),
+            "ready" if self.preference == "auto" => "Нет".to_owned(),
+            "ready" => "Нет".to_owned(),
+            _ => "Нет (не проверялось)".to_owned(),
         }
     }
 
@@ -498,14 +498,14 @@ impl P2pView {
     /// 「上次加入」行的取值。
     pub fn last_join_label(&self) -> String {
         let Some(join) = self.last_join.as_ref() else {
-            return "未发生".to_owned();
+            return "Не происходило".to_owned();
         };
         let ssid = truncate_chars(&join.ssid, 24);
         let seconds = join.elapsed_ms as f64 / 1000.0;
         if join.succeeded() {
-            format!("{ssid} · 成功 · {seconds:.1} s")
+            format!("{ssid} · успех · {seconds:.1} с")
         } else {
-            format!("{ssid} · 失败（{}）· {seconds:.1} s", join.result_label())
+            format!("{ssid} · сбой ({}) · {seconds:.1} с", join.result_label())
         }
     }
 
@@ -513,7 +513,7 @@ impl P2pView {
     pub fn join_stats_label(&self) -> String {
         // 计数在“开始”和“结束”各写一次，正在进行的尝试不能算成功，因此报
         // 尝试/失败而不是成功/失败。
-        format!("尝试 {} / 失败 {}", self.joins, self.failures)
+        format!("Попыток {} / сбоев {}", self.joins, self.failures)
     }
 
     /// 供「复制诊断」使用的机器可读摘要（单行，缺值 `-`）。

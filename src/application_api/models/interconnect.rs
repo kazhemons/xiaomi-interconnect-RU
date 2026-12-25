@@ -180,12 +180,12 @@ impl HotspotDeviceView {
             return msg.to_owned();
         }
         if let Some(status) = self.route_status {
-            return format!("手机拒绝热点逻辑通道（status={status}）");
+            return format!("Телефон отклонил логический канал точки доступа (status={status})");
         }
         if let Some(code) = self.error_status.filter(|&c| c != 0) {
-            return format!("手机开启个人热点失败（错误码 {code}）");
+            return format!("Не удалось включить точку доступа телефона (код ошибки {code})");
         }
-        "手机个人热点开启失败，请确认设备在线后重试".to_owned()
+        "Не удалось включить точку доступа телефона — убедитесь, что устройство онлайн, и повторите".to_owned()
     }
 
     pub fn band_label(&self) -> Option<&'static str> {

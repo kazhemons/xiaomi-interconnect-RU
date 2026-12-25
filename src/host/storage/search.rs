@@ -78,7 +78,7 @@ impl SearchIndex {
         let mut bits = vec![0u8; len];
         let mut used = 0;
         let lower = content.to_lowercase();
-        let filename = Path::new(content).file_name().and_then(|n| n.to_str()).unwrap_or("文件");
+        let filename = Path::new(content).file_name().and_then(|n| n.to_str()).unwrap_or("Файл");
         // 文件名的空值回退和依赖上下文的 Unicode 小写也须与界面的精确匹配一致。
         let extra = (filename != content).then(|| filename.to_lowercase())
             .filter(|name| !lower.contains(name));

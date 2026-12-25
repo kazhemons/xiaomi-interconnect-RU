@@ -46,7 +46,7 @@ pub(crate) struct ClipboardView {
 impl_page_services!(ClipboardView);
 impl ClipboardView {
     pub(crate) fn new(services: ViewServices, cx: &mut Context<Self>) -> Self {
-        let search_input = cx.new(|cx| TextInput::new(cx, "搜索剪贴板…", false).with_tab_index(10));
+        let search_input = cx.new(|cx| TextInput::new(cx, "Поиск в буфере…", false).with_tab_index(10));
         let item_detail_text_input = cx.new(|cx| {
             TextInput::new(cx, "", false)
                 .with_multiline(true)
@@ -169,7 +169,7 @@ impl WorkspacePage for ClipboardView {
     }
     fn refresh(&mut self, cx: &mut Context<Self>) {
         self.refresh_now(Domain::Clipboard, cx);
-        self.show_toast("正在刷新状态", cx);
+        self.show_toast("Обновление статуса", cx);
     }
 }
 impl Render for ClipboardView {
@@ -250,9 +250,9 @@ impl ClipboardView {
                                         reset_scroll("clipboard-virtual-list");
                                         this.show_toast(
                                             if this.clipboard_sort_asc {
-                                                "已切换为最早记录优先"
+                                                "Включён приоритет старых записей"
                                             } else {
-                                                "已切换为最新记录优先"
+                                                "Включён приоритет свежих записей"
                                             },
                                             cx,
                                         );
@@ -269,7 +269,7 @@ impl ClipboardView {
                                 row.child(
                                     ui_clear_history_button(
                                         "bottom-clear-rose-btn",
-                                        "清空剪贴板历史",
+                                        "Очистить историю буфера",
                                         clear_confirming,
                                         palette,
                                     )
@@ -297,9 +297,9 @@ impl ClipboardView {
                     .child(PageLayout::empty_state(
                         SidebarNavItem::Clipboard,
                         if !self.search_query.is_empty() {
-                            "没有匹配的剪贴板记录"
+                            "Подходящих записей буфера нет"
                         } else {
-                            "暂无剪贴板记录"
+                            "Записей буфера пока нет"
                         },
                         "",
                         palette,
@@ -410,7 +410,7 @@ impl ClipboardView {
                                 .child(
                                     ui_button(
                                         "detail-fav-btn",
-                                        if is_fav { "已收藏" } else { "收藏" },
+                                        if is_fav { "В избранном" } else { "В избранное" },
                                         if is_fav {
                                             ButtonVariant::AccentTint
                                         } else {
@@ -429,7 +429,7 @@ impl ClipboardView {
                                     row.child(
                                         ui_button(
                                             "detail-open-dir-btn",
-                                            "所在目录",
+                                            "Каталог",
                                             ButtonVariant::Subtle,
                                             ButtonSize::Sm,
                                             palette,
@@ -440,7 +440,7 @@ impl ClipboardView {
                                                     SystemApi::open_local_path(&dir_path)
                                                 {
                                                     this.show_toast(
-                                                        format!("打开目录失败：{err}"),
+                                                        format!("Не удалось открыть каталог: {err}"),
                                                         cx,
                                                     );
                                                 }
@@ -451,7 +451,7 @@ impl ClipboardView {
                                 .child(
                                     ui_button(
                                         "detail-copy-btn",
-                                        "复制",
+                                        "Копировать",
                                         ButtonVariant::Primary,
                                         ButtonSize::Sm,
                                         palette,
@@ -466,9 +466,9 @@ impl ClipboardView {
                                     ui_button(
                                         "detail-del-btn",
                                         if del_confirming {
-                                            "确认删除"
+                                            "Подтвердить удаление"
                                         } else {
-                                            "删除"
+                                            "Удалить"
                                         },
                                         ButtonVariant::DangerTint,
                                         ButtonSize::Sm,
@@ -494,7 +494,7 @@ impl ClipboardView {
                             .bg(palette.warning_bg)
                             .text_size(px(FONT_BODY_SM))
                             .text_color(palette.warning)
-                            .child("本地缓存文件已被系统清理或移动，当前仅保留原始路径记录。"),
+                            .child("Кэшированный файл удалён или перемещён системой; сохранена только запись исходного пути."),
                     )
                 })
                 .child(if item.is_image() && exists {

@@ -70,7 +70,7 @@ impl InterconnectView {
                 .justify_center()
                 .text_size(px(FONT_BODY_COMPACT))
                 .text_color(palette.text_secondary)
-                .child("暂时找不到这台设备，请返回设备互联重新发现")
+                .child("Устройство пока не найдено — вернитесь в «Экосистема» и повторите обнаружение")
                 .into_any_element();
         };
         let device_id = device.id.as_str();

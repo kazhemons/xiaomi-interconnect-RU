@@ -541,7 +541,7 @@ pub(crate) fn reset_device_to_idle(dev: &mut HotspotDeviceState) {
 pub(crate) fn format_route_failure_message(status: Option<u32>, detail: Option<&str>) -> String {
     match status {
         Some(15021) => {
-            "手机拒绝热点逻辑通道（status=15021），请确认手机已开启小米互联与个人热点权限"
+            "Телефон отклонил логический канал точки доступа (status=15021) — убедитесь, что интерконнект и разрешения точки доступа включены"
                 .to_owned()
         }
         Some(52019) => {

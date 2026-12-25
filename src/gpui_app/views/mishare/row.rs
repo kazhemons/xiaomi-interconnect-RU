@@ -14,10 +14,10 @@ use gpui::{div, prelude::*, px, Context, Div, FontWeight, Role};
 
 fn direction(item: &MiShareTransferView) -> String {
     match (item.is_inbound, item.peer_device_name.as_str()) {
-        (true, "") => "接收".into(),
-        (false, "") => "发送".into(),
-        (true, name) => format!("来自 {name}"),
-        (false, name) => format!("发往 {name}"),
+        (true, "") => "Получить".into(),
+        (false, "") => "Отправить".into(),
+        (true, name) => format!("От {name}"),
+        (false, name) => format!("Отправить для {name}"),
     }
 }
 
@@ -163,7 +163,7 @@ impl MiShareView {
                     palette,
                 )
                 .role(Role::Button)
-                .aria_label("取消传输")
+                .aria_label("Отменить передачу")
                 .rounded_full()
                 .bg(palette.subtle_btn_bg)
                 .on_click(cx.listener(move |this, _, _, cx| {
@@ -189,7 +189,7 @@ impl MiShareView {
                 .child(
                     ui_button(
                         ("mishare-row-open-file", idx),
-                        "打开",
+                        "Открыть",
                         ButtonVariant::Subtle,
                         ButtonSize::Sm,
                         palette,
@@ -199,7 +199,7 @@ impl MiShareView {
                     .rounded_full()
                     .px_4()
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        this.open_path(&file, "文件", cx);
+                        this.open_path(&file, "Файл", cx);
                     })),
                 )
                 .when_some(parent, |row, dir| {
@@ -212,18 +212,18 @@ impl MiShareView {
                         )
                         .role(Role::Button)
                         .debug_selector(|| format!("mishare-directory-{idx}"))
-                        .aria_label("打开所在目录")
+                        .aria_label("Открыть каталог")
                         .rounded_full()
                         .on_click(cx.listener(move |this, _, _, cx| {
-                            this.open_path(&dir, "目录", cx);
+                            this.open_path(&dir, "Каталог", cx);
                         })),
                     )
                 })
         } else {
-            actions.child(status("文件不可用", palette.text_secondary))
+            actions.child(status("Файл недоступен", palette.text_secondary))
         };
         actions.child(
-            record_delete_button(("mishare-row-delete", idx), "删除记录", palette)
+            record_delete_button(("mishare-row-delete", idx), "Удалить запись", palette)
                 .debug_selector(|| format!("mishare-delete-{idx}"))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.run_action(TransferAction::Remove(id.clone()), cx);

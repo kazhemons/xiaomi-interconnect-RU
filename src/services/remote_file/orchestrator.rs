@@ -180,7 +180,7 @@ impl RemoteFileRouteOrchestrator {
                 tracing::info!(
                     %device_id,
                     svc = %service_name,
-                    "手机返回 status=52019 (trust_level mismatch)，自动切换 TRUST_SHARED (0x28) 重试"
+                    "Телефон вернул status=52019 (несовпадение trust_level) — автопереключение на TRUST_SHARED (0x28) и повтор"
                 );
                 self.pending.push(ScheduledRouteAction {
                     due_at: now,
@@ -198,7 +198,7 @@ impl RemoteFileRouteOrchestrator {
                 ?status,
                 %reason,
                 retries_left = self.control_retries_left,
-                "DistributedFile 控制通道打开失败，等待手机端服务拉起后重试"
+                "Не удалось открыть канал управления DistributedFile — повтор после запуска сервиса на телефоне"
             );
             self.pending.push(ScheduledRouteAction {
                 due_at: now + CONTROL_COLD_START_RETRY_DELAY,
@@ -215,7 +215,7 @@ impl RemoteFileRouteOrchestrator {
                 ?status,
                 %reason,
                 retries_left = self.data_retries_left,
-                "DistributedFileServer 数据通道打开失败，延迟后重试"
+                "Не удалось открыть канал данных DistributedFileServer — повтор с задержкой"
             );
             self.pending.push(ScheduledRouteAction {
                 due_at: now + DATA_COLD_START_RETRY_DELAY,
@@ -225,14 +225,14 @@ impl RemoteFileRouteOrchestrator {
         }
 
         let detail = match (status, reason.trim()) {
-            (Some(code), "") => format!("手机端拒绝 {service_name} 通道连接 (status={code})"),
+            (Some(code), "") => format!("Телефон отклонил подключение канала {service_name} (status={code})"),
             (Some(code), msg) => {
-                format!("手机端拒绝 {service_name} 通道连接 (status={code}, {msg})")
+                format!("Телефон отклонил подключение канала {service_name} (status={code}, {msg})")
             }
-            (None, "") => format!("{service_name} 通道建立失败"),
-            (None, msg) => format!("{service_name} 通道建立失败 ({msg})"),
+            (None, "") => format!("Не удалось установить канал {service_name}"),
+            (None, msg) => format!("Не удалось установить канал {service_name} ({msg})"),
         };
-        tracing::warn!(%device_id, svc = %service_name, ?status, %reason, "远程文件通道重试耗尽");
+        tracing::warn!(%device_id, svc = %service_name, ?status, %reason, "Повторы файлового канала исчерпаны");
         self.last_reported_error = Some(detail.clone());
         if let Some(service) = &self.service {
             service.record_channel_error(&device_id, detail.clone());
@@ -268,13 +268,13 @@ mod tests {
         let control = orch.take_due_actions(now).pop().unwrap();
         orch.on_route_confirmed_at(&control.service_name, peer, control.trust_level, now);
         orch.on_route_failed_at(&control.service_name, peer, control.trust_level,
-            Some(STATUS_CHANNEL_MISMATCH_TRUST_LEVEL), "模拟协商撤销", now);
+            Some(STATUS_CHANNEL_MISMATCH_TRUST_LEVEL), "Имитация отзыва согласования", now);
         let actions = orch.take_due_actions(now);
         assert_eq!(actions.len(), 1);
         assert_eq!(actions[0].service_name, DISTRIBUTED_FILE_FULL_SERVICE_NAME);
         orch.on_route_confirmed_at(&actions[0].service_name, peer, actions[0].trust_level, now);
         assert_eq!(orch.take_due_actions(now)[0].service_name, DISTRIBUTED_FILE_DATA_SERVICE_NAME);
-        orch.interrupt(peer, "模拟断连");
+        orch.interrupt(peer, "Имитация разрыва");
         assert!(orch.has_terminal_error());
         assert!(orch.take_due_actions(now + Duration::from_secs(100)).is_empty());
     }

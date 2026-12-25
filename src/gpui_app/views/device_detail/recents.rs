@@ -37,14 +37,14 @@ impl DeviceDetail<'_> {
             .id(key)
             .debug_selector(|| key.into())
             .role(Role::Button)
-            .aria_label("刷新最近应用")
+            .aria_label("Обновить последние приложения")
             .h(px(28.0))
             .px_1p5()
             .flex()
             .items_center()
             .rounded(px(RADIUS_MD))
             .text_color(palette.text_secondary)
-            .child(if loading { "同步中…" } else { "刷新" })
+            .child(if loading { "Синхронизация…" } else { "Обновить" })
             .ml_auto()
             .when(count > 0 && !expanded, |button| {
                 button
@@ -78,9 +78,9 @@ impl DeviceDetail<'_> {
                 palette.text_muted
             })
             .child(if count == 0 && !loading {
-                "暂无最近应用"
+                "Последних приложений пока нет"
             } else {
-                "最近应用"
+                "Последние приложения"
             });
         let grid = if expanded {
             Some(
@@ -108,9 +108,9 @@ impl DeviceDetail<'_> {
                         .role(Role::Button)
                         .aria_expanded(expanded)
                         .aria_label(if expanded {
-                            "收起最近应用"
+                            "Свернуть последние приложения"
                         } else {
-                            "查看全部最近应用"
+                            "Все последние приложения"
                         })
                         .when(sync.available(), |button| button.ml_2())
                         .when(!sync.available(), |button| button.ml_auto())
@@ -127,7 +127,7 @@ impl DeviceDetail<'_> {
                             this.recent_apps_expanded = !this.recent_apps_expanded;
                             cx.notify();
                         }))
-                        .child(if expanded { "收起" } else { "查看全部" }),
+                        .child(if expanded { "Свернуть" } else { "Показать все" }),
                 )
             });
         Some(
@@ -186,7 +186,7 @@ impl DeviceDetail<'_> {
             .id(("dev-detail-open-recent-app-btn", index))
             .debug_selector(|| format!("dev-detail-app-{index}"))
             .role(Role::Button)
-            .aria_label(format!("在独立窗口打开{label}"))
+            .aria_label(format!("Открыть {label} в отдельном окне"))
             .w(px(if expanded { 128.0 } else { 38.0 }))
             .h(px(if expanded { 38.0 } else { 34.0 }))
             .rounded(px(RADIUS_MD))
@@ -232,7 +232,7 @@ impl DeviceDetail<'_> {
                     .text_size(px(FONT_BODY_LG))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(palette.text_primary)
-                    .child("最近剪贴板"),
+                    .child("Недавний буфер"),
             )
             .when(more || count > visible_rows, |row| {
                 row.child(
@@ -240,7 +240,7 @@ impl DeviceDetail<'_> {
                         .id("dev-detail-all-clip-btn")
                         .debug_selector(|| "dev-detail-all-clip-btn".into())
                         .role(Role::Button)
-                        .aria_label("查看全部剪贴板记录")
+                        .aria_label("Вся история буфера")
                         .px_1()
                         .h_full()
                         .flex()
@@ -252,7 +252,7 @@ impl DeviceDetail<'_> {
                         .on_click(cx.listener(|_, _, _, cx| {
                             cx.emit(PageEvent::Navigate(SidebarNavItem::Clipboard));
                         }))
-                        .child("查看全部"),
+                        .child("Показать все"),
                 )
             });
         div()
@@ -269,7 +269,7 @@ impl DeviceDetail<'_> {
             .child(heading)
             .map(|section| {
                 if count == 0 {
-                    return section.child(div().py_4().text_center().child("暂无剪贴板记录"));
+                    return section.child(div().py_4().text_center().child("Записей буфера пока нет"));
                 }
                 let height =
                     ClipboardRowScope::SingleDevice.row_height() * count.min(visible_rows) as f32;

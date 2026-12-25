@@ -52,11 +52,11 @@ impl CloudGalleryView {
         }
         if self.index.rows.is_empty() {
             let title = if self.cloud_syncing(cx) {
-                "正在同步云相册…"
+                "Синхронизация облачных альбомов…"
             } else if self.gallery_subtab == CloudGalleryTab::Videos {
-                "暂无视频"
+                "Видео пока нет"
             } else {
-                "暂无照片"
+                "Фотографий пока нет"
             };
             return div()
                 .w_full()
@@ -77,7 +77,7 @@ impl CloudGalleryView {
                                 .font_weight(gpui::FontWeight::SEMIBOLD)
                                 .text_color(palette.text_primary).child(day))
                             .child(div().text_size(px(FONT_CAPTION))
-                                .text_color(palette.text_muted).child(format!("{count} 项"))),
+                                .text_color(palette.text_muted).child(format!("{count} элементов"))),
                     )
                 })
                 .child(div().w_full().flex().gap(px(gap_px))
@@ -210,7 +210,7 @@ impl CloudGalleryView {
                         .child(
                             ui_button(
                                 "gal-wall-create-album-btn",
-                                "创建",
+                                "Создать",
                                 ButtonVariant::Primary,
                                 ButtonSize::Sm,
                                 palette,
@@ -222,7 +222,7 @@ impl CloudGalleryView {
                         .child(
                             ui_button(
                                 "gal-wall-cancel-album-btn",
-                                "取消",
+                                "Отмена",
                                 ButtonVariant::Ghost,
                                 ButtonSize::Sm,
                                 palette,
@@ -236,9 +236,9 @@ impl CloudGalleryView {
             })
             .when(snapshot.albums.is_empty(), |col| {
                 let title = if self.cloud_syncing(cx) {
-                    "正在同步云相册…"
+                    "Синхронизация облачных альбомов…"
                 } else {
-                    "暂无相册"
+                    "Альбомов пока нет"
                 };
                 col.child(div().w_full().px(layout.inset).child(ui_empty_state_card(
                     title, "", true, palette,
@@ -363,9 +363,9 @@ impl CloudGalleryView {
                                                                 },
                                                             ))
                                                             .child(if confirming {
-                                                                "确认删除"
+                                                                "Подтвердить удаление"
                                                             } else {
-                                                                "删除"
+                                                                "Удалить"
                                                             }),
                                                     )
                                                 }),
@@ -374,7 +374,7 @@ impl CloudGalleryView {
                                             div()
                                                 .text_size(px(FONT_CAPTION_COMPACT))
                                                 .text_color(palette.text_muted)
-                                                .child(format!("{} 项", alb.count)),
+                                                .child(format!("{} элементов", alb.count)),
                                         )
                                 });
                                 div()
@@ -415,8 +415,8 @@ impl CloudGalleryView {
         let panel = div().size_full().flex().flex_col().pb_3().gap_4();
         if count == 0 {
             return panel.px(layout.inset).child(ui_empty_state_card(
-                "暂无删除的内容",
-                "最近删除的照片和视频将在此保留 30 天",
+                "Удалённого пока нет",
+                "Фото и видео из «Недавно удалённых» хранятся здесь 30 дней",
                 false,
                 palette,
             ));
@@ -493,7 +493,7 @@ impl CloudGalleryView {
                                                 .bg(palette.media_video_scrim)
                                                 .text_size(px(FONT_XS))
                                                 .text_color(gpui::white())
-                                                .child(format!("还剩 {remain} 天")),
+                                                .child(format!("Осталось {remain} дн.")),
                                         ),
                                 )
                                 .child(
@@ -506,7 +506,7 @@ impl CloudGalleryView {
                                         .child(
                                             ui_button(
                                                 ("gal-trash-recover", idx),
-                                                "还原",
+                                                "Восстановить",
                                                 ButtonVariant::AccentTint,
                                                 ButtonSize::Sm,
                                                 palette,
@@ -525,7 +525,7 @@ impl CloudGalleryView {
                                         .child(
                                             ui_button(
                                                 ("gal-trash-purge", idx),
-                                                if confirming { "确认" } else { "永久删除" },
+                                                if confirming { "Подтвердить" } else { "Удалить навсегда" },
                                                 ButtonVariant::DangerTint,
                                                 ButtonSize::Sm,
                                                 palette,
@@ -566,7 +566,7 @@ impl CloudGalleryView {
                     .flex_shrink_0()
                     .text_size(px(FONT_BODY_SM))
                     .text_color(palette.text_muted)
-                    .child("最近删除内容最多保留 30 天，逾期将自动永久删除"),
+                    .child("Содержимое «Недавно удалённых» хранится до 30 дней, затем удаляется навсегда"),
             )
             .child(div().flex_1().min_h_0().w_full().child(list))
     }

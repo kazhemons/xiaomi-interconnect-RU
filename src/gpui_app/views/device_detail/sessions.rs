@@ -42,9 +42,9 @@ impl DeviceDetail<'_> {
                     .text_size(px(FONT_BODY_COMPACT))
                     .text_color(self.palette.text_primary)
                     .child(if frames > 0 {
-                        "正在投屏"
+                        "Трансляция"
                     } else {
-                        "正在连接投屏…"
+                        "Подключение трансляции…"
                     }),
             );
         }
@@ -60,24 +60,24 @@ impl DeviceDetail<'_> {
         let palette = self.palette;
         let id = session.id;
         let label = if session.screen_id == 0 {
-            "主屏".to_string()
+            "Основной экран".to_string()
         } else {
-            format!("应用窗口 {}", session.screen_id)
+            format!("Окно приложения {}", session.screen_id)
         };
         let audio = session.audio_enabled;
         let audio_label = match (session.screen_id, audio) {
-            (0, true) => "电脑发声",
-            (0, false) => "手机发声",
-            (_, true) => "本窗有声",
-            (_, false) => "本窗静音",
+            (0, true) => "Компьютер издаёт звук",
+            (0, false) => "Телефон издаёт звук",
+            (_, true) => "Звук в этом окне",
+            (_, false) => "Без звука в этом окне",
         };
         let button = |key: &'static str, label: &'static str, variant| {
             ui_button(key, label, variant, ButtonSize::Sm, palette)
         };
         let nav = [
-            ("mirror-back", "返回", MirrorNavigation::Back),
-            ("mirror-home", "桌面", MirrorNavigation::Home),
-            ("mirror-recents", "多任务", MirrorNavigation::Recents),
+            ("mirror-back", "Назад", MirrorNavigation::Back),
+            ("mirror-home", "Рабочий стол", MirrorNavigation::Home),
+            ("mirror-recents", "Многозадачность", MirrorNavigation::Recents),
         ];
         self.session_row()
             .id(SharedString::from(format!("mirror-window-{}", id.0)))
@@ -119,7 +119,7 @@ impl DeviceDetail<'_> {
             )
             .when(session.state == MirrorState::Streaming, |row| {
                 row.child(
-                    button("mirror-idr", "刷新画面", ButtonVariant::AccentTint).on_click(
+                    button("mirror-idr", "Обновить изображение", ButtonVariant::AccentTint).on_click(
                         cx.listener(move |this, _, _, cx| this.request_mirror_keyframe(id, cx)),
                     ),
                 )
@@ -127,7 +127,7 @@ impl DeviceDetail<'_> {
             .child(
                 button(
                     "close-mirror-session",
-                    "关闭此窗口",
+                    "Закрыть это окно",
                     ButtonVariant::DangerTint,
                 )
                 .on_click(cx.listener(move |this, _, _, cx| this.close_mirror_session(id, cx))),
@@ -141,16 +141,16 @@ impl DeviceDetail<'_> {
     ) -> Div {
         let palette = self.palette;
         let (title, color) = if hs.is_active() {
-            ("个人热点已开启", palette.connected)
+            ("Точка доступа включена", palette.connected)
         } else if hs.is_failed() {
-            ("个人热点开启失败", palette.danger)
+            ("Не удалось включить точку доступа", palette.danger)
         } else if hs.is_closing() {
-            ("正在关闭个人热点…", palette.warning)
+            ("Выключение точки доступа…", palette.warning)
         } else {
             let label = match hs.transport.as_deref() {
-                Some("ble") => "正在通过蓝牙请求开启个人热点…",
-                Some("wlan") => "正在通过局域网请求开启个人热点…",
-                _ => "正在请求开启个人热点…",
+                Some("ble") => "Запрошено включение точки доступа через Bluetooth…",
+                Some("wlan") => "Запрошено включение точки доступа через локальную сеть…",
+                _ => "Запрошено включение точки доступа…",
             };
             (label, palette.warning)
         };
@@ -180,7 +180,7 @@ impl DeviceDetail<'_> {
             .when(hs.is_failed(), |row| {
                 let id = self.device.id.clone();
                 let name = self.device.name.clone();
-                row.child(button("hotspot-retry-btn", "重试").on_click(cx.listener(
+                row.child(button("hotspot-retry-btn", "Повторить").on_click(cx.listener(
                     move |this, _, _, cx| this.toggle_device_hotspot(id.clone(), name.clone(), cx),
                 )))
             })
@@ -188,9 +188,9 @@ impl DeviceDetail<'_> {
                 let id = self.device.id.clone();
                 let name = self.device.name.clone();
                 let label = if hs.is_wifi_failed() {
-                    "重试连接"
+                    "Повторить подключение"
                 } else {
-                    "连接 Wi-Fi"
+                    "Подключить Wi-Fi"
                 };
                 row.child(
                     button("hotspot-connect-wifi-btn", label).on_click(cx.listener(
@@ -203,9 +203,9 @@ impl DeviceDetail<'_> {
             .when(!hs.password.is_empty(), |row| {
                 let password = hs.password.clone();
                 row.child(
-                    button("hotspot-copy-pwd-btn", "复制密码").on_click(cx.listener(
+                    button("hotspot-copy-pwd-btn", "Копировать пароль").on_click(cx.listener(
                         move |this, _, _, cx| {
-                            this.copy_text_with_toast(password.clone(), "已复制手机热点密码", cx)
+                            this.copy_text_with_toast(password.clone(), "Пароль точки доступа телефона скопирован", cx)
                         },
                     )),
                 )
@@ -215,19 +215,19 @@ impl DeviceDetail<'_> {
             details.push(hs.display_error());
         } else {
             if !hs.ssid.is_empty() {
-                details.push(format!("热点名称 {}", hs.ssid));
+                details.push(format!("Имя точки доступа {}", hs.ssid));
             }
             if !hs.password.is_empty() {
-                details.push(format!("密码 {}", hs.password));
+                details.push(format!("Пароль {}", hs.password));
             }
             if let Some(band) = hs.band_label() {
                 details.push(band.to_string());
             }
             if let Some(level) = hs.battery {
-                details.push(format!("电量 {level}%"));
+                details.push(format!("Заряд {level}%"));
             }
             if let Some(count) = hs.linked_device_numbers {
-                details.push(format!("已连 {count} 台"));
+                details.push(format!("Подключено {count}"));
             }
         }
         self.session_row()
@@ -245,22 +245,22 @@ impl DeviceDetail<'_> {
             })
             .when(hs.is_active(), |card| {
                 if hs.is_wifi_connecting() {
-                    card.child("正在连接热点 Wi-Fi…")
+                    card.child("Подключение к Wi-Fi точки доступа…")
                 } else if hs.is_wifi_connected() {
                     card.child(
                         div()
                             .text_color(palette.connected)
-                            .child("已连接热点 Wi-Fi"),
+                            .child("Wi-Fi точки доступа подключён"),
                     )
                 } else if hs.is_wifi_failed() {
                     let reason = hs
                         .wifi_error
                         .as_deref()
-                        .unwrap_or("请重试连接或手动加入该热点");
+                        .unwrap_or("Повторите подключение или вручную подключитесь к этой точке доступа");
                     card.child(
                         div()
                             .text_color(palette.danger)
-                            .child(format!("连接 Wi-Fi 失败：{reason}")),
+                            .child(format!("Не удалось подключиться к Wi-Fi: {reason}")),
                     )
                 } else {
                     card

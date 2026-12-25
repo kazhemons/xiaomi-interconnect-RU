@@ -29,7 +29,7 @@ fn icon(entry: &RemoteFileEntry) -> SharedString {
 
 fn metadata(entry: &RemoteFileEntry, show_parent: bool) -> String {
     let summary = if entry.is_dir {
-        "文件夹".to_owned()
+        "Папка".to_owned()
     } else {
         format_bytes(entry.size)
     };
@@ -100,7 +100,7 @@ impl RemoteFilesView {
         let delete = if self.confirm.is_confirming(&key) {
             ui_button(
                 delete_id,
-                "确认删除",
+                "Подтвердить удаление",
                 ButtonVariant::DangerTint,
                 ButtonSize::Sm,
                 palette,
@@ -108,7 +108,7 @@ impl RemoteFilesView {
             .rounded_full()
             .debug_selector(|| format!("rf-confirm-delete-{idx}"))
         } else {
-            record_delete_button(delete_id, "删除", palette)
+            record_delete_button(delete_id, "Удалить", palette)
                 .debug_selector(|| format!("rf-delete-{idx}"))
         };
         let device = device_id.to_owned();
@@ -126,7 +126,7 @@ impl RemoteFilesView {
                 row.child(
                     ui_button(
                         ("rf-wb-file-btn", idx),
-                        "写回",
+                        "Записать обратно",
                         ButtonVariant::Subtle,
                         ButtonSize::Sm,
                         palette,
@@ -149,7 +149,7 @@ impl RemoteFilesView {
                         palette,
                     )
                     .role(Role::Button)
-                    .aria_label("下载文件")
+                    .aria_label("Скачать файл")
                     .on_click(cx.listener(move |this, _, _, cx| {
                         cx.stop_propagation();
                         this.download_remote_file(device.clone(), path.clone(), cx);
@@ -159,7 +159,7 @@ impl RemoteFilesView {
             .child(
                 ui_button(
                     ("rf-rename-entry-btn", idx),
-                    "重命名",
+                    "Переименовать",
                     ButtonVariant::Ghost,
                     ButtonSize::Sm,
                     palette,

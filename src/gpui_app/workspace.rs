@@ -248,7 +248,7 @@ impl InterconnectWorkspace {
         }
         self.announced_account = Some(key);
         self.close_login_view(cx);
-        self.show_toast("小米账号已连接并开启同步", cx);
+        self.show_toast("Аккаунт Xiaomi подключён, синхронизация включена", cx);
         self.sync_cloud_all(cx);
     }
 
@@ -278,11 +278,11 @@ impl InterconnectWorkspace {
 
     pub(crate) fn current_view_title(&self) -> String {
         if self.route.login_open {
-            return "连接小米账号".into();
+            return "Подключить аккаунт Xiaomi".into();
         }
         match self.route.detail {
-            Some(InlineSubpage::DeviceDetail) => "设备详情".into(),
-            Some(InlineSubpage::ItemDetail) => "记录详情".into(),
+            Some(InlineSubpage::DeviceDetail) => "Детали устройства".into(),
+            Some(InlineSubpage::ItemDetail) => "Детали записи".into(),
             None => self.route.nav.label().into(),
         }
     }
@@ -449,7 +449,7 @@ impl InterconnectWorkspace {
         cx: &mut Context<Self>,
     ) {
         if !self.snapshot(cx).logged_in {
-            self.show_toast("请先登录小米账号后再使用小米互传发送", cx);
+            self.show_toast("Сначала войдите в аккаунт Xiaomi, чтобы отправлять через MiShare", cx);
             return;
         }
         self.navigate(SidebarNavItem::MiShare, cx);
@@ -602,7 +602,7 @@ mod tests {
                 },
                 cx,
             );
-            services.show_toast("验证码发送失败，请稍后重试", cx);
+            services.show_toast("Не удалось отправить код — повторите позже", cx);
             InterconnectWorkspace::with_services(services, cx)
         });
         cx.run_until_parked();
@@ -610,12 +610,12 @@ mod tests {
             assert!(!root.snapshot(cx).logged_in);
             assert_eq!(
                 root.feedback.read(cx).message().as_deref(),
-                Some("验证码发送失败，请稍后重试")
+                Some("Не удалось отправить код — повторите позже")
             );
         });
         assert!(
             cx.debug_bounds("workspace-feedback-toast").is_some(),
-            "未登录态也必须绘制全局操作反馈 Toast"
+            "Toast глобальной обратной связи должен отображаться и без входа"
         );
     }
 
@@ -659,7 +659,7 @@ mod tests {
         clipboard.update(cx, |view, cx| {
             assert!(
                 view.active_detail(cx).expect("detail").is_favorite,
-                "详情收藏态应直接从快照历史单源派生"
+                "Состояние избранного в деталях должно выводиться напрямую из единственного источника снимков"
             );
         });
 
@@ -725,7 +725,7 @@ mod tests {
             assert_eq!(
                 view.selected_device_for_test(),
                 Some("BBBB2222"),
-                "账号切换后应清空旧目标设备并重新选择新账号设备"
+                "После смены аккаунта старое целевое устройство должно очищаться и выбирается устройство нового аккаунта"
             );
         });
     }
@@ -759,7 +759,7 @@ mod tests {
         runtime.update(cx, |rt, cx| {
             rt.mutate(
                 Domain::Account,
-                |snap| snap.account_nickname = "示例昵称".into(),
+                |snap| snap.account_nickname = "Пример псевдонима".into(),
                 cx,
             );
         });
@@ -824,7 +824,7 @@ mod tests {
         runtime.update(cx, |rt, cx| {
             rt.mutate(
                 Domain::Account,
-                |snap| snap.account_nickname = "资料已更新".into(),
+                |snap| snap.account_nickname = "Профиль обновлён".into(),
                 cx,
             );
         });
@@ -835,7 +835,7 @@ mod tests {
         workspace.read_with(cx, |root, cx| {
             assert!(
                 root.feedback.read(cx).message().is_none(),
-                "同一账号代次的重复事件不应再次弹出连接提示"
+                "Повторное событие того же поколения аккаунта не должно снова показывать запрос подключения"
             );
         });
 

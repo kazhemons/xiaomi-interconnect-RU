@@ -14,16 +14,16 @@ fn example_view(backend: &TestBackend, cx: &mut Context<NotificationsView>) -> N
     };
     let mut scope = ScopeIndex::default();
     for id in 0..3 {
-        let device = format!("{} {id}", "示例设备".repeat(10));
+        let device = format!("{} {id}", "Пример устройства".repeat(10));
         let mut item = NotificationHistoryView::from_json(&serde_json::json!({
             "id": id,
             "device_name": device,
-            "title": format!("{} (100 条以上新消息)", "示例会话".repeat(24)),
-            "content": if id == 1 { "验证码为 123456" } else { "示例正文" },
+            "title": format!("{} (более 100 новых сообщений)", "Пример сессии".repeat(24)),
+            "content": if id == 1 { "Код 123456" } else { "Пример текста" },
             "verify_code": if id == 1 { "123456" } else { "" },
             "timestamp_ms": if id < 2 { 1_735_732_800_000_i64 } else { 1_735_646_400_000_i64 },
         }));
-        item.app_label = "示例应用".repeat(12);
+        item.app_label = "Пример приложения".repeat(12);
         snapshot.notifications.push(item);
         snapshot.notification_sources.push(NotificationSource {
             id,
@@ -101,7 +101,7 @@ fn code_copy_and_delete_do_not_trigger_row_copy(cx: &mut TestAppContext) {
     cx.simulate_resize(gpui::size(px(644.0), px(558.0)));
     cx.run_until_parked();
     click("notif-preview-1", cx);
-    assert_eq!(clipboard(cx).as_deref(), Some("验证码为 123456"));
+    assert_eq!(clipboard(cx).as_deref(), Some("Код 123456"));
     click("notif-copy-code-1", cx);
     assert_eq!(clipboard(cx).as_deref(), Some("123456"));
     let first = cx.debug_bounds("notif-title-0").unwrap();

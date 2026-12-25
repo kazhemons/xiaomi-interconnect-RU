@@ -188,7 +188,7 @@ impl RemoteFileService {
         let norm = Self::normalize_remote_path(raw);
         let rel = norm
             .strip_prefix("/sdcard/")
-            .context("不能操作共享根目录或共享范围外的文件")?;
+            .context("Нельзя оперировать корневым каталогом шаринга или файлами вне его")?;
         if rel
             .split('/')
             .any(|part| part.is_empty() || part == "." || part == "..")
@@ -196,7 +196,7 @@ impl RemoteFileService {
                 .chars()
                 .any(|c| c.is_control() || matches!(c, '"' | ';' | '*' | '?'))
         {
-            bail!("远程文件路径包含不支持的字符或路径段");
+            bail!("Путь удалённого файла содержит неподдерживаемые символы или сегменты");
         }
         Ok(norm)
     }
@@ -407,7 +407,7 @@ impl RemoteFileService {
     pub fn connect_and_authorize(&self, raw_device_id: &str) -> Result<String> {
         let trimmed = raw_device_id.trim();
         if trimmed.is_empty() || trimmed == "default" {
-            anyhow::bail!("未选择远程文件目标设备");
+            anyhow::bail!("Целевое устройство для удалённых файлов не выбрано");
         }
         let dev_id_owned = canonical_peer_key(trimmed);
         let device_id = dev_id_owned.as_str();
@@ -429,19 +429,19 @@ impl RemoteFileService {
         let state = self.devices.read().unwrap().get(device_id).cloned();
         if let Some(s) = state {
             if s.samba_info.is_some() {
-                return Ok("已连接手机文件服务（MiDFS/SMB 已就绪）".to_string());
+                return Ok("Файловый сервис телефона подключён (MiDFS/SMB готов)".to_string());
             }
             if let Some(err) = s.last_error {
                 return Ok(err);
             }
             if s.peer_ip.is_empty() {
-                return Ok("当前未建立与手机的 WLAN 互联会话，请确认手机与电脑连接同一 Wi-Fi 并开启互联互通".to_string());
+                return Ok("Нет WLAN-сессии с телефоном — убедитесь: телефон и компьютер в одной Wi-Fi сети, интерконнект включён".to_string());
             }
             if !s.storage_info.is_empty() || s.indexed_file_count > 0 {
-                return Ok("已同步手机存储与目录索引，手机端 SMB 文件服务仍在初始化…".to_string());
+                return Ok("Хранилище и индекс синхронизированы, SMB-сервис телефона ещё инициализируется…".to_string());
             }
         }
-        Ok("已发起手机文件服务连接，正在同步目录索引…".to_string())
+        Ok("Подключение к файловому сервису телефона начато — синхронизация индекса каталогов…".to_string())
     }
 }
 
@@ -534,15 +534,15 @@ mod tests {
         std::fs::write(&legacy_path, serde_json::to_vec(&entries).unwrap()).unwrap();
 
         service.register_peer(device_id, "FixturePhone", "192.0.2.10");
-        assert!(!db_path.exists(), "注册设备时不应提前创建 SQLite 索引");
-        assert!(legacy_path.is_file(), "注册设备时不应提前解析或删除旧 JSON 索引");
+        assert!(!db_path.exists(), "SQLite-индекс не должен создаваться заранее при регистрации");
+        assert!(legacy_path.is_file(), "Старый JSON-индекс не должен разбораться или удаляться заранее");
         assert!(service.device_states()[0].indexed_file_count > 0);
 
         let hits = service.list_directory(device_id, "/sdcard/Docs").unwrap();
         assert_eq!(hits.len(), 1);
         assert_eq!(hits[0].name, "Report.pdf");
-        assert!(db_path.is_file(), "首次查询后应完成向 SQLite 的按需迁移");
-        assert!(!legacy_path.exists(), "迁移完成后应清理旧 JSON 索引");
+        assert!(db_path.is_file(), "Миграция в SQLite должна завершаться по первому запросу");
+        assert!(!legacy_path.exists(), "Старый JSON-индекс должен очищаться после миграции");
         assert_eq!(service.device_states()[0].indexed_file_count, 2);
         assert_eq!(service.search_files(device_id, "report").len(), 1);
         let _ = std::fs::remove_dir_all(data_dir);
@@ -574,8 +574,8 @@ mod tests {
                 "INSERT INTO files VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
                 rusqlite::params![
                     1i64,
-                    "/storage/emulated/0/DCIM/Camera/笔记Photo.JPG",
-                    "笔记Photo.JPG",
+                    "/storage/emulated/0/DCIM/Camera/фото.JPG",
+                    "фото.JPG",
                     2048i64,
                     "image/jpeg",
                     ft,
@@ -606,11 +606,11 @@ mod tests {
                 .len(),
             1
         );
-        assert_eq!(service.search_files(dev, "笔记photo").len(), 1);
+        assert_eq!(service.search_files(dev, "фото").len(), 1);
 
         let reopened = RemoteFileService::new("fixture-local", &data_dir);
         reopened.register_peer(dev, "FixturePhone", "192.0.2.20");
-        assert_eq!(reopened.search_files(dev, "笔记photo").len(), 1);
+        assert_eq!(reopened.search_files(dev, "фото").len(), 1);
         assert!(reopened.device_states()[0].indexed_file_count >= 3);
         let _ = std::fs::remove_dir_all(data_dir);
     }
@@ -945,13 +945,13 @@ mod tests {
             .create_directory("aabbccdd", "/sdcard/TestFolder")
             .unwrap_err()
             .to_string();
-        assert!(err.contains("SMB 文件服务尚未就绪"));
+        assert!(err.contains("SMB-сервис ещё не готов"));
 
         let mount_err = svc
             .mount_and_open_in_system_file_manager("aabbccdd")
             .unwrap_err()
             .to_string();
-        assert!(mount_err.contains("SMB 文件服务尚未就绪"));
+        assert!(mount_err.contains("SMB-сервис ещё не готов"));
     }
 
     #[test]
@@ -1013,7 +1013,7 @@ mod tests {
         assert!(st
             .last_error
             .as_deref()
-            .is_some_and(|e| e.contains("小米互联互通")));
+            .is_some_and(|e| e.contains("Xiaomi Interconnect")));
 
         // JSON-RPC error 对象也必须记录到 last_error。
         svc.mark_connecting(dev);
@@ -1079,16 +1079,16 @@ mod tests {
             .mount_and_open_in_system_file_manager("AABBCCDD")
             .unwrap_err()
             .to_string();
-        assert!(no_ip_err.contains("局域网连接"));
+        assert!(no_ip_err.contains("LAN-подключение"));
 
         // 有 peer_ip 且无 samba_info 但存在明确 last_error 时，透传真实错误。
         svc.register_peer("AABBCCDD", "MockPhone", "192.0.2.10");
-        svc.record_channel_error("AABBCCDD", "手机端需要确认文件访问");
+        svc.record_channel_error("AABBCCDD", "Телефону нужно подтвердить доступ к файлам");
         let err_msg = svc
             .mount_and_open_in_system_file_manager("AABBCCDD")
             .unwrap_err()
             .to_string();
-        assert_eq!(err_msg, "手机端需要确认文件访问");
+        assert_eq!(err_msg, "Телефону нужно подтвердить доступ к файлам");
 
         // `params[2]` 为 JSON 字符串时也能解析 SambaUserInfo。
         let samba_json = json!({
@@ -1178,7 +1178,7 @@ mod tests {
         }));
 
         let msg = svc.connect_and_authorize(dev).unwrap();
-        assert!(msg.contains("MiDFS/SMB 已就绪"), "got: {msg}");
+        assert!(msg.contains("MiDFS/SMB готов"), "got: {msg}");
         assert!(svc.has_active_smb(dev));
         let _ = std::fs::remove_dir_all(root);
     }

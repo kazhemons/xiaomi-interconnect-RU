@@ -5,11 +5,11 @@ use gpui::{TestAppContext, VisualTestContext};
 fn click(id: &'static str, cx: &mut VisualTestContext) {
     let button = cx
         .debug_bounds(id)
-        .unwrap_or_else(|| panic!("找不到控件 {id}"));
+        .unwrap_or_else(|| panic!("Элемент {id} не найден"));
     let bounds = cx.debug_bounds("settings-panel").unwrap();
     assert!(
         button.right() <= bounds.right() && button.bottom() <= bounds.bottom(),
-        "{id} 超出弹窗"
+        "{id} вне окна"
     );
     cx.simulate_click(button.center(), Default::default());
     cx.run_until_parked();
@@ -42,12 +42,12 @@ async fn diagnostic_actions_are_scoped_to_the_panel(cx: &mut TestAppContext) {
     assert!(view.read_with(cx, |v, _| v.logs.paused && v.logs.subscription.is_none()));
     click("logs-business", cx);
     click("log-option-7", cx);
-    assert_eq!(view.read_with(cx, |v, _| v.logs.business), Some("互传"));
+    assert_eq!(view.read_with(cx, |v, _| v.logs.business), Some("MiShare"));
     view.read_with(cx, |v, _| {
         let lines = v.logs.matching("WLAN");
         assert_eq!(lines.len(), 3);
         assert_eq!(v.logs.matching("WLAN → BLE").len(), 1);
-        assert!(v.logs.stats(&lines).contains("阶段失败 1   回退 1"));
+        assert!(v.logs.stats(&lines).contains("сбой этапа 1   откаты 1"));
     });
     click("log-row-0", cx);
     assert!(view.read_with(cx, |v, _| v.logs.expanded.is_some()));

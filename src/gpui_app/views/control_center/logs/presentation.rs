@@ -44,16 +44,16 @@ impl Line {
         }
         if let Some(step) = row.step {
             let label = match step.stage {
-                LogStage::Client => "客户端",
-                LogStage::Server => "服务端",
-                LogStage::BatchItem => "单文件",
+                LogStage::Client => "Клиент",
+                LogStage::Server => "Сервер",
+                LogStage::BatchItem => "Один файл",
                 LogStage::Wlan => "WLAN",
                 LogStage::Express => "Express",
-                LogStage::Ble => "蓝牙",
+                LogStage::Ble => "Bluetooth",
                 LogStage::P2p => "P2P",
-                LogStage::Connect => "连接",
-                LogStage::Fallback => "回退",
-                LogStage::Publish => "发布入队",
+                LogStage::Connect => "Подключить",
+                LogStage::Fallback => "Откат",
+                LogStage::Publish => "Публикация в очереди",
             };
             let _ = write!(title, " · {label}");
             if let Some(route) = step.route {
@@ -135,10 +135,10 @@ impl LogPanel {
 
     pub(super) fn stats(&self, lines: &[&Line]) -> String {
         if self.failed {
-            return "读取日志失败，请检查数据目录权限".into();
+            return "Не удалось прочитать логи — проверьте права каталога данных".into();
         }
         if self.loading {
-            return "正在读取日志…".into();
+            return "Чтение логов…".into();
         }
         let errors = lines
             .iter()
@@ -147,13 +147,13 @@ impl LogPanel {
         let fallback = lines.iter().filter(|line| line.fallback).count();
         let failed = lines.iter().filter(|line| line.failed).count();
         let mut summary = format!(
-            "近期 {} 条   错误 {errors}   阶段失败 {failed}   回退 {fallback}",
+            "Недавние {}   ошибки {errors}   сбой этапа {failed}   откаты {fallback}",
             lines.len()
         );
         let durations: Vec<_> = lines.iter().filter_map(|l| l.duration).collect();
         if !durations.is_empty() {
             let mean = durations.iter().map(|v| *v as u128).sum::<u128>() / durations.len() as u128;
-            let _ = write!(summary, "   平均 {mean} ms");
+            let _ = write!(summary, "   среднее {mean} мс");
         }
         summary
     }

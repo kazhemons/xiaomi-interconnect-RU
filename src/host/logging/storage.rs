@@ -249,6 +249,6 @@ pub(super) fn crash(dir: &Path, role: Role, line: u32) {
     let stack = std::backtrace::Backtrace::force_capture().to_string();
     let row = Record::panic(role, line, &stack);
     if append(dir, "panic.log", &[row], LIMIT, true).is_err() {
-        eprintln!("无法写入崩溃日志");
+        eprintln!("Не удалось записать crash-лог");
     }
 }

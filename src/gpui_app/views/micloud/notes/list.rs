@@ -79,9 +79,9 @@ impl CloudNotesView {
                         "note-sort-toggle-btn",
                         "notes/sort.svg",
                         if created {
-                            "切换为按修改时间排序"
+                            "Сортировать по времени изменения"
                         } else {
-                            "切换为按创建时间排序"
+                            "Сортировать по времени создания"
                         },
                         if created {
                             palette.accent
@@ -99,9 +99,9 @@ impl CloudNotesView {
                         reset_scroll("official-note-list-scroll");
                         this.show_toast(
                             if this.note_sort_by_create {
-                                "已按创建时间排序"
+                                "Сортировка по времени создания"
                             } else {
-                                "已按修改时间排序"
+                                "Сортировка по времени изменения"
                             },
                             cx,
                         );
@@ -112,7 +112,7 @@ impl CloudNotesView {
                     editor::tool(
                         "note-create-circle-btn",
                         "notes/add.svg",
-                        "新建笔记",
+                        "Новая заметка",
                         palette.text_primary,
                         palette,
                     )
@@ -158,13 +158,13 @@ impl CloudNotesView {
                     .text_size(px(FONT_BODY_COMPACT))
                     .text_color(palette.text_muted)
                     .child(if !query.is_empty() {
-                        "没有符合的笔记"
+                        "Подходящих заметок нет"
                     } else if self.cloud_syncing(cx) {
-                        "正在同步云笔记…"
+                        "Синхронизация облачных заметок…"
                     } else if trash {
-                        "最近删除为空"
+                        "«Недавно удалённые» пусты"
                     } else {
-                        "暂无笔记"
+                        "Заметок пока нет"
                     }),
             );
         }
@@ -332,7 +332,7 @@ fn note_row(
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(palette.text_primary)
                 .child(if title.is_empty() {
-                    "新建笔记".to_string()
+                    "Новая заметка".to_string()
                 } else {
                     title.to_string()
                 }),

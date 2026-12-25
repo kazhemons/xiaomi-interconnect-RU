@@ -20,9 +20,9 @@ pub enum ThemeMode {
 impl ThemeMode {
     pub fn label(self) -> &'static str {
         match self {
-            Self::System => "跟随系统",
-            Self::Light => "浅色",
-            Self::Dark => "深色",
+            Self::System => "Как в системе",
+            Self::Light => "Светлая",
+            Self::Dark => "Тёмная",
         }
     }
 
@@ -111,7 +111,7 @@ pub fn set_current_theme_mode(mode: ThemeMode) {
     #[cfg(not(test))]
     if let Some(path) = THEME_PREFS_PATH.get() {
         if let Err(error) = write_theme_mode(path, mode) {
-            tracing::warn!(%error, "保存界面主题偏好失败");
+            tracing::warn!(%error, "Не удалось сохранить предпочтение темы интерфейса");
         }
     }
 }

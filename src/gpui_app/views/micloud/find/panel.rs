@@ -31,16 +31,16 @@ impl CloudFindView {
     ) -> Div {
         let syncing = self.cloud_syncing(cx);
         let status = if syncing {
-            "同步中…".into()
+            "Синхронизация…".into()
         } else if count == 0 {
-            "暂无设备".into()
+            "Устройств пока нет".into()
         } else {
-            format!("{count} 台")
+            format!("{count} шт.")
         };
         let (chevron, toggle_label) = if self.panel_collapsed {
-            ("icons/chevron_down.svg", "展开设备面板")
+            ("icons/chevron_down.svg", "Развернуть панель устройств")
         } else {
-            ("icons/chevron_up.svg", "收起设备面板")
+            ("icons/chevron_up.svg", "Свернуть панель устройств")
         };
         // 只让标题和状态响应窗口拖动，地图上沿仍可平移或双击缩放。
         div()
@@ -100,7 +100,7 @@ impl CloudFindView {
                         )
                         .debug_selector(|| "find-sync".into())
                         .role(Role::Button)
-                        .aria_label("刷新设备列表")
+                        .aria_label("Обновить список устройств")
                         .rounded_full()
                         .on_click(cx.listener(|this, _, _, cx| this.sync_cloud_all(cx))),
                     ),
@@ -190,13 +190,13 @@ impl CloudFindView {
         cx: &Context<Self>,
     ) -> Div {
         let mut meta = vec![if dev.online {
-            "在线".to_owned()
+            "Онлайн".to_owned()
         } else {
-            "离线".to_owned()
+            "Офлайн".to_owned()
         }];
         if let Some(level) = dev.battery_level {
             meta.push(if dev.battery_charging {
-                format!("{level}% 充电中")
+                format!("{level}% заряжается")
             } else {
                 format!("{level}%")
             });
@@ -278,17 +278,17 @@ impl CloudFindView {
                             .text_color(palette.text_secondary)
                             .children(updated_at),
                     )
-                    .child(link("find-card-copy-btn", "复制").on_click(cx.listener(
+                    .child(link("find-card-copy-btn", "Копировать").on_click(cx.listener(
                         move |this, _, _, cx| {
                             this.services.copy_text_with_toast(
                                 copy_str.clone(),
-                                "已复制设备位置信息",
+                                "Информация о местоположении устройства скопирована",
                                 cx,
                             );
                         },
                     )))
                     .when_some(map_url, |row, url| {
-                        row.child(link("find-card-open-map-btn", "打开地图").on_click(
+                        row.child(link("find-card-open-map-btn", "Открыть карту").on_click(
                             move |_, _, _| {
                                 SystemApi::open_external_url(&url);
                             },
@@ -318,12 +318,12 @@ impl CloudFindView {
             .flex()
             .gap_2()
             .child(
-                button("find-card-ring-btn", "播放声音", ButtonVariant::Primary).on_click(
+                button("find-card-ring-btn", "Проиграть звук", ButtonVariant::Primary).on_click(
                     cx.listener(move |this, _, _, cx| {
                         this.trigger_cloud_find_command(
                             ring.clone(),
                             FindCommand::Ring,
-                            "播放声音",
+                            "Проиграть звук",
                             cx,
                         );
                     }),
@@ -332,12 +332,12 @@ impl CloudFindView {
             .when(dev.can_stop_ring, |row| {
                 let stop = dev.clone();
                 row.child(
-                    button("find-card-stop-ring-btn", "停止", ButtonVariant::Subtle).on_click(
+                    button("find-card-stop-ring-btn", "Остановить", ButtonVariant::Subtle).on_click(
                         cx.listener(move |this, _, _, cx| {
                             this.trigger_cloud_find_command(
                                 stop.clone(),
                                 FindCommand::StopRing,
-                                "停止响铃",
+                                "Остановить звонок",
                                 cx,
                             );
                         }),
@@ -347,7 +347,7 @@ impl CloudFindView {
             .child(
                 button(
                     "find-card-locate-btn",
-                    "刷新位置",
+                    "Обновить положение",
                     ButtonVariant::AccentTint,
                 )
                 .on_click(cx.listener(move |this, _, _, cx| {

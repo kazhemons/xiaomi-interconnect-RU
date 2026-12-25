@@ -44,11 +44,11 @@ impl_page_services!(CloudTodosView);
 impl CloudTodosView {
     pub(crate) fn new(services: ViewServices, cx: &mut Context<Self>) -> Self {
         let todo_search_input =
-            cx.new(|cx| TextInput::new(cx, "搜索待办…", false).with_tab_index(10));
+            cx.new(|cx| TextInput::new(cx, "Поиск задач…", false).with_tab_index(10));
         let todo_new_input =
-            cx.new(|cx| TextInput::new(cx, "输入新待办事项，回车添加…", false).with_tab_index(11));
+            cx.new(|cx| TextInput::new(cx, "Новая задача; Enter — добавить…", false).with_tab_index(11));
         let todo_edit_input =
-            cx.new(|cx| TextInput::new(cx, "编辑待办内容…", false).with_tab_index(12));
+            cx.new(|cx| TextInput::new(cx, "Редактировать задачу…", false).with_tab_index(12));
         cx.subscribe(&todo_search_input, |_, _, _: &TextInputEvent, cx| {
             reset_scroll("official-todo-left-scroll");
             cx.notify();
@@ -197,9 +197,9 @@ impl CloudTodosView {
                     true,
                     palette,
                     [
-                        ("todo-flt-all", "全部", None),
-                        ("todo-flt-open", "未完成", Some(false)),
-                        ("todo-flt-done", "已完成", Some(true)),
+                        ("todo-flt-all", "Все", None),
+                        ("todo-flt-open", "Не завершено", Some(false)),
+                        ("todo-flt-done", "Завершено", Some(true)),
                     ]
                     .into_iter()
                     .map(|(id, label, val)| SegmentedOption {
@@ -241,11 +241,11 @@ impl CloudTodosView {
                                         .text_size(px(FONT_BODY_COMPACT))
                                         .text_color(palette.text_muted)
                                         .child(if !search_q.is_empty() {
-                                            "无匹配待办"
+                                            "Нет подходящих задач"
                                         } else if self.cloud_syncing(cx) {
-                                            "正在同步云待办…"
+                                            "Синхронизация облачных задач…"
                                         } else {
-                                            "暂无待办"
+                                            "Задач пока нет"
                                         }),
                                 )
                             })
@@ -277,16 +277,16 @@ impl CloudTodosView {
                                                     .text_size(px(FONT_BODY_SM))
                                                     .font_weight(gpui::FontWeight::SEMIBOLD)
                                                     .text_color(palette.text_muted)
-                                                    .child(format!("已完成 {}", finished.len())),
+                                                    .child(format!("Завершено {}", finished.len())),
                                             )
                                             .child(
                                                 div()
                                                     .text_size(px(FONT_CAPTION))
                                                     .text_color(palette.text_muted)
                                                     .child(if completed_expanded {
-                                                        "收起"
+                                                        "Свернуть"
                                                     } else {
-                                                        "展开"
+                                                        "Развернуть"
                                                     }),
                                             ),
                                     )
@@ -335,7 +335,7 @@ impl CloudTodosView {
                     .child(
                         ui_button(
                             "todo-right-add-btn",
-                            "添加",
+                            "Добавить",
                             ButtonVariant::AccentTint,
                             ButtonSize::Sm,
                             palette,
@@ -404,7 +404,7 @@ impl CloudTodosView {
                                 .child(
                                     ui_button(
                                         "todo-detail-save-btn",
-                                        "保存",
+                                        "Сохранить",
                                         ButtonVariant::Primary,
                                         ButtonSize::Sm,
                                         palette,

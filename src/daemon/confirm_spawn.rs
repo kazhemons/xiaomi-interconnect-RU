@@ -86,7 +86,7 @@ fn spawn_confirm_window(
     let exe = match std::env::current_exe() {
         Ok(exe) => exe,
         Err(err) => {
-            tracing::warn!(%err, "无法解析当前可执行文件路径，拒绝入站互传确认请求");
+            tracing::warn!(%err, "Не удалось определить путь текущего исполняемого файла — входящий запрос подтверждения MiShare отклонён");
             ipc_server.cancel_prompt(&prompt_id);
             return;
         }
@@ -95,7 +95,7 @@ fn spawn_confirm_window(
     let mut cmd = Command::new(exe);
     let trace = crate::host::logging::Trace::background(crate::host::logging::Operation::Confirm);
     trace.pass_to(&mut cmd);
-    trace.run(|| tracing::info!("准备互传确认窗口"));
+    trace.run(|| tracing::info!("Подготовка окна подтверждения MiShare"));
     cmd.arg("--mishare-confirm")
         .arg("--prompt-id")
         .arg(&prompt_id)
@@ -123,7 +123,7 @@ fn spawn_confirm_window(
                 pid = child.id(),
                 prompt_id = %prompt_id,
                 auto_accept,
-                "已拉起独立 --mishare-confirm 确认弹窗子进程"
+                "Запущен отдельный дочерний процесс --mishare-confirm"
             );
             let server_for_wait = Arc::clone(ipc_server);
             let id_for_wait = prompt_id.clone();
@@ -136,7 +136,7 @@ fn spawn_confirm_window(
             );
         }
         Err(err) => {
-            tracing::warn!(%err, prompt_id = %prompt_id, "拉起 --mishare-confirm 子进程失败");
+            tracing::warn!(%err, prompt_id = %prompt_id, "Не удалось запустить дочерний процесс --mishare-confirm");
             ipc_server.cancel_prompt(&prompt_id);
         }
     }
@@ -165,17 +165,17 @@ mod tests {
         async fn start() -> Self {
             let hex = &uuid::Uuid::new_v4().simple().to_string()[..8];
             let dir = PathBuf::from(format!("/tmp/xi-confirm-{hex}"));
-            std::fs::create_dir_all(&dir).expect("创建确认测试临时目录");
-            let runtime = Runtime::open(&dir).expect("打开测试运行时");
+            std::fs::create_dir_all(&dir).expect("Создать временный каталог теста подтверждения");
+            let runtime = Runtime::open(&dir).expect("Открыть тестовый рантайм");
             let server = IpcServer::start(
                 Arc::clone(&runtime),
                 Arc::new(|| {}),
                 Arc::new(|| {}),
             )
-            .expect("启动 IpcServer");
+            .expect("Запуск IpcServer");
             let ipc = IpcClient::connect(&dir, ClientRole::ConfirmWindow)
                 .await
-                .expect("连接 IpcServer");
+                .expect("Подключение к IpcServer");
             let client = AppClient::from_ipc(ipc);
             Self {
                 dir,
@@ -214,11 +214,11 @@ mod tests {
         let wait_accept = tokio::task::spawn_blocking(move || {
             rt_accept
                 .file_transfer
-                .prompt_mishare_inbound_confirmation("photo.jpg", 2048, "示例手机")
+                .prompt_mishare_inbound_confirmation("photo.jpg", 2048, "Пример смартфона")
         });
         tokio::time::timeout(Duration::from_secs(3), ready_accept.notified())
             .await
-            .expect("应及时登记确认令牌");
+            .expect("Токен подтверждения должен регистрироваться своевременно");
         assert!(harness
             .client
             .transfer()
@@ -250,11 +250,11 @@ mod tests {
         let wait_reject = tokio::task::spawn_blocking(move || {
             rt_reject
                 .file_transfer
-                .prompt_mishare_inbound_confirmation("doc.pdf", 4096, "示例手机")
+                .prompt_mishare_inbound_confirmation("doc.pdf", 4096, "Пример смартфона")
         });
         tokio::time::timeout(Duration::from_secs(3), ready_reject.notified())
             .await
-            .expect("应及时登记拒绝测试令牌");
+            .expect("Токен теста отклонения должен регистрироваться своевременно");
         assert!(harness
             .client
             .transfer()
@@ -284,17 +284,17 @@ mod tests {
         let rt = Arc::clone(&harness.runtime);
         let wait_confirm = tokio::task::spawn_blocking(move || {
             rt.file_transfer
-                .prompt_mishare_inbound_confirmation("video.mp4", 8192, "示例手机")
+                .prompt_mishare_inbound_confirmation("video.mp4", 8192, "Пример смартфона")
         });
         tokio::time::timeout(Duration::from_secs(3), ready.notified())
             .await
-            .expect("应及时登记异常退出测试令牌");
+            .expect("Токен теста аварийного завершения должен регистрироваться своевременно");
 
         // 模拟确认弹窗子进程未作决策即异常退出，监控线程调用 cancel_prompt 应立即 fail-closed。
         harness.server.cancel_prompt("prompt-crash");
         let accepted = tokio::time::timeout(Duration::from_secs(2), wait_confirm)
             .await
-            .expect("cancel_prompt 后不应阻塞至 28s 超时")
+            .expect("После cancel_prompt не должно быть блокировки до таймаута 28s")
             .unwrap();
         assert!(!accepted);
         assert!(started.elapsed() < Duration::from_secs(2));
@@ -326,17 +326,17 @@ mod tests {
         let rt = Arc::clone(&harness.runtime);
         let wait_before_stop = tokio::task::spawn_blocking(move || {
             rt.file_transfer
-                .prompt_mishare_inbound_confirmation("before-stop.bin", 1024, "示例手机")
+                .prompt_mishare_inbound_confirmation("before-stop.bin", 1024, "Пример смартфона")
         });
         tokio::time::timeout(Duration::from_secs(3), ready.notified())
             .await
-            .expect("应及时登记 stop 前的待决令牌");
+            .expect("Незавершённые токены до stop() должны регистрироваться своевременно");
 
         // 调用 IpcServer::stop() 必须立即 fail-close 待决令牌，不干等 28s。
         harness.server.stop();
         let accepted = tokio::time::timeout(Duration::from_secs(2), wait_before_stop)
             .await
-            .expect("IpcServer::stop() 后不应阻塞至 28s 超时")
+            .expect("После IpcServer::stop() не должно быть блокировки до таймаута 28s")
             .unwrap();
         assert!(!accepted);
         assert!(started.elapsed() < Duration::from_secs(2));
@@ -358,11 +358,11 @@ mod tests {
             tokio::task::spawn_blocking(move || {
                 rt_late
                     .file_transfer
-                    .prompt_mishare_inbound_confirmation("after-stop.bin", 1024, "示例手机")
+                    .prompt_mishare_inbound_confirmation("after-stop.bin", 1024, "Пример смартфона")
             }),
         )
         .await
-        .expect("stop() 后迟到登记的令牌不应阻塞超时")
+        .expect("Токен, зарегистрированный после stop(), не должен блокировать таймаут")
         .unwrap();
         assert!(!late_accepted);
         assert!(late_started.elapsed() < Duration::from_secs(2));

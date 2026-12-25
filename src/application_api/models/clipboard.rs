@@ -36,11 +36,11 @@ impl HistoryFilter {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::All => "全部",
-            Self::Text => "文字",
-            Self::Image => "图片",
-            Self::File => "文件",
-            Self::Favorites => "收藏",
+            Self::All => "Все",
+            Self::Text => "Текст",
+            Self::Image => "Изображения",
+            Self::File => "Файлы",
+            Self::Favorites => "Избранное",
         }
     }
 }
@@ -68,10 +68,10 @@ impl ContentKind {
 /// 将跨进程反序列化的类型标签映射回静态文案，避免为展示标签泄漏堆内存。
 fn static_kind_label(raw: &str) -> &'static str {
     match raw {
-        "图片" => "图片",
-        "文件" => "文件",
-        "跨端文本" => "跨端文本",
-        _ => "文本",
+        "Изображения" => "Изображения",
+        "Файлы" => "Файлы",
+        "Текст (между устройствами)" => "Текст (между устройствами)",
+        _ => "Текст",
     }
 }
 
@@ -151,30 +151,30 @@ impl ClipboardItemView {
     ) -> Self {
         let kind = ContentKind::from_mime(&mime_type);
         let kind_label = match kind {
-            ContentKind::Image => "图片",
-            ContentKind::File => "文件",
+            ContentKind::Image => "Изображения",
+            ContentKind::File => "Файлы",
             ContentKind::Text => {
                 if is_across_devices {
-                    "跨端文本"
+                    "Текст (между устройствами)"
                 } else {
-                    "文本"
+                    "Текст"
                 }
             }
         };
         let source_short = if !is_across_devices {
-            "本机".to_owned()
+            "Этот компьютер".to_owned()
         } else {
             source_device_name
                 .as_deref()
                 .map(strip_owner_prefix)
-                .unwrap_or_else(|| "小米手机".to_owned())
+                .unwrap_or_else(|| "Смартфон Xiaomi".to_owned())
         };
         let raw_preview = if kind != ContentKind::Text {
             Path::new(&content)
                 .file_name()
                 .and_then(|s| s.to_str())
                 .filter(|s| !s.is_empty())
-                .unwrap_or("文件")
+                .unwrap_or("Файлы")
                 .to_owned()
         } else {
             let mut chars = content.chars();
@@ -296,7 +296,7 @@ impl ClipboardItemView {
             .file_name()
             .and_then(|s| s.to_str())
             .filter(|s| !s.is_empty())
-            .unwrap_or("文件")
+            .unwrap_or("Файлы")
             .to_owned()
     }
 
@@ -316,13 +316,13 @@ impl ClipboardItemView {
             .unwrap_or(0);
         let diff_secs = ((now_ms - self.created_at_ms).max(0)) / 1000;
         if diff_secs < 60 {
-            "刚刚".to_owned()
+            "только что".to_owned()
         } else if diff_secs < 3600 {
-            format!("{} 分钟前", diff_secs / 60)
+            format!("{} мин назад", diff_secs / 60)
         } else if diff_secs < 86400 {
-            format!("{} 小时前", diff_secs / 3600)
+            format!("{} ч назад", diff_secs / 3600)
         } else {
-            format!("{} 天前", diff_secs / 86400)
+            format!("{} дн назад", diff_secs / 86400)
         }
     }
 
@@ -336,15 +336,15 @@ impl ClipboardItemView {
 
 fn source_label(across_devices: bool, name: Option<&str>, kind: Option<&str>) -> String {
     if !across_devices {
-        return "本机".into();
+        return "Этот компьютер".into();
     }
     if let Some(name) = name.filter(|s| !s.is_empty()) {
-        return format!("来自 {name}");
+        return format!("От {name}");
     }
     match kind {
-        Some("phone") => "来自手机".into(),
-        Some("pad") => "来自平板".into(),
-        Some("pc") => "来自电脑".into(),
-        _ => "来自其他设备".into(),
+        Some("phone") => "От смартфона".into(),
+        Some("pad") => "От планшета".into(),
+        Some("pc") => "От компьютера".into(),
+        _ => "От другого устройства".into(),
     }
 }

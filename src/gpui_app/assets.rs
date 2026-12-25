@@ -59,7 +59,7 @@ pub(crate) fn embedded_render_image(path: &str, cx: &gpui::App) -> Option<Arc<Re
     {
         let guard = crate::host::lock_policy::reset_cache(
             &EMBEDDED_RENDER_IMAGE_CACHE,
-            "内嵌静态渲染图",
+            "Встроенное статичное изображение",
         );
         if let Some(cached) = guard.get(path) {
             return Some(Arc::clone(cached));
@@ -74,7 +74,7 @@ pub(crate) fn embedded_render_image(path: &str, cx: &gpui::App) -> Option<Arc<Re
     };
 
     let mut guard =
-        crate::host::lock_policy::reset_cache(&EMBEDDED_RENDER_IMAGE_CACHE, "内嵌静态渲染图");
+        crate::host::lock_policy::reset_cache(&EMBEDDED_RENDER_IMAGE_CACHE, "Встроенное статичное изображение");
     let entry = guard
         .entry(path.to_owned())
         .or_insert_with(|| Arc::clone(&decoded));
@@ -118,7 +118,7 @@ pub(crate) fn resolve_file_name_icon_opt(file_name: &str) -> Option<SharedString
     }
 
     {
-        let guard = crate::host::lock_policy::reset_cache(&EXT_ICON_CACHE, "文件扩展名图标");
+        let guard = crate::host::lock_policy::reset_cache(&EXT_ICON_CACHE, "Значок расширения файла");
         if let Some(cached) = guard.get(&ext) {
             return Some(cached.clone());
         }
@@ -153,7 +153,7 @@ pub(crate) fn resolve_file_name_icon_opt(file_name: &str) -> Option<SharedString
     };
 
     if let Some(path) = resolved.as_ref() {
-        crate::host::lock_policy::reset_cache(&EXT_ICON_CACHE, "文件扩展名图标")
+        crate::host::lock_policy::reset_cache(&EXT_ICON_CACHE, "Значок расширения файла")
             .insert(ext, path.clone());
     }
     resolved
@@ -258,12 +258,12 @@ mod tests {
     ) {
         cx.update(|cx| {
             let sky = embedded_render_image("sidebar/interconnect_sky.svg", cx)
-                .expect("背景 SVG 应可同步解码");
+                .expect("Фоновый SVG должен декодироваться синхронно");
             let sky_size = sky.size(0);
             assert_eq!((sky_size.width.0, sky_size.height.0), (270, 210));
             assert!(sky.as_bytes(0).unwrap().chunks_exact(4).any(|p| p[3] > 0));
             let sky_again = embedded_render_image("sidebar/interconnect_sky.svg", cx)
-                .expect("背景 SVG 应命中缓存");
+                .expect("Фоновый SVG должен браться из кэша");
             assert_eq!(sky.id, sky_again.id);
             assert!(matches!(
                 embedded_image_source("sidebar/interconnect_sky.svg", cx),
@@ -271,7 +271,7 @@ mod tests {
             ));
 
             let computer = embedded_render_image("sidebar/interconnect_computer.svg", cx)
-                .expect("电脑 SVG 应可同步解码");
+                .expect("SVG компьютера должен декодироваться синхронно");
             let computer_size = computer.size(0);
             assert_eq!((computer_size.width.0, computer_size.height.0), (480, 300));
             assert!(computer
@@ -280,7 +280,7 @@ mod tests {
                 .chunks_exact(4)
                 .any(|p| p[3] > 0));
             let computer_again = embedded_render_image("sidebar/interconnect_computer.svg", cx)
-                .expect("电脑 SVG 应命中缓存");
+                .expect("SVG компьютера должен браться из кэша");
             assert_eq!(computer.id, computer_again.id);
             assert!(matches!(
                 embedded_image_source("sidebar/interconnect_computer.svg", cx),
@@ -295,21 +295,21 @@ mod tests {
                 "sidebar/find_device.png",
             ] {
                 let image = embedded_render_image(path, cx)
-                    .unwrap_or_else(|| panic!("静态插图 {path} 应可同步解码"));
+                    .unwrap_or_else(|| panic!("Статичная иллюстрация {path} должна декодироваться синхронно"));
                 let img_size = image.size(0);
                 assert!(
                     img_size.width.0 <= 1024 && img_size.height.0 <= 1024,
-                    "静态插图 {path} 尺寸 {}x{} 超出默认 1024x1024 Atlas",
+                    "Размер иллюстрации {path} {}x{} превышает атлас по умолчанию 1024x1024",
                     img_size.width.0,
                     img_size.height.0
                 );
                 assert!(
                     image.as_bytes(0).unwrap().chunks_exact(4).any(|p| p[3] > 0),
-                    "静态插图 {path} 完全透明"
+                    "Статичная иллюстрация {path} полностью прозрачна"
                 );
                 assert!(
                     matches!(embedded_image_source(path, cx), ImageSource::Render(_)),
-                    "静态插图 {path} 应返回 ImageSource::Render"
+                    "Статичная иллюстрация {path} должна возвращать ImageSource::Render"
                 );
             }
         });

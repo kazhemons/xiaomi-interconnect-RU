@@ -24,17 +24,17 @@ impl LoginView {
     ) -> impl IntoElement {
         let busy = self.busy_message(cx).is_some();
         let button_label = match (&self.login_stage, busy) {
-            (LoginStage::Credentials, true) => "登录中…",
-            (LoginStage::EnterCode(_), true) => "验证中…",
-            (LoginStage::Credentials, false) => "登录",
-            (LoginStage::EnterCode(_), false) => "验证",
+            (LoginStage::Credentials, true) => "Вход…",
+            (LoginStage::EnterCode(_), true) => "Проверка…",
+            (LoginStage::Credentials, false) => "Войти",
+            (LoginStage::EnterCode(_), false) => "Проверить",
         };
         let has_account_text = !self.account_input.read(cx).text().is_empty();
 
         let form_title = match self.login_stage {
-            LoginStage::Credentials => "小米账号登录",
-            LoginStage::EnterCode(VerifyChannel::Sms) => "短信验证码",
-            LoginStage::EnterCode(VerifyChannel::Email) => "邮箱验证码",
+            LoginStage::Credentials => "Вход через аккаунт Xiaomi",
+            LoginStage::EnterCode(VerifyChannel::Sms) => "SMS-код",
+            LoginStage::EnterCode(VerifyChannel::Email) => "Код на почту",
         };
 
         // 使用外边距做光学上移，同时确保绝对定位的错误提示紧贴提交按钮下方而不被推低。
@@ -202,7 +202,7 @@ impl LoginView {
                     cx.background_executor()
                         .spawn(async move {
                             if let Err(error) = client.account().forget_saved_password(acc).await {
-                                tracing::warn!(%error, "无法清理系统密钥环中的已记忆密码");
+                                tracing::warn!(%error, "Не удалось удалить запомненный пароль из системной ключницы");
                             }
                         })
                         .detach();
@@ -220,7 +220,7 @@ impl LoginView {
                     chk.border_1().border_color(palette.login_checkbox_border)
                 }),
             )
-            .child("记住密码")
+            .child("Запомнить пароль")
     }
 
     fn resend_button(
@@ -251,7 +251,7 @@ impl LoginView {
             .child(if seconds > 0 {
                 format!("{seconds}s")
             } else {
-                "重发".into()
+                "Отправить снова".into()
             })
     }
 }

@@ -763,13 +763,13 @@ mod undo_tests {
         let entry = UndoEntry {
             rich: None,
             replaced_range: 1..3,
-            previous_text: "电脑".to_owned(),
+            previous_text: "Компьютер".to_owned(),
             previous_selection: 1..7,
             selection_reversed: false,
         };
 
         let (text, selection, reversed) = entry.restore("APCB");
-        assert_eq!(text, "A电脑B");
+        assert_eq!(text, "A PC B");
         assert_eq!(selection, 1..7);
         assert!(!reversed);
     }
@@ -831,7 +831,7 @@ mod interaction_tests {
         cx.update(bind_text_input_keys);
         let (input, cx) = cx.add_window_view(|_, cx| {
             let mut input = TextInput::new(cx, "", false).with_horizontal_scroll();
-            input.set_text("示例电脑".repeat(5), cx);
+            input.set_text("Пример компьютера".repeat(5), cx);
             input
         });
         cx.simulate_resize(gpui::size(px(96.), px(40.)));
@@ -862,12 +862,12 @@ mod interaction_tests {
         let (view, cx) = cx.add_window_view(|_, cx| {
             let input = cx.new(|cx| {
                 let mut input = TextInput::new(cx, "", false);
-                input.set_text("电脑名称", cx);
+                input.set_text("Имя компьютера", cx);
                 input
             });
             let second_input = cx.new(|cx| {
                 let mut input = TextInput::new(cx, "", false);
-                input.set_text("另一项", cx);
+                input.set_text("Другой элемент", cx);
                 input
             });
             TextInputTestView {
@@ -904,7 +904,7 @@ mod interaction_tests {
         #[cfg(not(target_os = "macos"))]
         cx.simulate_keystrokes("ctrl-z");
         view.update(cx, |view, cx| {
-            assert_eq!(view.input.read(cx).text(), "电脑名称")
+            assert_eq!(view.input.read(cx).text(), "Имя компьютера")
         });
 
         // 面板内空白处按下：焦点必须离开输入框，插入光标随之停止绘制。
@@ -912,7 +912,7 @@ mod interaction_tests {
         cx.update(|window, _| assert!(!input_focus.is_focused(window)));
         cx.simulate_input("x");
         view.update(cx, |view, cx| {
-            assert_eq!(view.input.read(cx).text(), "电脑名称")
+            assert_eq!(view.input.read(cx).text(), "Имя компьютера")
         });
 
         // 点击另一个输入框仍应正常把焦点转移过去。
@@ -925,15 +925,15 @@ mod interaction_tests {
         cx.update(|cx| bind_text_input_keys(cx));
         let (view, cx) = cx.add_window_view(|_, cx| {
             let input = cx.new(|cx| {
-                let mut input = TextInput::new(cx, "正文", false).with_multiline(true);
-                input.set_text("第一行", cx);
+                let mut input = TextInput::new(cx, "Текст", false).with_multiline(true);
+                input.set_text("Первая строка", cx);
                 input
             });
             let second_input = cx.new(|cx| {
                 let mut input = TextInput::new(cx, "", false)
                     .with_multiline(true)
                     .with_read_only(true);
-                input.set_text("只读第一行\n只读第二行", cx);
+                input.set_text("Первая строка только чтение\nвторая строка только чтение", cx);
                 input
             });
             TextInputTestView {
@@ -954,9 +954,9 @@ mod interaction_tests {
             window.activate_window();
         });
         cx.simulate_keystrokes("enter");
-        cx.simulate_input("第二行");
+        cx.simulate_input("Вторая строка");
         view.update(cx, |v, cx| {
-            assert_eq!(v.input.read(cx).text(), "第一行\n第二行");
+            assert_eq!(v.input.read(cx).text(), "Первая строка\nвторая строка");
         });
 
         cx.update(|window, cx| window.focus(&readonly_focus, cx));
@@ -964,9 +964,9 @@ mod interaction_tests {
         cx.simulate_keystrokes("cmd-a backspace");
         #[cfg(not(target_os = "macos"))]
         cx.simulate_keystrokes("ctrl-a backspace");
-        cx.simulate_input("篡改");
+        cx.simulate_input("Подмена");
         view.update(cx, |v, cx| {
-            assert_eq!(v.second_input.read(cx).text(), "只读第一行\n只读第二行");
+            assert_eq!(v.second_input.read(cx).text(), "Первая строка только чтение\nвторая строка только чтение");
         });
     }
 
@@ -990,7 +990,7 @@ mod interaction_tests {
         }
 
         let (view, cx) = cx.add_window_view(|_, cx| {
-            let input = cx.new(|cx| TextInput::new(cx, "标题", false));
+            let input = cx.new(|cx| TextInput::new(cx, "Заголовок", false));
             cx.subscribe(
                 &input,
                 |this: &mut SilentHostView, _, event: &TextInputEvent, _| {
@@ -1008,21 +1008,21 @@ mod interaction_tests {
 
         view.update(cx, |v, cx| {
             v.input
-                .update(cx, |i, cx| i.set_text_silent("示例标题", cx));
+                .update(cx, |i, cx| i.set_text_silent("Пример заголовка", cx));
         });
         cx.run_until_parked();
         view.read_with(cx, |v, cx| {
             assert_eq!(v.changed_count, 0);
-            assert_eq!(v.input.read(cx).text(), "示例标题");
+            assert_eq!(v.input.read(cx).text(), "Пример заголовка");
         });
 
         view.update(cx, |v, cx| {
-            v.input.update(cx, |i, cx| i.set_text("修改标题", cx));
+            v.input.update(cx, |i, cx| i.set_text("Изменить заголовок", cx));
         });
         cx.run_until_parked();
         view.read_with(cx, |v, cx| {
             assert_eq!(v.changed_count, 1);
-            assert_eq!(v.input.read(cx).text(), "修改标题");
+            assert_eq!(v.input.read(cx).text(), "Изменить заголовок");
         });
     }
 }

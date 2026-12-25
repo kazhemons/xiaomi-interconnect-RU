@@ -112,7 +112,7 @@ mod ble_view_tests {
                 }
             },
             "ble_adapter_info": {
-                "name": "蓝牙", "address": "AA:BB:CC:DD:EE:FF",
+                "name": "Bluetooth", "address": "AA:BB:CC:DD:EE:FF",
                 "powered": true, "discoverable": false, "pairable": false
             },
             "ble_observed_devices": 3,
@@ -124,8 +124,8 @@ mod ble_view_tests {
         });
         let view = BleView::from_snapshot(&snapshot);
         assert_eq!(view.state, "running");
-        assert_eq!(view.state_label(), "运行中");
-        assert_eq!(view.adapter.as_deref(), Some("蓝牙"));
+        assert_eq!(view.state_label(), "Работает");
+        assert_eq!(view.adapter.as_deref(), Some("Bluetooth"));
         assert_eq!(view.adapter_address, "AA:BB:CC:DD:EE:FF");
         assert_eq!(view.radio_on, Some(true));
         assert!(view.observe && view.serve && view.extended_advertising);
@@ -142,11 +142,11 @@ mod ble_view_tests {
     #[test]
     fn parses_unsupported_snapshot_reason() {
         let snapshot = json!({
-            "ble": { "state": "unsupported", "reason": "蓝牙无线电已关闭" }
+            "ble": { "state": "unsupported", "reason": "Bluetooth-радио выключено" }
         });
         let view = BleView::from_snapshot(&snapshot);
-        assert_eq!(view.state_label(), "平台/硬件不支持");
-        assert_eq!(view.reason, "蓝牙无线电已关闭");
+        assert_eq!(view.state_label(), "Платформа/оборудование не поддерживаются");
+        assert_eq!(view.reason, "Bluetooth-радио выключено");
         assert!(view.adapter.is_none());
         assert_eq!(view.adapter_address, "");
         assert_eq!(view.radio_on, None);
@@ -171,10 +171,10 @@ mod p2p_view_tests {
     fn missing_section_is_unknown_not_unsupported() {
         let view = P2pView::from_snapshot(&json!({}));
         assert_eq!(view.state, "unknown");
-        assert_eq!(view.state_label(), "未探测");
+        assert_eq!(view.state_label(), "Не проверялось");
         assert!(!view.is_ready());
         assert_eq!(view.last_join, None);
-        assert_eq!(view.last_join_label(), "未发生");
+        assert_eq!(view.last_join_label(), "Не происходило");
         assert!(view.diagnostic_line().contains("p2p.state=unknown"));
     }
 
@@ -183,19 +183,19 @@ mod p2p_view_tests {
         let view = P2pView::from_snapshot(&json!({
             "p2p": {
                 "state": "unsupported",
-                "reason": "未找到无线网卡（或 WLAN 服务未运行）",
+                "reason": "Не найден Wi-Fi-адаптер (или WLAN-служба не запущена)",
                 "preference": "auto",
                 "advertised_medium": false
             }
         }));
-        assert_eq!(view.state_label(), "平台/硬件不支持");
-        assert_eq!(view.reason, "未找到无线网卡（或 WLAN 服务未运行）");
+        assert_eq!(view.state_label(), "Платформа/оборудование не поддерживаются");
+        assert_eq!(view.reason, "Не найден Wi-Fi-адаптер (или WLAN-служба не запущена)");
         let line = view.diagnostic_line();
         assert!(
-            line.contains("p2p.reason=\"未找到无线网卡（或 WLAN 服务未运行）\""),
+            line.contains("p2p.reason=\"Не найден Wi-Fi-адаптер (или WLAN-служба не запущена)\""),
             "{line}"
         );
-        assert_eq!(view.advertised_medium_label(), "否（平台不支持）");
+        assert_eq!(view.advertised_medium_label(), "Нет (платформа не поддерживается)");
         assert_eq!(view.backend_label(), "—");
     }
 
@@ -218,9 +218,9 @@ mod p2p_view_tests {
         assert!(view.is_ready());
         assert_eq!(view.backend_label(), "wlanapi (Windows)");
         assert_eq!(view.channel_label(), "5 GHz · 149 · 5745 MHz");
-        assert_eq!(view.preference_label(), "自动（同网不升级）");
-        assert_eq!(view.advertised_medium_label(), "是");
-        assert_eq!(view.join_stats_label(), "尝试 0 / 失败 0");
+        assert_eq!(view.preference_label(), "Авто (без апгрейда в одной сети)");
+        assert_eq!(view.advertised_medium_label(), "Да");
+        assert_eq!(view.join_stats_label(), "Попыток 0 / сбоев 0");
     }
 
     #[test]
@@ -245,9 +245,9 @@ mod p2p_view_tests {
         }));
         assert_eq!(
             view.last_join_label(),
-            "DIRECT-ab-AndroidShare_… · 失败（密钥错误）· 5.9 s"
+            "DIRECT-ab-AndroidShare_… · сбой (ошибка ключа) · 5.9 с"
         );
-        assert_eq!(view.join_stats_label(), "尝试 3 / 失败 1");
+        assert_eq!(view.join_stats_label(), "Попыток 3 / сбоев 1");
         assert_eq!(view.channel_label(), "2.4 GHz · 6 · 2437 MHz");
         let line = view.diagnostic_line();
         assert!(line.contains("p2p.last_join=auth_failed/5900ms"), "{line}");
@@ -277,28 +277,28 @@ mod device_capability_tests {
     fn capabilities_render_in_fixed_order() {
         // 手机上报顺序因机型而异，界面必须固定为白名单顺序。
         let view = device(serde_json::json!([
-            "响铃查找",
-            "跨端剪贴板",
-            "通知流转",
-            "小米互传"
+            "Поиск звонка",
+            "Буфер обмена",
+            "Уведомления",
+            "MiShare"
         ]));
         assert_eq!(
             view.effective_capabilities(),
-            vec!["跨端剪贴板", "小米互传", "通知流转", "响铃查找"]
+            vec!["Буфер обмена", "MiShare", "Уведомления", "Поиск звонка"]
         );
     }
 
     #[test]
     fn unknown_and_duplicate_capabilities_are_dropped() {
         let view = device(serde_json::json!([
-            "小米互传",
-            "小米互传",
-            "某个未知能力",
-            "跨端剪贴板"
+            "MiShare",
+            "MiShare",
+            "Неизвестная возможность",
+            "Буфер обмена"
         ]));
         assert_eq!(
             view.effective_capabilities(),
-            vec!["跨端剪贴板", "小米互传"]
+            vec!["Буфер обмена", "MiShare"]
         );
     }
 
@@ -306,21 +306,21 @@ mod device_capability_tests {
     fn device_info_projects_kind_labels_and_capabilities_from_single_source() {
         let pc = DeviceInfo::from_json(&serde_json::json!({
             "device_id": "PC000001",
-            "device_name": "示例电脑",
+            "device_name": "Пример компьютера",
             "device_type": "xiaomi_pc",
             "connection_state": "connected",
             "sync_capable": true,
             "capabilities": [],
         }));
         assert!(pc.is_pc());
-        assert_eq!(pc.category_label(), "小米电脑");
+        assert_eq!(pc.category_label(), "Компьютер Xiaomi");
         assert!(!pc.supports_mirror());
         assert!(!pc.supports_hotspot());
         assert!(!pc.supports_remote_files());
         assert!(pc.supports_ringfind());
         assert!(!pc.supports_notification_relay());
         assert!(pc.supports_file_transfer());
-        assert_eq!(pc.effective_capabilities(), vec!["跨端剪贴板", "小米互传", "响铃查找"]);
+        assert_eq!(pc.effective_capabilities(), vec!["Буфер обмена", "MiShare", "Поиск звонка"]);
 
         let mac = DeviceInfo::from_json(&serde_json::json!({
             "device_id": "MAC00001",
@@ -335,7 +335,7 @@ mod device_capability_tests {
 
         let pad = DeviceInfo::from_json(&serde_json::json!({
             "device_id": "PAD00001",
-            "device_name": "示例平板",
+            "device_name": "Пример планшета",
             "device_type": "xiaomi_pad",
         }));
         assert!(pad.is_tablet());
@@ -358,10 +358,10 @@ mod device_capability_tests {
 
         let tv = DeviceInfo::from_json(&serde_json::json!({
             "device_id": "TV000001",
-            "device_name": "示例电视",
+            "device_name": "Пример телевизора",
             "device_type": "xiaomi_tv",
         }));
-        assert_eq!(tv.category_label(), "小米电视");
+        assert_eq!(tv.category_label(), "Телевизор Xiaomi");
         assert!(!tv.supports_mirror());
         assert!(!tv.supports_file_transfer());
     }
@@ -404,7 +404,7 @@ mod hotspot_and_recent_apps_view_tests {
         let app1 = RecentAppView::from_json(&json!({
             "device_id": "A1B2C3D4",
             "package_name": "com.tencent.mm",
-            "app_name": "微信",
+            "app_name": "WeChat",
             "sub_screen_enabled": true,
             "support_out_screen": true,
         }));
@@ -413,7 +413,7 @@ mod hotspot_and_recent_apps_view_tests {
             "package_name": "com.xiaomi.notes",
             "app_name": "",
         }));
-        assert_eq!(app1.display_name(), "微信");
+        assert_eq!(app1.display_name(), "WeChat");
         assert_eq!(app2.display_name(), "com.xiaomi.notes");
 
         let mut snap = AppSnapshot::default();
@@ -426,14 +426,14 @@ mod hotspot_and_recent_apps_view_tests {
         let item = super::super::NotificationHistoryView::from_json(&json!({
             "id": 7,
             "package_name": "com.example.chat",
-            "title": "示例联系人",
-            "content": "你好",
-            "device_name": "测试用户的示例手机",
+            "title": "Пример контакта",
+            "content": "Привет",
+            "device_name": "Пример смартфона тестового пользователя",
             "peer_id": " DEV-01 ",
             "timestamp_ms": 0,
         }));
         assert_eq!(item.id, 7);
-        assert_eq!(item.device_name, "示例手机");
+        assert_eq!(item.device_name, "Пример смартфона");
         assert_eq!(item.peer_id, "DEV-01");
     }
 }
@@ -470,10 +470,10 @@ mod serde_roundtrip_tests {
     #[test]
     fn clipboard_item_view_roundtrips_all_kind_labels_and_falls_back_for_unknown() {
         let samples = [
-            ("image/png", false, "图片"),
-            ("application/pdf", false, "文件"),
-            ("text/plain", true, "跨端文本"),
-            ("text/plain", false, "文本"),
+            ("image/png", false, "Изображение"),
+            ("application/pdf", false, "Файл"),
+            ("text/plain", true, "Текст (между устройствами)"),
+            ("text/plain", false, "Текст"),
         ];
         for (idx, (mime, across, expected_label)) in samples.into_iter().enumerate() {
             let item = ClipboardItemView::from_json(&serde_json::json!({
@@ -482,7 +482,7 @@ mod serde_roundtrip_tests {
                 "mime_type": mime,
                 "is_across_devices": across,
                 "source_device_id": across.then_some("DEV-01"),
-                "source_device_name": across.then_some("示例手机"),
+                "source_device_name": across.then_some("Пример смартфона"),
                 "source_device_type": across.then_some("phone"),
                 "created_at_ms": 1_700_000_000_000i64,
                 "is_favorite": idx % 2 == 0,
@@ -497,9 +497,9 @@ mod serde_roundtrip_tests {
             "mime_type": "text/plain",
         })))
         .unwrap();
-        raw["kind_label"] = serde_json::json!("未知标签");
+        raw["kind_label"] = serde_json::json!("Неизвестная метка");
         let decoded: ClipboardItemView = serde_json::from_value(raw).unwrap();
-        assert_eq!(decoded.kind_label, "文本");
+        assert_eq!(decoded.kind_label, "Текст");
     }
 
     #[test]
@@ -528,7 +528,7 @@ mod serde_roundtrip_tests {
         let raw = serde_json::json!({
             "peer_id": "DEV-02",
             "phase": "Failed",
-            "description": "未收录的历史文案",
+            "description": "Текст вне исторического справочника",
         });
         let decoded: ClientStatus = serde_json::from_value(raw).unwrap();
         assert_eq!(decoded.description, "");
@@ -539,7 +539,7 @@ mod serde_roundtrip_tests {
         let with_ids = HistoryRead {
             query: HistoryQuery::Notifications {
                 ids: Some(Arc::new(HashSet::from([101, 202, 303]))),
-                search: "验证码".into(),
+                search: "Код".into(),
             },
             after: Some(202),
             offset: 16,
@@ -620,7 +620,7 @@ mod serde_roundtrip_tests {
 
         let state = RemoteDeviceFileState {
             device_id: "DEV-01".into(),
-            device_name: "示例手机".into(),
+            device_name: "Пример смартфона".into(),
             reachable: true,
             mount_ready: false,
             auth_status: "ready".into(),
@@ -629,7 +629,7 @@ mod serde_roundtrip_tests {
                 total_size: 256_000_000_000,
                 available_size: 128_000_000_000,
             }],
-            last_error: Some("远程文件连接失败，请重新连接".into()),
+            last_error: Some("Ошибка подключения к удалённым файлам — переподключитесь".into()),
         };
         assert_eq!(roundtrip(&state), state);
     }
@@ -646,7 +646,7 @@ mod serde_roundtrip_tests {
             "failed": false,
             "start_time_ms": 1_700_000_000_000i64,
             "speed_bps": 2_048u64,
-            "peer_device_name": "示例手机",
+            "peer_device_name": "Пример смартфона",
             "transport_channel": "wlan",
         }));
         let tasks_update = Update::Tasks(vec![
@@ -674,7 +674,7 @@ mod serde_roundtrip_tests {
             recent_apps: vec![RecentAppView {
                 device_id: "DEV-01".into(),
                 package_name: "com.example.app".into(),
-                app_name: "示例应用".into(),
+                app_name: "Пример приложения".into(),
                 sub_screen_enabled: true,
                 support_out_screen: false,
                 app_icon_path: Some(PathBuf::from("/tmp/icon.png")),
@@ -686,9 +686,9 @@ mod serde_roundtrip_tests {
             notifications: vec![NotificationHistoryView::from_json(&serde_json::json!({
                 "id": 7,
                 "package_name": "com.example.chat",
-                "title": "标题",
-                "content": "正文",
-                "device_name": "示例手机",
+                "title": "Заголовок",
+                "content": "Текст",
+                "device_name": "Пример смартфона",
                 "peer_id": "DEV-01",
                 "timestamp_ms": 1_700_000_000_000i64,
             }))]
@@ -696,7 +696,7 @@ mod serde_roundtrip_tests {
             notifications_more: true,
             notification_sources: vec![NotificationSource {
                 id: 7,
-                device_name: "示例手机".into(),
+                device_name: "Пример смартфона".into(),
                 peer_id: "DEV-01".into(),
             }]
             .into(),
@@ -707,7 +707,7 @@ mod serde_roundtrip_tests {
             notification_relay: vec![ClientStatus {
                 peer_id: "DEV-01".into(),
                 phase: ClientPhase::Ready,
-                description: "手机通知流转已就绪",
+                description: "Пересылка уведомлений телефона готова",
             }],
         });
         assert_eq!(roundtrip(&relay_update), relay_update);

@@ -84,7 +84,7 @@ impl<S: SecretStore> CredentialVault<S> {
         self.store.store(&secret)?;
         // 必须在密钥环成功回读校验后，才允许删除唯一可用的旧副本。
         if self.store.lookup()?.as_deref() != Some(secret.as_str()) {
-            anyhow::bail!("系统密钥环未能验证保存结果，旧凭据已保留");
+            anyhow::bail!("Системная ключница не подтвердила результат сохранения — старые учётные данные сохранены");
         }
         db.delete_kv(LEGACY_KEY)?;
         db.delete_kv(LOGGED_OUT_KEY)?;
@@ -119,9 +119,9 @@ impl<S: SecretStore> CredentialVault<S> {
 
 fn parse<T: StoredCredential>(secret: &str) -> anyhow::Result<T> {
     let token: T =
-        serde_json::from_str(secret).map_err(|_| anyhow::anyhow!("系统密钥环中的账号凭据无效"))?;
+        serde_json::from_str(secret).map_err(|_| anyhow::anyhow!("Учётные данные аккаунта в системной ключнице недействительны"))?;
     if !token.is_valid_credential() {
-        anyhow::bail!("系统密钥环中的账号凭据不完整");
+        anyhow::bail!("Учётные данные аккаунта в системной ключнице неполные");
     }
     Ok(token)
 }
@@ -232,7 +232,7 @@ mod linux {
                         g_object_unref(cancellable);
                     }
                 }
-                anyhow::bail!("无法初始化系统密钥环");
+                anyhow::bail!("Не удалось инициализировать системную ключницу");
             }
             let (done, wait) = std::sync::mpsc::channel();
             // GCancellable 线程安全；Drop 会先 join 超时线程再 unref，确保超时线程不会解引用已释放的 GObject。
@@ -259,7 +259,7 @@ mod linux {
                 unsafe {
                     g_error_free(error);
                 }
-                anyhow::bail!("无法访问系统密钥环，请解锁桌面密钥环后重试");
+                anyhow::bail!("Нет доступа к системной ключнице — разблокируйте ключницу рабочего стола и повторите");
             }
             Ok(())
         }
@@ -300,7 +300,7 @@ mod linux {
                 unsafe {
                     secret_password_free(value);
                 }
-                Some(result.map_err(|_| anyhow::anyhow!("系统密钥环凭据编码无效"))?)
+                Some(result.map_err(|_| anyhow::anyhow!("Недопустимая кодировка учётных данных системной ключницы"))?)
             };
             session.check(error)?;
             Ok(result)
@@ -314,7 +314,7 @@ mod linux {
                 secret_password_store_sync(
                     session.schema,
                     ptr::null(),
-                    c"小米互联 · 小米账号".as_ptr(),
+                    c"Xiaomi Interconnect · аккаунт Xiaomi".as_ptr(),
                     secret.as_ptr(),
                     session.cancellable,
                     &mut error,
@@ -325,7 +325,7 @@ mod linux {
             };
             session.check(error)?;
             if stored == 0 {
-                anyhow::bail!("账号凭据未保存，请解锁系统密钥环后重试");
+                anyhow::bail!("Учётные данные аккаунта не сохранены — разблокируйте системную ключницу и повторите");
             }
             Ok(())
         }
@@ -388,10 +388,10 @@ where
     if let Some(b64) = trimmed.strip_prefix(WINDOWS_DPAPI_PREFIX) {
         let cipher = base64::engine::general_purpose::STANDARD
             .decode(b64.trim())
-            .map_err(|_| anyhow::anyhow!("Windows 凭据密文格式损坏"))?;
+            .map_err(|_| anyhow::anyhow!("Формат шифротекста учётных данных Windows повреждён"))?;
         let plain_bytes = unprotect(&cipher)?;
         let plaintext = String::from_utf8(plain_bytes)
-            .map_err(|_| anyhow::anyhow!("Windows 凭据解密结果编码无效"))?;
+            .map_err(|_| anyhow::anyhow!("Недопустимая кодировка результата расшифровки учётных данных Windows"))?;
         return Ok(DecodedVaultPayload {
             plaintext,
             needs_upgrade: false,
@@ -404,7 +404,7 @@ where
             needs_upgrade: true,
         });
     }
-    anyhow::bail!("Windows 凭据文件格式不受支持或已损坏")
+    anyhow::bail!("Формат файла учётных данных Windows не поддерживается или повреждён")
 }
 
 #[cfg(target_os = "windows")]
@@ -455,12 +455,12 @@ mod windows_dpapi {
         let mut entropy_buf = entropy.to_vec();
         let data_in = CryptIntegerBlob {
             cb_data: u32::try_from(plain_buf.len())
-                .map_err(|_| anyhow::anyhow!("凭据内容超出 DPAPI 长度上限"))?,
+                .map_err(|_| anyhow::anyhow!("Содержимое учётных данных превышает лимит длины DPAPI"))?,
             pb_data: plain_buf.as_mut_ptr(),
         };
         let entropy_blob = CryptIntegerBlob {
             cb_data: u32::try_from(entropy_buf.len())
-                .map_err(|_| anyhow::anyhow!("DPAPI 熵长度溢出"))?,
+                .map_err(|_| anyhow::anyhow!("Переполнение длины энтропии DPAPI"))?,
             pb_data: entropy_buf.as_mut_ptr(),
         };
         let mut data_out = CryptIntegerBlob {
@@ -480,7 +480,7 @@ mod windows_dpapi {
             )
         };
         if ok == 0 || data_out.pb_data.is_null() {
-            anyhow::bail!("无法使用 Windows DPAPI 加密保存账号凭据");
+            anyhow::bail!("Не удалось зашифровать учётные данные аккаунта через DPAPI (Windows)");
         }
         // SAFETY: 成功时 `data_out.pb_data` 由 DPAPI 通过 LocalAlloc 分配，长度精确为 `cb_data`。
         let result = unsafe {
@@ -498,12 +498,12 @@ mod windows_dpapi {
         let mut entropy_buf = entropy.to_vec();
         let data_in = CryptIntegerBlob {
             cb_data: u32::try_from(cipher_buf.len())
-                .map_err(|_| anyhow::anyhow!("凭据密文超出 DPAPI 长度上限"))?,
+                .map_err(|_| anyhow::anyhow!("Шифротекст учётных данных превышает лимит длины DPAPI"))?,
             pb_data: cipher_buf.as_mut_ptr(),
         };
         let entropy_blob = CryptIntegerBlob {
             cb_data: u32::try_from(entropy_buf.len())
-                .map_err(|_| anyhow::anyhow!("DPAPI 熵长度溢出"))?,
+                .map_err(|_| anyhow::anyhow!("Переполнение длины энтропии DPAPI"))?,
             pb_data: entropy_buf.as_mut_ptr(),
         };
         let mut data_out = CryptIntegerBlob {
@@ -523,7 +523,7 @@ mod windows_dpapi {
             )
         };
         if ok == 0 || data_out.pb_data.is_null() {
-            anyhow::bail!("无法使用 Windows DPAPI 解密账号凭据");
+            anyhow::bail!("Не удалось расшифровать учётные данные аккаунта через DPAPI (Windows)");
         }
         // SAFETY: 成功时 `data_out.pb_data` 由 DPAPI 分配，复制完成后立刻清零并释放。
         let result = unsafe {
@@ -620,7 +620,7 @@ const MACOS_ERR_SEC_ITEM_NOT_FOUND: i32 = -25300;
 fn validate_macos_keychain_account(scope: &str) -> anyhow::Result<&str> {
     let trimmed = scope.trim();
     if trimmed.is_empty() || trimmed.contains('\0') {
-        anyhow::bail!("macOS 钥匙串凭据作用域无效");
+        anyhow::bail!("Недопустимая область учётных данных Keychain (macOS)");
     }
     Ok(trimmed)
 }
@@ -631,7 +631,7 @@ fn classify_macos_lookup_status(status: i32) -> anyhow::Result<bool> {
     match status {
         MACOS_ERR_SEC_SUCCESS => Ok(true),
         MACOS_ERR_SEC_ITEM_NOT_FOUND => Ok(false),
-        code => anyhow::bail!("无法从 macOS 钥匙串读取凭据 (status={code})"),
+        code => anyhow::bail!("Не удалось прочитать учётные данные из Keychain (macOS) (status={code})"),
     }
 }
 
@@ -640,7 +640,7 @@ fn classify_macos_lookup_status(status: i32) -> anyhow::Result<bool> {
 fn classify_macos_clear_status(status: i32) -> anyhow::Result<()> {
     match status {
         MACOS_ERR_SEC_SUCCESS | MACOS_ERR_SEC_ITEM_NOT_FOUND => Ok(()),
-        code => anyhow::bail!("无法从 macOS 钥匙串删除凭据 (status={code})"),
+        code => anyhow::bail!("Не удалось удалить учётные данные из Keychain (macOS) (status={code})"),
     }
 }
 
@@ -717,7 +717,7 @@ mod macos_keychain {
             // SAFETY: `SecItemCopyMatching` 在 `kSecReturnData = true` 且成功时返回新持有的 `CFDataRef`（Create Rule）。
             let data = unsafe { CFData::wrap_under_create_rule(result as CFDataRef) };
             let secret = String::from_utf8(data.bytes().to_vec())
-                .map_err(|_| anyhow::anyhow!("macOS 钥匙串凭据编码无效"))?;
+                .map_err(|_| anyhow::anyhow!("Недопустимая кодировка учётных данных Keychain (macOS)"))?;
             Ok(Some(secret))
         }
 
@@ -762,7 +762,7 @@ mod macos_keychain {
                 }
             }
             if status != errSecSuccess {
-                anyhow::bail!("无法保存凭据到 macOS 钥匙串 (status={status})");
+                anyhow::bail!("Не удалось сохранить учётные данные в Keychain (macOS) (status={status})");
             }
             Ok(())
         }
@@ -780,13 +780,13 @@ mod macos_keychain {
 #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
 impl SecretStore for SystemSecretStore {
     fn lookup(&self) -> anyhow::Result<Option<String>> {
-        anyhow::bail!("当前平台尚未配置安全凭据存储")
+        anyhow::bail!("На этой платформе безопасное хранилище учётных данных не настроено")
     }
     fn store(&self, _: &str) -> anyhow::Result<()> {
-        anyhow::bail!("当前平台尚未配置安全凭据存储")
+        anyhow::bail!("На этой платформе безопасное хранилище учётных данных не настроено")
     }
     fn clear(&self) -> anyhow::Result<()> {
-        anyhow::bail!("当前平台尚未配置安全凭据存储")
+        anyhow::bail!("На этой платформе безопасное хранилище учётных данных не настроено")
     }
 }
 

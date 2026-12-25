@@ -85,7 +85,7 @@ impl DeviceInfo {
     /// 从强类型 [`DiscoveredDeviceSnapshot`] 构造设备视图。
     pub(crate) fn from_snapshot_item(dev: &DiscoveredDeviceSnapshot) -> Self {
         let name = if dev.device_name.is_empty() {
-            "小米设备".to_owned()
+            "Устройство Xiaomi".to_owned()
         } else {
             dev.device_name.clone()
         };
@@ -151,7 +151,7 @@ impl DeviceInfo {
             .or_else(|| val.get("name"))
             .and_then(Value::as_str)
             .filter(|s| !s.is_empty())
-            .unwrap_or("小米设备")
+            .unwrap_or("Устройство Xiaomi")
             .to_owned();
         let raw_model = val
             .get("model_name")
@@ -251,44 +251,44 @@ impl DeviceInfo {
 
     pub fn channel_label(&self) -> &'static str {
         if !self.connected() {
-            return "未连接";
+            return "Не подключено";
         }
         if self.has_wlan() && self.has_ble() {
-            "Wi-Fi + 蓝牙"
+            "Wi-Fi + Bluetooth"
         } else if self.has_wlan() {
             "Wi-Fi"
         } else if self.has_ble() {
-            "蓝牙"
+            "Bluetooth"
         } else {
-            "局域网"
+            "Локальная сеть"
         }
     }
 
     pub fn channel_detail_label(&self) -> &'static str {
         if !self.connected() {
-            return "无在线认证通道";
+            return "Нет онлайн-канала аутентификации";
         }
         if self.has_wlan() && self.has_ble() {
-            "Wi-Fi 局域网与蓝牙双通道"
+            "Wi-Fi (LAN) + Bluetooth (два канала)"
         } else if self.has_wlan() {
-            "Wi-Fi 局域网通道"
+            "Канал Wi-Fi (LAN)"
         } else if self.has_ble() {
-            "低功耗蓝牙 (BLE) 通道"
+            "Канал BLE"
         } else {
-            "局域网发现"
+            "Обнаружение в LAN"
         }
     }
 
     /// 首页只说明当前连接。离线时快照中可能仍有上次连接的地址和通道。
     pub fn status_label(&self) -> &'static str {
         if !self.connected() {
-            return "未连接";
+            return "Не подключено";
         }
         match (self.has_wlan(), self.has_ble()) {
-            (true, true) => "已通过 Wi-Fi 和蓝牙连接",
-            (true, false) => "已通过 Wi-Fi 连接",
-            (false, true) => "已通过蓝牙连接",
-            (false, false) => "已连接",
+            (true, true) => "Подключено через Wi-Fi и Bluetooth",
+            (true, false) => "Подключено через Wi-Fi",
+            (false, true) => "Подключено через Bluetooth",
+            (false, false) => "Подключено",
         }
     }
 
@@ -359,8 +359,8 @@ impl DeviceInfo {
             return None;
         }
         match self.screen_state {
-            Some(screen_state::ON | screen_state::UNLOCK) => Some(("屏幕已点亮", true)),
-            Some(screen_state::OFF) => Some(("已息屏", false)),
+            Some(screen_state::ON | screen_state::UNLOCK) => Some(("Экран включён", true)),
+            Some(screen_state::OFF) => Some(("Экран выключен", false)),
             _ => None,
         }
     }
@@ -369,18 +369,18 @@ impl DeviceInfo {
         let kind = self.kind();
         let caps = kind.capabilities();
         let is_allowed = |label: &str| match label {
-            "跨端剪贴板" => caps.clipboard_sync,
-            "小米互传" => caps.file_transfer,
-            "通知流转" => caps.notification_relay,
-            "响铃查找" => caps.ringfind,
-            "镜像投屏" => caps.screen_mirror,
+            "Буфер обмена" => caps.clipboard_sync,
+            "MiShare" => caps.file_transfer,
+            "Уведомления" => caps.notification_relay,
+            "Поиск звонка" => caps.ringfind,
+            "Трансляция" => caps.screen_mirror,
             _ => false,
         };
         let all_known = || {
             crate::runtime::service_bus::HUMAN_CAPABILITY_ORDER
                 .iter()
                 .copied()
-                .chain(std::iter::once("镜像投屏"))
+                .chain(std::iter::once("Трансляция"))
         };
         let supported = || all_known().filter(|label| is_allowed(label));
         // 顺序固定为白名单顺序（复用 `HUMAN_CAPABILITY_ORDER` 并追加桌面端镜像能力），

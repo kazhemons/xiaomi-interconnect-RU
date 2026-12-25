@@ -313,7 +313,7 @@ impl Runtime {
                         .detail
                         .as_deref()
                         .filter(|s| !s.is_empty())
-                        .unwrap_or("对端拒绝逻辑通道");
+                        .unwrap_or("Получатель отклонил логический канал");
                     if ch_snap.wire_status == Some(52019) && idx + 1 < trust_candidates.len() {
                         tracing::info!(
                             %service_name,

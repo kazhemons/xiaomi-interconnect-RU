@@ -112,7 +112,7 @@ impl Render for DateHint {
             .bg(self.1.toast_bg)
             .text_color(gpui::white())
             .text_size(px(FONT_CAPTION))
-            .child(self.0.format("%Y年%-m月%-d日").to_string())
+            .child(self.0.format("%-d.%-m.%Y").to_string())
     }
 }
 
@@ -182,7 +182,7 @@ impl NotificationsView {
                     div().pt_1().flex().child(
                         ui_button(
                             ("notif-copy-code", idx),
-                            format!("复制验证码  {code}"),
+                            format!("Копировать код  {code}"),
                             ButtonVariant::AccentTint,
                             ButtonSize::Sm,
                             palette,
@@ -193,7 +193,7 @@ impl NotificationsView {
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                         .on_click(cx.listener(move |this, _, _, cx| {
                             cx.stop_propagation();
-                            this.copy_notification(&code, format!("已复制验证码 {code}"), cx);
+                            this.copy_notification(&code, format!("Код {code} скопирован"), cx);
                         })),
                     ),
                 )
@@ -204,7 +204,7 @@ impl NotificationsView {
             .py_2p5()
             .cursor_pointer()
             .on_click(cx.listener(move |this, _, _, cx| {
-                this.copy_notification(&text, "已复制通知内容", cx);
+                this.copy_notification(&text, "Содержимое уведомления скопировано", cx);
             }))
             .when(!single_line, |el| el.items_start())
             .child(
@@ -246,7 +246,7 @@ impl NotificationsView {
         palette: ThemePalette,
         cx: &Context<Self>,
     ) -> Stateful<Div> {
-        record_delete_button(("notif-del-row", idx), "删除这条通知", palette)
+        record_delete_button(("notif-del-row", idx), "Удалить это уведомление", palette)
             .debug_selector(|| format!("notif-delete-{idx}"))
             .size(px(24.0))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -280,7 +280,7 @@ impl NotificationsView {
             drop(command);
             let _ = this.update(cx, |this, cx| {
                 if let Err(err) = result {
-                    this.show_toast(format!("删除通知失败：{err}"), cx);
+                    this.show_toast(format!("Не удалось удалить уведомление: {err}"), cx);
                 }
                 cx.notify();
             });

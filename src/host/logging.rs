@@ -64,7 +64,7 @@ impl Drop for LogGuard {
         self.health.stopping.store(true, Ordering::Release);
         let _ = self.tx.try_send(None);
         if self.done.recv_timeout(Duration::from_secs(3)).is_err() {
-            eprintln!("等待日志写入线程结束超时或线程异常退出");
+            eprintln!("Таймаут ожидания потока записи логов или его аварийное завершение");
         }
     }
 }
@@ -84,10 +84,10 @@ impl Worker {
                 if self.filter.reload(settings.filter()).is_ok() {
                     self.settings = settings;
                 } else {
-                    eprintln!("更新日志过滤器失败");
+                    eprintln!("Не удалось обновить фильтр логов");
                 }
             }
-            Err(e) => eprintln!("读取日志设置失败，沿用上次配置 ({:?})", e.kind()),
+            Err(e) => eprintln!("Не удалось прочитать настройки логов — используется предыдущая конфигурация ({:?})", e.kind()),
             _ => {}
         }
     }
@@ -124,13 +124,13 @@ impl Worker {
                 {
                     self.health.lost.fetch_add(count + lost, Ordering::Relaxed);
                     if lost == 0 || finish {
-                        eprintln!("日志写入失败，丢失 {} 条 ({:?})", count + lost, e.kind());
+                        eprintln!("Ошибка записи лога, потеряно {} ({:?})", count + lost, e.kind());
                     }
                 }
             }
             if finish {
                 if let Err(error) = storage::sync_current(&self.dir, self.role) {
-                    eprintln!("退出时同步日志失败 ({:?})", error.kind());
+                    eprintln!("Не удалось синхронизировать логи при выходе ({:?})", error.kind());
                 }
                 break;
             }
@@ -145,7 +145,7 @@ pub(crate) fn init_logging(dir: &Path, role: Role) -> Option<LogGuard> {
         Trace::receive_child();
     }
     let settings = Settings::read(dir).unwrap_or_else(|e| {
-        eprintln!("日志配置无效，使用默认值 ({:?})", e.kind());
+        eprintln!("Некорректная конфигурация лога — используются значения по умолчанию ({:?})", e.kind());
         Settings::default()
     });
     let (filter, handle) = reload::Layer::new(settings.filter());
@@ -172,7 +172,7 @@ pub(crate) fn init_logging(dir: &Path, role: Role) -> Option<LogGuard> {
         })
         .is_err()
     {
-        eprintln!("启动日志线程失败");
+        eprintln!("Не удалось запустить поток логов");
         return None;
     }
     let guard = LogGuard { tx, health, done };
@@ -182,7 +182,7 @@ pub(crate) fn init_logging(dir: &Path, role: Role) -> Option<LogGuard> {
         .try_init()
         .is_err()
     {
-        eprintln!("安装日志订阅器失败");
+        eprintln!("Не удалось установить подписчик логов");
         return None;
     }
     let previous = std::panic::take_hook();
@@ -191,6 +191,6 @@ pub(crate) fn init_logging(dir: &Path, role: Role) -> Option<LogGuard> {
         storage::crash(&dir, role, info.location().map_or(0, |loc| loc.line()));
         previous(info);
     }));
-    tracing::info!("进程日志已启动");
+    tracing::info!("Журнал процесса запущен");
     Some(guard)
 }

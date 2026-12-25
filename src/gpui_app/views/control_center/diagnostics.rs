@@ -26,7 +26,7 @@ impl ControlCenterModal {
         let summary = self.client.diagnostics().summary(&self.snapshot(cx));
         ui_button(
             "diag-copy-all-btn",
-            "复制全部",
+            "Копировать всё",
             ButtonVariant::Ghost,
             ButtonSize::Md,
             palette,
@@ -35,7 +35,7 @@ impl ControlCenterModal {
         .text_color(palette.accent)
         .on_click(cx.listener(move |this, _, _, cx| {
             this.services
-                .copy_text_with_toast(summary.clone(), "已复制全部诊断信息", cx);
+                .copy_text_with_toast(summary.clone(), "Вся диагностика скопирована", cx);
         }))
     }
 
@@ -55,15 +55,15 @@ impl ControlCenterModal {
         let p2p_line = self.client.diagnostics().p2p_summary(p2p);
 
         let (radio, radio_color): (String, Hsla) = match ble.radio_on {
-            Some(true) => ("已开启".to_owned(), ok_col),
-            Some(false) => ("已关闭".to_owned(), muted),
-            None => ("未知".to_owned(), muted),
+            Some(true) => ("Включено".to_owned(), ok_col),
+            Some(false) => ("Выключено".to_owned(), muted),
+            None => ("Неизвестно".to_owned(), muted),
         };
         let flag = |supported: bool| -> (String, Hsla) {
             if supported {
-                ("支持".to_owned(), ok_col)
+                ("Поддерживается".to_owned(), ok_col)
             } else {
-                ("不支持".to_owned(), muted)
+                ("Не поддерживается".to_owned(), muted)
             }
         };
         let (observe, observe_col) = flag(ble.observe);
@@ -74,8 +74,8 @@ impl ControlCenterModal {
         let (ext_adv, ext_adv_col) = flag(ble.extended_advertising);
         let mtu = ble
             .mtu_hint
-            .map(|mtu| format!("{mtu} 字节（栈协商）"))
-            .unwrap_or_else(|| "平台未提供".to_owned());
+            .map(|mtu| format!("{mtu} байт (согласовано стеком)"))
+            .unwrap_or_else(|| "Платформа не предоставляет".to_owned());
 
         // Wi-Fi Direct：手机建组、本机按普通 WPA2-PSK 站点加入。
         let (p2p_state, p2p_state_color): (String, Hsla) = if p2p.is_ready() {
@@ -110,10 +110,10 @@ impl ControlCenterModal {
                     .flex_col()
                     .gap_2()
                     .child(
-                        section_header("蓝牙 (BLE)", palette).child(
+                        section_header("Bluetooth (BLE)", palette).child(
                             ui_button(
                                 "diag-copy-ble-btn",
-                                "复制",
+                                "Копировать",
                                 ButtonVariant::Ghost,
                                 ButtonSize::Sm,
                                 palette,
@@ -123,7 +123,7 @@ impl ControlCenterModal {
                                 move |this, _, _, cx| {
                                     this.services.copy_text_with_toast(
                                         ble_line.clone(),
-                                        "已复制蓝牙诊断信息",
+                                        "BLE-диагностика скопирована",
                                         cx,
                                     );
                                 },
@@ -132,10 +132,10 @@ impl ControlCenterModal {
                     )
                     .child(
                         card(palette)
-                            .child(card_header("运行状态", ble.state_label(), palette))
+                            .child(card_header("Состояние работы", ble.state_label(), palette))
                             .child(row(
                                 palette,
-                                "原因",
+                                "Причина",
                                 if ble.reason.is_empty() {
                                     "—".to_owned()
                                 } else {
@@ -150,10 +150,10 @@ impl ControlCenterModal {
                             ))
                             .child(row(
                                 palette,
-                                "适配器",
+                                "Адаптер",
                                 ble.adapter
                                     .clone()
-                                    .unwrap_or_else(|| "平台未提供".to_owned()),
+                                    .unwrap_or_else(|| "Платформа не предоставляет".to_owned()),
                                 if ble.adapter.is_some() {
                                     val_col
                                 } else {
@@ -163,7 +163,7 @@ impl ControlCenterModal {
                             ))
                             .child(row(
                                 palette,
-                                "适配器地址",
+                                "Адрес адаптера",
                                 if ble.adapter_address.is_empty() {
                                     "—".to_owned()
                                 } else {
@@ -176,45 +176,45 @@ impl ControlCenterModal {
                                 },
                                 false,
                             ))
-                            .child(row(palette, "蓝牙无线电", radio, radio_color, false))
+                            .child(row(palette, "Bluetooth-радио", radio, radio_color, false))
                             .child(row(
                                 palette,
-                                "观测到的设备",
+                                "Наблюдаемые устройства",
                                 ble.observed_devices.to_string(),
                                 val_col,
                                 false,
                             ))
                             .child(row(
                                 palette,
-                                "已认证对端",
+                                "Удалённая сторона аутентифицирована",
                                 ble.authenticated_peers.to_string(),
                                 val_col,
                                 false,
                             ))
                             .child(row(
                                 palette,
-                                "剪贴板通道就绪",
+                                "Канал буфера обмена готов",
                                 if ble.clipboard_ready {
-                                    "是".to_owned()
+                                    "Да".to_owned()
                                 } else if snapshot.devices.iter().any(|d| d.has_wlan()) {
                                     // 同网时剪贴板投递优先走 WLAN（clipboard_sync.rs）；BLE 周期拉取兜底继续。
                                     // 此处仅表示 BLE 通道尚未完成首次成功拉取。
-                                    "否（Wi-Fi 通道优先）".to_owned()
+                                    "Нет (приоритет Wi-Fi)".to_owned()
                                 } else {
-                                    "否".to_owned()
+                                    "Нет".to_owned()
                                 },
                                 if ble.clipboard_ready { ok_col } else { muted },
                                 false,
                             ))
                             .child(row(
                                 palette,
-                                "长文本拉取",
+                                "Получение длинного текста",
                                 if ble.long_text_refusals == 0 && ble.wlan_deliveries == 0 {
-                                    "未发生".to_owned()
+                                    "Не происходило".to_owned()
                                 } else {
                                     // BLE 计数表示连续两次 GATT 拉取均未取得正文，不代表手机一律拒绝。
                                     format!(
-                                        "WLAN 成功 {} 次 / BLE 未返回正文 {} 次",
+                                        "WLAN: успешно {} раз / BLE без тела: {} раз",
                                         ble.wlan_deliveries, ble.long_text_refusals
                                     )
                                 },
@@ -224,10 +224,10 @@ impl ControlCenterModal {
                     )
                     .child(
                         card(palette)
-                            .child(card_header("协议能力", "由平台蓝牙栈上报", palette))
+                            .child(card_header("Возможности протокола", "Сообщается Bluetooth-стеком платформы", palette))
                             .child(row(
                                 palette,
-                                "广播扫描 (observe)",
+                                "Сканирование вещания (observe)",
                                 observe,
                                 observe_col,
                                 false,
@@ -248,26 +248,26 @@ impl ControlCenterModal {
                             ))
                             .child(row(
                                 palette,
-                                "厂商数据广播 (0x038F)",
+                                "Вещание данных производителя (0x038F)",
                                 adv_mfg,
                                 adv_mfg_col,
                                 false,
                             ))
-                            .child(row(palette, "可连接广播", adv_conn, adv_conn_col, false))
-                            .child(row(palette, "扩展广播", ext_adv, ext_adv_col, false))
+                            .child(row(palette, "Вещание доступно для подключения", adv_conn, adv_conn_col, false))
+                            .child(row(palette, "Расширенное вещание", ext_adv, ext_adv_col, false))
                             .child(row(palette, "MTU", mtu, muted, true)),
                     )
                     .child({
                         let mut card = card(palette).child(card_header(
-                            "已发现的设备",
-                            "扫描到的蓝牙地址可能变化",
+                            "Обнаруженные устройства",
+                            "Обнаруженный BLE-адрес может измениться",
                             palette,
                         ));
                         if ble.observed.is_empty() {
                             card = card.child(row(
                                 palette,
-                                "状态",
-                                "暂无（等待手机广播）".to_owned(),
+                                "Состояние",
+                                "Пока нет (ожидание вещания телефона)".to_owned(),
                                 muted,
                                 true,
                             ));
@@ -309,10 +309,10 @@ impl ControlCenterModal {
                     .flex_col()
                     .gap_2()
                     .child(
-                        section_header("局域网与 Wi-Fi Direct", palette).child(
+                        section_header("Локальная сеть и Wi-Fi Direct", palette).child(
                             ui_button(
                                 "diag-copy-p2p-btn",
-                                "复制",
+                                "Копировать",
                                 ButtonVariant::Ghost,
                                 ButtonSize::Sm,
                                 palette,
@@ -322,7 +322,7 @@ impl ControlCenterModal {
                                 move |this, _, _, cx| {
                                     this.services.copy_text_with_toast(
                                         p2p_line.clone(),
-                                        "已复制 Wi-Fi 诊断信息",
+                                        "Wi-Fi-диагностика скопирована",
                                         cx,
                                     );
                                 },
@@ -331,18 +331,18 @@ impl ControlCenterModal {
                     )
                     .child(
                         card(palette)
-                            .child(card_header("设备身份", "本机协议和传输策略", palette))
+                            .child(card_header("Идентичность устройства", "Протоколы и политика передачи этого компьютера", palette))
                             .children(super::device_profile::diagnostic_rows(snapshot.device_profile)
                                 .into_iter().map(|(key, value)| row(palette, key, value, val_col, false)))
                             .child(card_header(
                                 "Wi-Fi Direct (P2P)",
-                                "由手机建组，本机加入",
+                                "Группу создаёт телефон, этот компьютер присоединяется",
                                 palette,
                             ))
-                            .child(row(palette, "状态", p2p_state, p2p_state_color, false))
+                            .child(row(palette, "Состояние", p2p_state, p2p_state_color, false))
                             .child(row(
                                 palette,
-                                "原因",
+                                "Причина",
                                 if p2p.reason.is_empty() {
                                     "—".to_owned()
                                 } else {
@@ -351,10 +351,10 @@ impl ControlCenterModal {
                                 muted,
                                 false,
                             ))
-                            .child(row(palette, "后端", p2p.backend_label(), val_col, false))
+                            .child(row(palette, "Бэкенд", p2p.backend_label(), val_col, false))
                             .child(row(
                                 palette,
-                                "网卡",
+                                "Сетевой адаптер",
                                 if p2p.interface.is_empty() {
                                     "—".to_owned()
                                 } else {
@@ -369,7 +369,7 @@ impl ControlCenterModal {
                             ))
                             .child(row(
                                 palette,
-                                "本机 Wi-Fi 地址",
+                                "Wi-Fi-адрес этого компьютера",
                                 if p2p.wifi_mac.is_empty() {
                                     "—".to_owned()
                                 } else {
@@ -382,41 +382,41 @@ impl ControlCenterModal {
                                 },
                                 false,
                             ))
-                            .child(row(palette, "当前信道", p2p.channel_label(), muted, false))
+                            .child(row(palette, "Текущий канал", p2p.channel_label(), muted, false))
                             .child(row(
                                 palette,
-                                "对端在局域网内",
+                                "Удалённая сторона в локальной сети",
                                 if p2p.lan_peer {
-                                    "是（局域网优先）".to_owned()
+                                    "Да (приоритет локальной сети)".to_owned()
                                 } else {
-                                    "否".to_owned()
+                                    "Нет".to_owned()
                                 },
                                 if p2p.lan_peer { ok_col } else { muted },
                                 false,
                             ))
                             .child(row(
                                 palette,
-                                "声明 P2P 介质",
+                                "Объявить P2P-канал",
                                 p2p.advertised_medium_label(),
                                 medium_color,
                                 false,
                             ))
                             .child(row(
                                 palette,
-                                "介质优先级",
+                                "Приоритет канала",
                                 p2p.preference_label().to_owned(),
                                 muted,
                                 false,
                             ))
-                            .child(row(palette, "上次加入", join_text, join_color, false))
+                            .child(row(palette, "Последнее подключение", join_text, join_color, false))
                             .child(row(
                                 palette,
-                                "加入统计",
+                                "Участие в статистике",
                                 p2p.join_stats_label(),
                                 muted,
                                 false,
                             ))
-                            .child(row(palette, "最近错误", last_error, muted, true)),
+                            .child(row(palette, "Недавние ошибки", last_error, muted, true)),
                     ),
             )
             .child(
@@ -426,7 +426,7 @@ impl ControlCenterModal {
                     .pt_0p5()
                     .text_size(px(FONT_CAPTION))
                     .text_color(muted)
-                    .child("能力为「不支持」时相关业务会自动改走局域网通道。"),
+                    .child("Если возможность «не поддерживается», соответствующий сервис автоматически использует канал локальной сети."),
             )
     }
 }
